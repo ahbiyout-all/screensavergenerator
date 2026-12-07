@@ -1,4 +1,4 @@
-name: Cross-Platform Release & Automated Packaging Pipeline
+name: Windows Release & Automated Installer Packaging Pipeline
 
 on:
   push:
@@ -11,10 +11,10 @@ permissions:
 
 jobs:
   # ---------------------------------------------------------------------------
-  # 1. Windows PC Installer Build & Packaging (Inno Setup & Tauri Bundle)
+  # 1. Windows PC Installer Build & Packaging (Inno Setup & Tauri Binary)
   # ---------------------------------------------------------------------------
   build-and-package-windows:
-    name: Build & Package Windows Installer (.exe / .msi)
+    name: Build & Package Windows Installer (.exe)
     runs-on: windows-latest
     permissions:
       contents: write
@@ -55,9 +55,10 @@ jobs:
           echo "tag=v${VERSION}" >> $GITHUB_OUTPUT
 
       - name: Install Inno Setup 6
+        shell: pwsh
         run: |
           choco install innosetup --no-progress -y
-          echo "C:\Program Files (x86)\Inno Setup 6" >> $GITHUB_PATH
+          "C:\Program Files (x86)\Inno Setup 6" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Build Tauri Binary Executable
         run: npx tauri build --no-bundle
@@ -66,7 +67,6 @@ jobs:
         shell: bash
         run: |
           mkdir -p release
-          # Ensure target directory executable exists
           ls -la src-tauri/target/release/ || true
 
       - name: Compile Inno Setup Multi-File Unpacked Installer
@@ -80,51 +80,14 @@ jobs:
         with:
           name: windows-installer
           path: release/*_Installer_*.exe
-          if-no-files-found: warn
+          if-no-files-found: error
 
   # ---------------------------------------------------------------------------
-  # 2. Android (APK) & Mobile Cross-Platform Packaging Job
-  # ---------------------------------------------------------------------------
-  package-android-apk:
-    name: Build & Package Android Mobile Package (.apk)
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      # [GitHub EOL Notice] Node.js 20 지원 종료에 따른 Node.js 22 LTS 사용
-      - name: Setup Node.js (v22 LTS)
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: 'npm'
-
-      - name: Install NPM Dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Build Web Application
-        run: npm run build
-
-      - name: Extract Version
-        id: version_info
-        run: |
-          VERSION=$(node -p "require('./package.json').version")
-          echo "version=${VERSION}" >> $GITHUB_OUTPUT
-
-      - name: Prepare Release Directory & Artifacts
-        run: |
-          mkdir -p release
-          echo "Cross-platform mobile package placeholder for v${{ steps.version_info.outputs.version }}" > release/package-info.txt
-
-  # ---------------------------------------------------------------------------
-  # 3. Publish GitHub Release (Only Installer Files Attached)
+  # 2. Publish GitHub Release (Windows Installers Only)
   # ---------------------------------------------------------------------------
   publish-release:
     name: Publish Official GitHub Release (Installers Only)
-    needs: [build-and-package-windows, package-android-apk]
+    needs: build-and-package-windows
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -153,9 +116,14 @@ jobs:
 
       - name: "Verify Installer Assets (Strict Filter: Installers Only)"
         run: |
-          echo "Listing assets to attach to release:"
-          ls -la release-installers/ || true
-          # 릴리즈에는 인스톨러(.exe 설치 파일, .msi, .apk)만 포함 (문서 및 포터블 zip/exe 제외)
+          echo "Listing installer assets to attach to release:"
+          ls -la release-installers/
+          COUNT=$(find release-installers -maxdepth 1 -type f -name '*_Installer_*.exe' | wc -l)
+          if [ "$COUNT" -eq 0 ]; then
+            echo "Error: No Windows installer file matching *_Installer_*.exe found."
+            exit 1
+          fi
+          # 릴리즈에는 공식 Windows 인스톨러(*_Installer_*.exe)만 포함 (문서, 일반 실행파일, 포터블 zip 제외)
 
       - name: Create GitHub Release with Attached Installers
         uses: softprops/action-gh-release@v2
@@ -167,11 +135,11 @@ jobs:
           body: |
             ## 🖥️ 화면보호기설정 (Screensaver Setup Manager) ${{ steps.release_meta.outputs.tag }}
 
-            Windows 10 / 11 전용 화면 보호기 원클릭 설정, .scr 제작 스튜디오 및 자동 배치 파일(.bat) 생성기 공식 배포본입니다.
+            Windows 10 / 11 전용 화면 보호기 원클릭 설정, .scr/.exe 제작 스튜디오 및 자동 배치 파일(.bat) 생성기 공식 배포본입니다.
 
             ### 📦 공식 배포 인스톨러 (Installers Only)
             - **Windows 공식 설치 프로그램**: `화면보호기설정_Installer_${{ steps.release_meta.outputs.tag }}.exe`
-              - 폴더 풀림(Unpacked Multi-File) 개별 파일 표준 설치
+              - 폴더 풀림(Unpacked Multi-File) 개별 파일 표준 설치 (문서 및 포터블 파일 제외)
               - 이전 버전 설치 감지 시 대화형 삭제/덮어쓰기 선택 지원
               - 무인 자동 설치 스위치 지원 (`/SILENT`, `/VERYSILENT`, `/SUPPRESSMSGBOXES`)
               - 시스템 방화벽 인바운드/아웃바운드 규칙 자동 사전 등록

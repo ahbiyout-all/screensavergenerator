@@ -5,6 +5,14 @@
 
 ---
 
+## 📌 v1.4.6 (2026-12-07)
+
+### 🔒 GitHub 저장소 정화(`.gitignore` 전면 개편) · 푸시 스크립트 제외 · Windows 전용 CI/CD
+- **`.gitignore` 개편 및 푸시 스크립트 업로드 제외**: 핵심 소스코드, 공식 문서, 설정 및 빌드 스크립트만 업로드되도록 규칙을 전면 개편하고, 로컬 푸시 스크립트(`push.bat`, `github-push.bat`, `scripts/github-push.*`, `scripts/github-sync.sh`)와 `.aistudio/`, `metadata.json`, `bun.lock`, 컴파일 바이너리를 `.gitignore`로 제외 및 기존 추적 인덱스 자동 정리(`git rm --cached`)를 적용했습니다.
+- **Windows 전용 CI/CD 단일화 (`.github/workflows/release.yml`)**: 동작하지 않는 Android APK/iOS 작업을 제거하고 Windows Inno Setup 인스톨러(`화면보호기설정_Installer_v1.4.6.exe`) 단독 빌드 및 릴리스 자산 첨부만 수행하도록 정리했습니다.
+
+---
+
 ## 📌 v1.4.5 (2026-12-07)
 
 ### 🔍 자아성찰 심층 점검 및 전방위 버그·문서 수정

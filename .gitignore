@@ -1,8 +1,24 @@
 # ===================================================
 # AhBiYout screensavergenerator - .gitignore
 # ===================================================
+# GitHub 저장소에는 핵심 소스코드, 공식 문서, 설정 파일 및
+# 빌드 스크립트만 업로드되도록 관리합니다.
+# ===================================================
 
-# 1. Node & Package Dependencies
+# 1. GitHub Push Scripts (로컬 전용 · GitHub 업로드 제외)
+push.bat
+github-push.bat
+scripts/github-push.bat
+scripts/github-push.ps1
+scripts/github-sync.sh
+
+# 2. AI Studio / Local Environment / Non-Core Metadata
+.aistudio/
+metadata.json
+bun.lock
+*.local
+
+# 3. Node & Package Dependencies
 node_modules/
 package-lock.json.bak
 npm-debug.log*
@@ -12,25 +28,36 @@ pnpm-debug.log*
 lerna-debug.log*
 .pnpm-store/
 
-# 2. Build & Production Outputs
+# 4. Build & Production Outputs
 dist/
 dist-ssr/
 build/
 out/
 release/
+release-installers/
 Output/
-*.local
+tsconfig.tsbuildinfo
 
-# 3. Tauri & Rust Artifacts
+# 5. Tauri, Rust & Native C/DLL Build Artifacts
 src-tauri/target/
 src-tauri/target/**
+src-tauri/gen/
+src-tauri/bin/
 target/
 **/*.rs.bk
 Cargo.lock.bak
+*.dll
+*.obj
+*.lib
+*.exp
+*.pdb
+*.ilk
+*.idb
 
-# 4. Binary Release & Installer Files
+# 6. Binary Release, Installer & Archive Files (Releases 자산으로만 배포)
 *.exe
 *.msi
+*.scr
 *.dmg
 *.deb
 *.rpm
@@ -38,25 +65,36 @@ Cargo.lock.bak
 *.apk
 *.aab
 *.ipa
+*.zip
+*.7z
+*.tar.gz
 
-# 5. Cache & Temporary Directories
+# 7. Cache, Logs & Temporary Files
 .cache/
 .vite/
 .turbo/
 .parcel-cache/
 .eslintcache
+logs/
+*.log
 *.tmp
 *.temp
 *.swp
 *.swo
 *.bak
 
-# 6. Environment & Secret Configs
+# 8. Environment, Keys & Personal Secret Configs
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.keystore
+*.jks
 
-# 7. OS Generated Files
+# 9. OS Generated Files
 .DS_Store
 .DS_Store?
 ._*
@@ -67,7 +105,7 @@ Thumbs.db
 [Dd]esktop.ini
 $RECYCLE.BIN/
 
-# 8. IDE & Editor Files
+# 10. IDE & Editor Files
 .idea/
 .vscode/*
 !.vscode/extensions.json
@@ -79,6 +117,8 @@ $RECYCLE.BIN/
 *.userosv
 *.sln.docstates
 
-# 9. Test & Coverage
+# 11. Test & Coverage
 coverage/
 .nyc_output/
+playwright-report/
+test-results/

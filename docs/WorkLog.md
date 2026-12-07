@@ -5,6 +5,20 @@
 > **소속회사**: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr)) | **공식 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)  
 > **GitHub 저장소**: [https://github.com/AhBiYout-all](https://github.com/AhBiYout-all) ([screensavergenerator](https://github.com/AhBiYout-all/screensavergenerator))
 
+## 📅 2026-12-07: v1.4.6 GitHub 규칙 점검, `.gitignore` 전면 개편, 푸시 스크립트 정비 및 CI/CD Windows 전용 단일화
+
+### 1. 작업 개요
+- **`.gitignore` 전면 개편 및 핵심 파일 선별 업로드 정책 적용 (`/.gitignore`)**:
+  - 로컬 GitHub 푸시 스크립트(`push.bat`, `github-push.bat`, `scripts/github-push.bat`, `scripts/github-push.ps1`, `scripts/github-sync.sh`), AI Studio 메타데이터(`.aistudio/`, `metadata.json`), `bun.lock`, 빌드 산출물(`dist/`, `release/`, `src-tauri/target/`, `*.exe`, `*.dll`, `*.scr`, `*.apk`, `*.ipa`, `*.zip`)을 `.gitignore`에서 엄격히 제외해 GitHub 저장소에 핵심 소스·공식 문서·설정·빌드 스크립트만 올라가도록 정비했습니다.
+- **로컬 GitHub 푸시 스크립트 인덱스 자동 정화 (`scripts/github-push.bat`, `scripts/github-push.ps1`, `scripts/github-sync.sh`)**:
+  - `git add .` 실행 전 `git rm --cached --ignore-unmatch` 및 `git ls-files -ci --exclude-standard` 기반 정리 단계를 추가해 기존에 업로드된 비핵심 파일과 푸시 스크립트가 원격 저장소에서 자동 정리되도록 개선했습니다.
+- **GitHub Actions Windows 전용 단일화 (`/.github/workflows/release.yml`)**:
+  - 미지원 `package-android-apk` 작업 및 `.apk` 참조를 제거하고 `build-and-package-windows` → `publish-release` 파이프라인으로 단순화했으며, Inno Setup 6 PATH 등록(`pwsh`)과 `*_Installer_*.exe` 자산 존재 검증을 추가했습니다.
+- **버전 일괄 동기화 (`v1.4.6`) 및 문서 현행화 (`docs/`)**:
+  - `package.json`, `src/version.ts`, `tauri.conf.json`, `Cargo.toml`, `installer/screensavergenerator-setup.iss`, `scripts/*` 및 `docs/` 전체 문서를 `v1.4.6`으로 동기화했습니다.
+
+---
+
 ## 📅 2026-12-07: v1.4.5 자아성찰 심층 점검, 코드 오류 수정 및 문서·버전 동기화
 
 ### 1. 작업 개요

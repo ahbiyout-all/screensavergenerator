@@ -3,7 +3,7 @@
 > **게시 대상 블로그**: [AhBiYout Vibe Blog (https://ahbiyoutvibe.blogspot.com/)](https://ahbiyoutvibe.blogspot.com/)  
 > **개발자**: AhBiYout (GitHub: `AhBiYout-all`) | **저작권**: AhBiYout  
 > **소속회사**: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr))  
-> **최신 버전**: v1.4.5 (2026-12-07)  
+> **최신 버전**: v1.4.6 (2026-12-07)  
 > **구성 순서**: 제목 - 본문 - 업데이트 - 앱 그림 - 다운로드 - 버전정보 - 시스템 요구 사항 - 제작자 및 공식 채널 안내 - 전체 업데이트(기능 개선 중심) - 추천 태그
 
 ---
@@ -16,9 +16,9 @@
 
 ## 1. 제목
 
-- **[추천]** [Windows 10/11] 원클릭 EXE 화면 보호기 앱 내 빌드·즉시 적용 & 시계 5종 스튜디오 무료 배포 (v1.4.5)
-- 윈도우 11 화면 보호기 설정 관리자 v1.4.5 — 앱 전용 원클릭 EXE 빌드·적용, 안정성 심층 점검, 시계 5종 스튜디오
-- [PC유틸] 화면 보호기 원클릭 EXE 자동 적용 & 미작동 진단 통합 유틸리티 v1.4.5 업데이트
+- **[추천]** [Windows 10/11] 원클릭 EXE 화면 보호기 앱 내 빌드·즉시 적용 & 시계 5종 스튜디오 무료 배포 (v1.4.6)
+- 윈도우 11 화면 보호기 설정 관리자 v1.4.6 — 앱 전용 원클릭 EXE 빌드·적용, 시계 5종 스튜디오, 자동 업데이트
+- [PC유틸] 화면 보호기 원클릭 EXE 자동 적용 & 미작동 진단 통합 유틸리티 v1.4.6 업데이트
 
 ---
 
@@ -28,7 +28,7 @@
 
 회사나 학교, 연구실 등 여러 대의 Windows PC를 관리할 때 **보안 규정 준수(자리 비움 시 화면 보호기 및 비밀번호 잠금)**는 필수입니다. 하지만 Windows 11로 넘어오면서 화면 보호기 설정 메뉴 접근이 번거로워졌을 뿐 아니라, 설정을 켜두어도 **디스플레이 끄기 전원 타이머 충돌, 그룹 정책(GPO) 제한, 백그라운드 절전 방해 요청** 때문에 막상 화면 보호기가 작동하지 않는 경우가 많습니다.
 
-이번에 새롭게 업그레이드된 **‘Windows 화면 보호기 설정 관리자 v1.4.5’**는 **미작동 정밀 진단기, Windows 전원 타이머 연동, 시계·날짜 5종 및 이미지 로고 스튜디오, 앱 내 원클릭 EXE 빌드·즉시 적용** 기능에 더해, **코드 전반의 심층 점검(GDI+ 리소스 해제, 공백 경로 파싱 보호, 마우스 기준점 및 타임아웃 동기화 개선)**과 **외부 ZIP·소스 내보내기 제거 후 앱 전용 단일화**, **출력 파일명 ↔ 파일 설명/제목 자동 연동**으로 한층 높은 완성도를 제공합니다.
+이번에 새롭게 업그레이드된 **‘Windows 화면 보호기 설정 관리자 v1.4.6’**는 **미작동 정밀 진단기, Windows 전원 타이머 연동, 시계·날짜 5종 및 이미지 로고 스튜디오, 앱 내 원클릭 EXE 빌드·즉시 적용** 기능에 더해, **코드 전반의 심층 점검(GDI+ 리소스 해제, 공백 경로 파싱 보호, 마우스 기준점 및 타임아웃 동기화 개선)**과 **Windows 전용 클린 배포 파이프라인 최적화**, **출력 파일명 ↔ 파일 설명/제목 자동 연동**으로 한층 높은 완성도를 제공합니다.
 
 ### 💡 이런 분들께 추천합니다!
 - 복잡한 `.scr` 파일 수동 복사 없이 **앱 안에서 원클릭 EXE 빌드 및 화면 보호기 자동 적용**을 한 번에 끝내고 싶은 분
@@ -39,7 +39,7 @@
 
 ---
 
-## 3. 업데이트 (v1.4.5 주요 업데이트)
+## 3. 업데이트 (v1.4.6 주요 업데이트)
 
 ### 🛡️ 1) 스튜디오 안정성 심층 점검 및 앱 전용 빌드·적용 단일화 (v1.4.5 개선)
 - **코드 심층 점검 및 안정성 강화 (v1.4.5)**: C# `.scr`/`.exe` 생성 엔진의 문자열 이스케이프(`escapeCs`), GDI+ 리소스/`MemoryStream`/타이머 자동 해제, `(0, 0)` 모서리 마우스 종료 보정, `SPI_SETSCREENSAVETIMEOUT` 즉시 동기화 및 공백 포함 `.scr` 경로 `rundll32` 따옴표 보호 처리를 완료했습니다.
@@ -76,7 +76,7 @@
 > 블로그 작성 모드에서는 아래 영역에 실제 프로그램 캡처 이미지 또는 공식 앱 로고(`Windows Screensaver Setup Generator.png`)를 업로드하여 배치해 주세요.
 
 - **[그림 1] 메인 컴팩트 화면 (3-탭 UI & 현재 Windows 상태 카드)**
-  - 상단: 프로그램 타이틀, `[화면 보호기 만들기]`, `[DLL Core]`, 버전 배지(`v1.4.5`), `KO/EN` 전환
+  - 상단: 프로그램 타이틀, `[화면 보호기 만들기]`, `[DLL Core]`, 버전 배지(`v1.4.6`), `KO/EN` 전환
   - 탭 1 (`설정 & 프리셋`): 원클릭 프리셋, 시스템 `.scr` 선택 및 미리보기 테스트, 대기 시간(1분 단위), 암호 보호 설정
   - 탭 2 (`진단 & 전원`): 미작동 원인 진단 리포트(전원 타이머 충돌·GPO·절전 방해 요청) 및 원클릭 교정
   - 탭 3 (`배치 스크립트`): CRLF + UTF-8 호환 `.bat` 실시간 코드 미리보기 및 저장/적용
@@ -91,20 +91,20 @@
 
 공식 배포본은 불필요한 문서나 압축 포터블 파일을 제외한 **Inno Setup 표준 개별파일 인스톨러**로 제공됩니다.
 
-- **공식 설치 파일**: `화면보호기설정_Installer_v1.4.5.exe`
+- **공식 설치 파일**: `화면보호기설정_Installer_v1.4.6.exe`
 - **다운로드 경로 (GitHub Releases)**: [https://github.com/AhBiYout-all/screensavergenerator/releases/latest](https://github.com/AhBiYout-all/screensavergenerator/releases/latest)
 - **배포 라이선스**: 무료 프리웨어 (개인 및 기업 모두 무료 사용 가능)
 - **설치 및 배포 편의 기능**:
   - 기존 버전이 설치되어 있으면 삭제 후 재설치 또는 덮어쓰기 선택 안내
   - 기업/전산실 무인 배포(`/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`) 완벽 지원
-  - 설치 단계에서 Windows 방화벽 규칙(`화면보호기설정`, `화면보호기설정 v1.4.5`) 사전 조용히 자동 등록 및 제거 시 자동 정리
+  - 설치 단계에서 Windows 방화벽 규칙(`화면보호기설정`, `화면보호기설정 v1.4.6`) 사전 조용히 자동 등록 및 제거 시 자동 정리
 
 ---
 
 ## 6. 버전정보
 
-- **현재 최신 버전**: `v1.4.5` (Semantic Versioning: `MAJOR.MINOR.PATCH` 중 `PATCH` 업데이트)
-- **파일 버전 / 제품 버전**: `1.4.5.0` / `1.4.5`
+- **현재 최신 버전**: `v1.4.6` (Semantic Versioning: `MAJOR.MINOR.PATCH` 중 `PATCH` 업데이트)
+- **파일 버전 / 제품 버전**: `1.4.6.0` / `1.4.6`
 - **릴리스 일자**: `2026-12-07`
 - **내장 네이티브 엔진**: `ScreensaverCore.dll` (v1.2.0 Win32 C-ABI, 0.08ms 원자적 레지스트리 적용)
 - **실시간 업데이트**: 앱 실행 시 GitHub Releases API를 통해 새 버전을 자동 확인하고 팝업으로 안내
@@ -134,7 +134,10 @@
 
 ## 9. 전체 업데이트 (이전 기록 포함 · 기능 개선 중심)
 
-> 패치노트(`v1.0.0 ~ v1.4.5`)를 기준으로 실제 **기능 개선 및 신규 도입 사항**만 정리한 전체 히스토리입니다.
+> 패치노트(`v1.0.0 ~ v1.4.6`)를 기준으로 실제 **기능 개선 및 신규 도입 사항**만 정리한 전체 히스토리입니다.
+
+- **v1.4.6 (2026-12-07)**
+  - GitHub 저장소 클린 유지(`.gitignore` 전면 개편, 푸시 스크립트 업로드 제외) 및 Windows 전용 GitHub Releases 인스톨러 배포 파이프라인 최적화
 
 - **v1.4.5 (2026-12-07)**
   - C# `.scr`/`.exe` GDI+ 리소스·`MemoryStream` 해제, 문자열 이스케이프(`escapeCs`), `(0, 0)` 마우스 기준점·`SPI_SETSCREENSAVETIMEOUT` 동기화 및 공백 `.scr` 경로 `rundll32` 따옴표 보호·수동 업데이트 확인 상태 보정
@@ -205,17 +208,17 @@ Windows11, Windows10, 화면보호기, 화면보호기설정, 화면보호기만
 아래 HTML 코드를 그대로 복사하여 구글 블로그(Blogger) 글쓰기 화면 좌측 상단의 **[HTML 보기(HTML view)]**에 붙여넣으세요.
 
 ```html
-<!-- Windows 화면 보호기 설정 관리자 v1.4.5 구글 블로그 HTML 원고 -->
+<!-- Windows 화면 보호기 설정 관리자 v1.4.6 구글 블로그 HTML 원고 -->
 <!-- 1. 제목 (블로그 제목 입력란에 복사하여 입력하세요)
-[Windows 10/11] 원클릭 EXE 화면 보호기 앱 내 빌드·즉시 적용 & 시계 5종 스튜디오 무료 배포 (v1.4.5)
+[Windows 10/11] 원클릭 EXE 화면 보호기 앱 내 빌드·즉시 적용 & 시계 5종 스튜디오 무료 배포 (v1.4.6)
 -->
 
 <div style="font-family: 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif; color: #1e293b; line-height: 1.75; max-width: 820px; margin: 0 auto; font-size: 15.5px;">
 
   <!-- 1. 제목 배너 -->
   <div style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #ffffff; padding: 28px 24px; border-radius: 14px; margin-bottom: 28px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);">
-    <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #93c5fd; margin-bottom: 8px; text-transform: uppercase;">WINDOWS 10 / 11 UTILITIES &bull; v1.4.5 RELEASE</div>
-    <h2 style="margin: 0 0 10px 0; font-size: 22px; font-weight: 800; line-height: 1.35; color: #ffffff;">Windows 화면 보호기 설정 관리자 &amp; .scr/.exe 스튜디오 v1.4.5</h2>
+    <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #93c5fd; margin-bottom: 8px; text-transform: uppercase;">WINDOWS 10 / 11 UTILITIES &bull; v1.4.6 RELEASE</div>
+    <h2 style="margin: 0 0 10px 0; font-size: 22px; font-weight: 800; line-height: 1.35; color: #ffffff;">Windows 화면 보호기 설정 관리자 &amp; .scr/.exe 스튜디오 v1.4.6</h2>
     <p style="margin: 0; font-size: 14px; color: #cbd5e1;">앱 전용 원클릭 EXE 빌드·적용 · 출력 파일명/파일 속성 연동 · 안정성 심층 점검 &amp; 시계 5종</p>
   </div>
 
@@ -223,7 +226,7 @@ Windows11, Windows10, 화면보호기, 화면보호기설정, 화면보호기만
   <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; margin: 28px 0 14px 0;">본문 (소개 및 추천 대상)</h3>
   <p style="margin: 0 0 14px 0;">안녕하세요! <strong>AhBiYout</strong>입니다.</p>
   <p style="margin: 0 0 14px 0;">회사나 학교, 연구실 등 여러 대의 Windows PC를 관리할 때 <strong>보안 규정 준수(자리 비움 시 화면 보호기 작동 및 비밀번호 잠금)</strong>는 기본입니다. 하지만 Windows 11에서는 화면 보호기 메뉴를 찾기도 어렵고, 설정을 켜두더라도 <strong>디스플레이 끄기 전원 타이머 충돌, 그룹 정책(GPO) 제한, 절전 방해 프로그램</strong> 때문에 화면 보호기가 작동하지 않는 경우가 빈번합니다.</p>
-  <p style="margin: 0 0 18px 0;">이번 <strong>Windows 화면 보호기 설정 관리자 v1.4.5</strong>에서는 코드 전반의 심층 점검을 통해 <strong>GDI+ 리소스 해제, 공백 경로 <code>rundll32</code> 안전 처리, 마우스 기준점 및 타임아웃 즉시 동기화</strong>를 보강했으며, <strong>앱 안에서 바로 만들고 적용하는 스튜디오 경험</strong>과 <strong>출력 파일명 ↔ 파일 설명/제목 자동 연동</strong>을 더욱 안정적으로 제공합니다.</p>
+  <p style="margin: 0 0 18px 0;">이번 <strong>Windows 화면 보호기 설정 관리자 v1.4.6</strong>에서는 코드 전반의 심층 점검을 통해 <strong>GDI+ 리소스 해제, 공백 경로 <code>rundll32</code> 안전 처리, 마우스 기준점 및 타임아웃 즉시 동기화</strong>를 보강했으며, <strong>Windows 전용 자동 빌드·배포 파이프라인 최적화</strong>와 <strong>앱 안에서 바로 만들고 적용하는 스튜디오 경험</strong>을 더욱 안정적으로 제공합니다.</p>
 
   <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 20px; margin-bottom: 26px;">
     <div style="font-weight: 700; color: #1e3a8a; margin-bottom: 10px; font-size: 15px;">💡 이런 분들께 적극 추천합니다</div>
@@ -236,7 +239,7 @@ Windows11, Windows10, 화면보호기, 화면보호기설정, 화면보호기만
   </div>
 
   <!-- 3. 업데이트 -->
-  <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; margin: 28px 0 14px 0;">업데이트 (v1.4.5 핵심 개선)</h3>
+  <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; margin: 28px 0 14px 0;">업데이트 (v1.4.6 핵심 개선)</h3>
 
   <div style="border: 1px solid #a7f3d0; background-color: #ecfdf5; border-radius: 10px; padding: 16px 18px; margin-bottom: 14px;">
     <div style="font-weight: 700; color: #047857; font-size: 15.5px; margin-bottom: 6px;">🛡️ 심층 안정성 개선 · 앱 전용 빌드·적용 &amp; 파일 속성 연동</div>
@@ -271,7 +274,7 @@ Windows11, Windows10, 화면보호기, 화면보호기설정, 화면보호기만
 
   <div style="background: #0f172a; color: #e2e8f0; border-radius: 12px; padding: 18px; margin-bottom: 26px; border: 1px solid #334155;">
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; padding-bottom: 10px; margin-bottom: 14px; font-size: 13px;">
-      <strong style="color: #ffffff;">🖥️ 화면 보호기 설정 관리자 v1.4.5 (600px Compact UI)</strong>
+      <strong style="color: #ffffff;">🖥️ 화면 보호기 설정 관리자 v1.4.6 (600px Compact UI)</strong>
       <span style="color: #60a5fa; font-weight: 600;">[✨ .scr/.exe 만들기] &bull; [💎 DLL Core] &bull; [KO/EN]</span>
     </div>
     <div style="background: #1e293b; border-radius: 8px; padding: 10px 14px; font-size: 12.5px; margin-bottom: 12px; color: #93c5fd;">
@@ -291,8 +294,8 @@ Windows11, Windows10, 화면보호기, 화면보호기설정, 화면보호기만
   <!-- 5. 다운로드 -->
   <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; margin: 28px 0 14px 0;">다운로드</h3>
   <div style="background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%); border: 1px solid #bfdbfe; border-radius: 12px; padding: 20px; margin-bottom: 26px;">
-    <p style="margin: 0 0 10px 0;"><strong>공식 인스톨러:</strong> <code>화면보호기설정_Installer_v1.4.5.exe</code> (Inno Setup 개별 파일 설치, 무료 프리웨어)</p>
-    <p style="margin: 0 0 14px 0; font-size: 14px; color: #334155;">• 기존 설치 감지 시 삭제/덮어쓰기 안내 · 무인 설치(<code>/VERYSILENT /SUPPRESSMSGBOXES /NORESTART</code>) 지원<br/>• 설치 단계에서 Windows 방화벽 규칙(<code>화면보호기설정</code> / <code>화면보호기설정 v1.4.5</code>) 사전 조용히 자동 등록</p>
+    <p style="margin: 0 0 10px 0;"><strong>공식 인스톨러:</strong> <code>화면보호기설정_Installer_v1.4.6.exe</code> (Inno Setup 개별 파일 설치, 무료 프리웨어)</p>
+    <p style="margin: 0 0 14px 0; font-size: 14px; color: #334155;">• 기존 설치 감지 시 삭제/덮어쓰기 안내 · 무인 설치(<code>/VERYSILENT /SUPPRESSMSGBOXES /NORESTART</code>) 지원<br/>• 설치 단계에서 Windows 방화벽 규칙(<code>화면보호기설정</code> / <code>화면보호기설정 v1.4.6</code>) 사전 조용히 자동 등록</p>
     <a href="https://github.com/AhBiYout-all/screensavergenerator/releases/latest" target="_blank" rel="noopener noreferrer" style="display: inline-block; background-color: #2563eb; color: #ffffff; text-decoration: none; font-weight: 700; padding: 11px 22px; border-radius: 8px; font-size: 14.5px;">⬇️ GitHub Releases 최신 버전 다운로드</a>
   </div>
 
@@ -302,7 +305,7 @@ Windows11, Windows10, 화면보호기, 화면보호기설정, 화면보호기만
     <tbody>
       <tr style="background-color: #f8fafc;">
         <th style="text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; width: 32%; color: #0f172a;">제품 버전 / 파일 버전</th>
-        <td style="padding: 10px 14px; border: 1px solid #e2e8f0;"><strong>v1.4.5</strong> (File Version: 1.4.5.0)</td>
+        <td style="padding: 10px 14px; border: 1px solid #e2e8f0;"><strong>v1.4.6</strong> (File Version: 1.4.6.0)</td>
       </tr>
       <tr>
         <th style="text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; color: #0f172a;">릴리스 날짜</th>
@@ -340,8 +343,9 @@ Windows11, Windows10, 화면보호기, 화면보호기설정, 화면보호기만
   <!-- 9. 전체 업데이트 (기능 개선 중심) -->
   <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; margin: 28px 0 14px 0;">전체 업데이트 (기능 개선 히스토리)</h3>
   <details open style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 18px; background-color: #ffffff; margin-bottom: 26px;">
-    <summary style="font-weight: 700; cursor: pointer; color: #0f172a; margin-bottom: 10px;">전체 버전 기능 개선 이력 보기 (v1.0.0 ~ v1.4.5)</summary>
+    <summary style="font-weight: 700; cursor: pointer; color: #0f172a; margin-bottom: 10px;">전체 버전 기능 개선 이력 보기 (v1.0.0 ~ v1.4.6)</summary>
     <ul style="margin: 8px 0 0 0; padding-left: 18px; color: #334155; font-size: 14px;">
+      <li style="margin-bottom: 8px;"><strong>v1.4.6 (2026-12-07)</strong>: GitHub 저장소 클린 유지(<code>.gitignore</code> 전면 개편 및 푸시 스크립트 업로드 제외) 및 Windows 전용 인스톨러 CI/CD 릴리스 파이프라인 최적화</li>
       <li style="margin-bottom: 8px;"><strong>v1.4.5 (2026-12-07)</strong>: C# <code>.scr</code>/<code>.exe</code> GDI+ 리소스·<code>MemoryStream</code> 해제, 문자열 이스케이프(<code>escapeCs</code>), <code>(0, 0)</code> 마우스 기준점·<code>SPI_SETSCREENSAVETIMEOUT</code> 동기화 및 공백 <code>.scr</code> 경로 <code>rundll32</code> 따옴표 보호·수동 업데이트 확인 상태 보정</li>
       <li style="margin-bottom: 8px;"><strong>v1.4.4 (2026-12-07)</strong>: 스튜디오에서 외부 <code>.zip</code> 패키지·<code>C# Source</code>·<code>Guide</code> 탭을 제거하고 데스크톱 앱 내부 전용 빌드·적용 워크플로우로 단일화</li>
       <li style="margin-bottom: 8px;"><strong>v1.4.3 (2026-12-07)</strong>: 스튜디오에서 출력 파일명 수정 시 EXE 파일 속성(자세히)의 파일 설명/제목(<code>AssemblyTitle</code>)이 실시간 자동 연동되도록 개선</li>

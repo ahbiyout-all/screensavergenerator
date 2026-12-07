@@ -5,6 +5,21 @@
 
 ---
 
+## 📌 v1.4.6 (2026-12-07)
+
+### 🔒 GitHub 저장소 정화(`.gitignore` 전면 개편) · 푸시 스크립트 업로드 제외 · Windows 전용 CI/CD 단일화
+- **`.gitignore` 전면 개편 및 핵심 파일 선별 푸시**:
+  - GitHub 저장소에 꼭 필요한 핵심 소스코드(`src/`, `src-tauri/`, `native/`, `installer/`), 공식 문서(`docs/`), 설정 파일(`package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`, `.env.example`, `.github/`) 및 빌드 스크립트(`build.bat`, `scripts/sync-version.js` 등)만 업로드되도록 `.gitignore` 규칙을 전면 개편했습니다.
+  - **로컬 GitHub 푸시 스크립트 업로드 제외**: `push.bat`, `github-push.bat`, `scripts/github-push.bat`, `scripts/github-push.ps1`, `scripts/github-sync.sh` 및 `.aistudio/`, `metadata.json`, `bun.lock`, 바이너리(`*.exe`, `*.msi`, `*.scr`, `*.dll`, `*.apk`, `*.ipa`, `*.zip`)를 `.gitignore`에 명시적으로 제외했습니다.
+  - 로컬 푸시 스크립트(`scripts/github-push.bat`, `scripts/github-push.ps1`, `scripts/github-sync.sh`) 실행 시 이미 추적 중이던 제외 대상도 `git rm --cached --ignore-unmatch`로 자동 정리한 뒤 커밋·태깅·푸시하도록 정비했습니다(개인 이메일 차단 `AhBiYout-all@users.noreply.github.com` 유지).
+- **GitHub Actions CI/CD Windows 전용 최적화 (`.github/workflows/release.yml`)**:
+  - 본 애플리케이션은 Windows 10/11 네이티브 유틸리티이므로 동작하지 않는 `package-android-apk` 작업 및 APK/iOS 관련 잔여 참조를 완전히 제거했습니다.
+  - Inno Setup 6 PATH 등록(`pwsh` `$env:GITHUB_PATH`) 및 `*_Installer_*.exe` 자산 검증을 보강하여 릴리스에 **공식 Windows 인스톨러 파일만** 첨부되도록 강화했습니다.
+- **Inno Setup 설치기 및 자동 업데이트·버전 동기화 점검 (`v1.4.6`)**:
+  - 폴더 풀림(Unpacked Multi-File) 개별 파일 설치(문서·포터블 제외), 기존 설치 감지(삭제/덮어쓰기 안내), 무인 설치(`/SILENT`, `/VERYSILENT`, `/SUPPRESSMSGBOXES`), 방화벽 규칙 사전 조용히 등록(`화면보호기설정` & `화면보호기설정 v1.4.6`) 및 GitHub Releases 자동 업데이트 팝업을 검증했습니다.
+
+---
+
 ## 📌 v1.4.5 (2026-12-07)
 
 ### 🔍 자아성찰 심층 코드 점검 및 전방위 오류·문서 수정

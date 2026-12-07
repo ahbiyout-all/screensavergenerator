@@ -1,7 +1,7 @@
 {
   "name": "screensavergenerator",
   "private": true,
-  "version": "1.4.5",
+  "version": "1.4.6",
   "description": "Windows 10/11 화면 보호기 설정 관리자 및 자동 배치 파일(.bat) 생성기",
   "author": {
     "name": "AhBiYout",

@@ -3,7 +3,7 @@
 > **Copyright © 2026 AhBiYout All rights reserved.**  
 > 개발자: AhBiYout (GitHub: `AhBiYout-all`) | 소속: [https://www.cisnet.co.kr](https://www.cisnet.co.kr) | 구글 블로그: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)
 
-이 문서는 **Windows 화면 보호기 설정 관리자(v1.4.5)** 애플리케이션의 세부 기능과 사용 방법에 대한 종합 안내서입니다.
+이 문서는 **Windows 화면 보호기 설정 관리자(v1.4.6)** 애플리케이션의 세부 기능과 사용 방법에 대한 종합 안내서입니다.
 
 ---
 
@@ -15,7 +15,7 @@
 1. **상단 네비게이션 헤더**
    - **[✨ 화면 보호기 만들기 (.scr)] 버튼**: 커스텀 `.scr` 및 원클릭 `.exe` 제작 스튜디오 모달을 오픈합니다.
    - **[💎 DLL Core] 버튼**: 순수 창작 Win32 네이티브 DLL(`ScreensaverCore.dll`)의 기술 사양 및 `rundll32` 명세서를 확인합니다.
-   - **버전 배지 (`v1.4.5`)**: 클릭 시 GitHub Releases 실시간 업데이트 확인 팝업을 호출합니다.
+   - **버전 배지 (`v1.4.6`)**: 클릭 시 GitHub Releases 실시간 업데이트 확인 팝업을 호출합니다.
    - **언어 토글 (`KO / EN`)**: 한국어와 영어 모드를 원클릭으로 실시간 전환합니다.
 
 2. **상단 정보 바 (현재 윈도우 설정 요약)**
@@ -140,17 +140,17 @@ Windows 11에서 `desk.cpl` 폐지 및 `rundll32 user32.dll` 스택 오염 오�
 
 ## 7. 📦 공식 설치 프로그램 (Inno Setup Installer) & 무인 배포 가이드
 
-본 프로그램은 Inno Setup 6 기반의 **폴더 풀림(Unpacked Multi-File) 개별파일 표준 인스톨러**(`화면보호기설정_Installer_v1.4.5.exe`)로 배포됩니다.
+본 프로그램은 Inno Setup 6 기반의 **폴더 풀림(Unpacked Multi-File) 개별파일 표준 인스톨러**(`화면보호기설정_Installer_v1.4.6.exe`)로 배포됩니다.
 
 1. **Unpacked Multi-File 개별 파일 설치**: 실행 파일과 핵심 네이티브 리소스만 깔끔하게 배치 (불필요한 문서 및 단독 포터블 제외).
 2. **이전 버전 감지 및 지능형 업그레이드**: 기존 설치본 감지 시 `기존 버전 제거 후 새로 설치(권장)` / `덮어쓰기` / `취소` 선택 제공.
 3. **무인 설치(Silent Install) 스위치 지원**:
    ```cmd
-   화면보호기설정_Installer_v1.4.5.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+   화면보호기설정_Installer_v1.4.6.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
    ```
 4. **[배포/설치 단계] 시스템 방화벽 규칙 사전 조용히 등록 (`netsh advfirewall`)**:
    - 기본 앱 이름: `화면보호기설정` (Inbound & Outbound)
-   - 버전 포함 앱 이름: `화면보호기설정 v1.4.5` (Inbound & Outbound)
+   - 버전 포함 앱 이름: `화면보호기설정 v1.4.6` (Inbound & Outbound)
    - 제어판 언인스톨 시 등록된 방화벽 규칙 자동 정리.
 
 ---
