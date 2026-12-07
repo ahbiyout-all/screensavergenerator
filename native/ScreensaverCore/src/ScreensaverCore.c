@@ -4,7 +4,7 @@
  * Copyright (c) 2026 AhBiYout. All rights reserved.
  * 
  * Developer : AhBiYout (AhBiYout-all)
- * Company   : cisnet (http://www.cisnet.co.kr/)
+ * Company   : (주)청운정보시스템 (https://www.cisnet.co.kr)
  * Blog      : https://ahbiyoutvibe.blogspot.com/
  * ============================================================================
  */

@@ -2,6 +2,8 @@ name: Windows Release & Automated Installer Packaging Pipeline
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*.*.*'
   workflow_dispatch:
@@ -54,25 +56,64 @@ jobs:
           echo "version=${VERSION}" >> $GITHUB_OUTPUT
           echo "tag=v${VERSION}" >> $GITHUB_OUTPUT
 
-      - name: Install Inno Setup 6
+      - name: Install Inno Setup 6 & Korean Language Pack
         shell: pwsh
         run: |
           choco install innosetup --no-progress -y
-          "C:\Program Files (x86)\Inno Setup 6" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          $innoDir = "C:\Program Files (x86)\Inno Setup 6"
+          $innoDir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+          $koreanIsl = Join-Path $innoDir "Languages\Korean.isl"
+          $unofficialKoreanIsl = Join-Path $innoDir "Languages\Unofficial\Korean.isl"
+          if (-not (Test-Path $koreanIsl)) {
+            if (Test-Path $unofficialKoreanIsl) {
+              Copy-Item $unofficialKoreanIsl $koreanIsl -Force
+              Write-Host "Copied Korean.isl from Unofficial languages folder."
+            } else {
+              try {
+                Invoke-WebRequest -Uri "https://raw.githubusercontent.com/jrsoftware/issrc/main/Files/Languages/Unofficial/Korean.isl" -OutFile $koreanIsl -UseBasicParsing
+                Write-Host "Downloaded Korean.isl successfully."
+              } catch {
+                Copy-Item (Join-Path $innoDir "Default.isl") $koreanIsl -Force
+                Write-Host "Fallback: copied Default.isl as Korean.isl."
+              }
+            }
+          }
 
       - name: Build Tauri Binary Executable
         run: npx tauri build --no-bundle
 
       - name: Prepare Unpacked Application Files for Installer
-        shell: bash
+        shell: pwsh
         run: |
-          mkdir -p release
-          ls -la src-tauri/target/release/ || true
+          New-Item -ItemType Directory -Force -Path "release" | Out-Null
+          $releaseDir = "src-tauri\target\release"
+          Get-ChildItem -Path $releaseDir -Filter "*.exe" | Format-Table Name, Length
+
+          $expectedExe = Join-Path $releaseDir "화면보호기설정.exe"
+          if (-not (Test-Path $expectedExe)) {
+            $cargoExe = Join-Path $releaseDir "screensavergenerator.exe"
+            if (Test-Path $cargoExe) {
+              Copy-Item $cargoExe $expectedExe -Force
+              Write-Host "Copied screensavergenerator.exe -> 화면보호기설정.exe"
+            } else {
+              $fallbackExe = Get-ChildItem -Path $releaseDir -Filter "*.exe" | Where-Object { $_.Name -notmatch "build|deps" } | Select-Object -First 1
+              if ($fallbackExe) {
+                Copy-Item $fallbackExe.FullName $expectedExe -Force
+                Write-Host "Copied $($fallbackExe.Name) -> 화면보호기설정.exe"
+              }
+            }
+          }
+
+          if (-not (Test-Path $expectedExe)) {
+            Write-Error "Compiled executable not found at $expectedExe"
+            exit 1
+          }
 
       - name: Compile Inno Setup Multi-File Unpacked Installer
         shell: cmd
         run: |
-          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /Q "installer\screensavergenerator-setup.iss"
+          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "installer\screensavergenerator-setup.iss"
           dir release
 
       - name: Upload Windows Installer Artifact
@@ -83,11 +124,12 @@ jobs:
           if-no-files-found: error
 
   # ---------------------------------------------------------------------------
-  # 2. Publish GitHub Release (Windows Installers Only)
+  # 2. Publish GitHub Release (Windows Installers Only, Tags or Manual Run)
   # ---------------------------------------------------------------------------
   publish-release:
     name: Publish Official GitHub Release (Installers Only)
     needs: build-and-package-windows
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: write

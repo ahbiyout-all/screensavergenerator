@@ -281,10 +281,16 @@ fn diagnose_system() -> Result<SystemDiagnostics, String> {
                     && line.contains("0x")
                 {
                     if let Some(hex_part) = line.split("0x").nth(1) {
-                        let clean_hex = hex_part.trim();
-                        if let Ok(secs) = u32::from_str_radix(clean_hex, 16) {
-                            display_off_minutes = secs / 60;
-                            break;
+                        let clean_hex: String = hex_part
+                            .trim()
+                            .chars()
+                            .take_while(|c| c.is_ascii_hexdigit())
+                            .collect();
+                        if !clean_hex.is_empty() {
+                            if let Ok(secs) = u32::from_str_radix(&clean_hex, 16) {
+                                display_off_minutes = secs / 60;
+                                break;
+                            }
                         }
                     }
                 }
@@ -612,8 +618,9 @@ fn apply_settings(script: String) -> Result<String, String> {
 
         const CREATE_NO_WINDOW: u32 = 0x08000000;
 
+        let temp_path_str = temp_path.to_string_lossy().to_string();
         let output = Command::new("cmd")
-            .args(["/C", "call", temp_path.to_str().unwrap(), "TAURI_AUTO_APPLY"])
+            .args(["/C", "call", &temp_path_str, "TAURI_AUTO_APPLY"])
             .creation_flags(CREATE_NO_WINDOW)
             .stdin(std::process::Stdio::null())
             .output();
@@ -723,7 +730,15 @@ fn preview_screensaver(screensaver: String) -> Result<String, String> {
         let scr_path = if screensaver.contains('\\') || screensaver.contains('/') {
             screensaver
         } else {
-            format!("{}\\System32\\{}", sys_root, screensaver)
+            let sys32 = format!("{}\\System32\\{}", sys_root, screensaver);
+            let syswow = format!("{}\\SysWOW64\\{}", sys_root, screensaver);
+            if std::path::Path::new(&sys32).exists() {
+                sys32
+            } else if std::path::Path::new(&syswow).exists() {
+                syswow
+            } else {
+                sys32
+            }
         };
 
         let output = Command::new(&scr_path).arg("/s").spawn();

@@ -1,4 +1,4 @@
-; ========================================================
+﻿; ========================================================
 ; AhBiYout Windows 화면 보호기 설정 관리자 - Inno Setup 6 스크립트
 ; ========================================================
 ; 개발자     : AhBiYout (AhBiYout-all)
@@ -11,7 +11,7 @@
 
 #define MyAppName "화면보호기설정"
 #define MyAppEnglishName "Screensaver Setup Manager"
-#define MyAppVersion "1.4.6"
+#define MyAppVersion "1.4.7"
 #define MyAppPublisher "(주)청운정보시스템 (AhBiYout)"
 #define MyAppPublisherURL "https://www.cisnet.co.kr"
 #define MyAppSupportURL "https://ahbiyoutvibe.blogspot.com/"
@@ -78,6 +78,7 @@ Name: "quicklaunchicon"; Description: "빠른 실행 아이콘 생성"; GroupDes
 ; 오직 실행 파일, 네이티브 DLL, 핵심 리소스만 개별 압축 해제 배치
 ; -----------------------------------------------------------------------------
 Source: "..\src-tauri\target\release\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion restartreplace uninsrestartdelete
+Source: "..\src-tauri\bin\ScreensaverCore.dll"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist restartreplace
 Source: "..\native\ScreensaverCore.dll"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist restartreplace
 Source: "..\src-tauri\icons\icon.ico"; DestDir: "{app}"; Flags: ignoreversion
 

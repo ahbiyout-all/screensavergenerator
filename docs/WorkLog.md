@@ -5,6 +5,21 @@
 > **소속회사**: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr)) | **공식 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)  
 > **GitHub 저장소**: [https://github.com/AhBiYout-all](https://github.com/AhBiYout-all) ([screensavergenerator](https://github.com/AhBiYout-all/screensavergenerator))
 
+## 📅 2026-12-07: v1.4.7 자아성찰 심층 점검, 코드 오류 수정 및 문서·버전 동기화
+
+### 1. 작업 개요
+- **스튜디오 · C# · UI 상태 수정 (`src/utils/scrGenerator.ts`, `src/components/ScrMakerModal.tsx`, `src/hooks/useScreensaver.ts`, `src/App.tsx`)**:
+  - 숫자로 시작하는 `outputName` 입력 시 C# `namespace` 컴파일 오류가 나지 않도록 `Scr_` 접두사를 자동 부여했습니다.
+  - 전체화면 캔버스 미리보기(`showFullscreenCanvas`)에서 포커스 없이도 `ESC` 키로 즉시 닫히도록 `window` 키 리스너를 추가했습니다.
+  - 원클릭 EXE 적용 완료 시 `refreshSystemSettings()`를 호출해 상단 `현재 윈도우 설정` 바를 즉시 동기화하고, 커스텀 경로 프리셋 로드 시 `customScrPath`가 정상 복원되도록 수정했습니다.
+- **Rust 백엔드 · 네이티브 DLL · 인스톨러 안전성 보강 (`src-tauri/src/lib.rs`, `native/ScreensaverCore/*`, `installer/screensavergenerator-setup.iss`)**:
+  - `powercfg` 16진수 파싱 시 `is_ascii_hexdigit()` 필터링 적용, `apply_settings` `.unwrap()` 제거(`to_string_lossy()`), `preview_screensaver` `SysWOW64` 폴백 탐색 추가.
+  - `ScreensaverCore.c`/`.h` 회사 표기 통일 및 Inno Setup 스크립트에 `src-tauri/bin/ScreensaverCore.dll` 경로를 추가했습니다.
+- **버전 관리 및 문서 일괄 동기화 (`v1.4.7`)**:
+  - `package.json`을 `1.4.7`로 승격하고 `scripts/sync-version.js` 및 `docs/` 11개 문서를 `v1.4.7`로 현행화했습니다.
+
+---
+
 ## 📅 2026-12-07: v1.4.6 GitHub 규칙 점검, `.gitignore` 전면 개편, 푸시 스크립트 정비 및 CI/CD Windows 전용 단일화
 
 ### 1. 작업 개요

@@ -61,14 +61,16 @@ if (fs.existsSync(cargoTomlPath)) {
   }
 }
 
-// 5. Sync installer/screensavergenerator-setup.iss
+// 5. Sync installer/screensavergenerator-setup.iss (preserve UTF-8 BOM for Inno Setup 6)
 const innoPath = path.join(rootDir, 'installer', 'screensavergenerator-setup.iss');
 if (fs.existsSync(innoPath)) {
-  let innoContent = fs.readFileSync(innoPath, 'utf8');
-  const updatedInno = innoContent.replace(/#define MyAppVersion ".*?"/, `#define MyAppVersion "${currentVersion}"`);
-  if (innoContent !== updatedInno) {
-    fs.writeFileSync(innoPath, updatedInno, 'utf8');
-    console.log(`[Version Sync] ✅ Updated installer/screensavergenerator-setup.iss -> v${currentVersion}`);
+  const rawInno = fs.readFileSync(innoPath, 'utf8');
+  const hasBom = rawInno.startsWith('\uFEFF');
+  const cleanInno = rawInno.replace(/^\uFEFF/, '');
+  const updatedClean = cleanInno.replace(/#define MyAppVersion ".*?"/, `#define MyAppVersion "${currentVersion}"`);
+  if (cleanInno !== updatedClean || !hasBom) {
+    fs.writeFileSync(innoPath, '\uFEFF' + updatedClean, 'utf8');
+    console.log(`[Version Sync] ✅ Updated installer/screensavergenerator-setup.iss (UTF-8 BOM) -> v${currentVersion}`);
     changedCount++;
   } else {
     console.log(`[Version Sync] ⚡ installer/screensavergenerator-setup.iss already up-to-date`);

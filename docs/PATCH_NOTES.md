@@ -5,6 +5,22 @@
 
 ---
 
+## 📌 v1.4.7 (2026-12-07)
+
+### 🔍 자아성찰(Self-Reflection) 심층 점검, 코드 오류 수정 및 문서·버전 동기화
+- **화면 보호기(.scr/.exe) 스튜디오 · C# 컴파일 안정성 강화 (`src/utils/scrGenerator.ts`, `src/components/ScrMakerModal.tsx`)**:
+  - **숫자 시작 출력 파일명 C# 컴파일 오류 수정**: 출력 파일명이 숫자로 시작할 경우(예: `2026Clock`) `namespace 2026ClockScreensaver` 구문으로 `csc.exe` 컴파일 오류(`CS1514`)가 발생하던 문제를 `Scr_` 접두사 자동 부여(`Scr_2026ClockScreensaver`)로 수정했습니다.
+  - **전체화면 미리보기 `ESC` 키 즉시 종료 보정**: `ScrMakerModal` 전체화면 캔버스 시연 시 별도 클릭 포커스 없이도 `window` `keydown` 리스너를 통해 `ESC` 키로 즉시 복귀하고 모달 종료 시 전체화면 상태를 초기화하도록 개선했습니다.
+- **메인 상태 · 프리셋 · Rust 백엔드 정합성 보강 (`src/hooks/useScreensaver.ts`, `src/App.tsx`, `src-tauri/src/lib.rs`)**:
+  - **원클릭 EXE 적용 후 상단 상태 바 즉시 동기화**: 스튜디오에서 원클릭 EXE 빌드·적용 완료 시(`onSystemApplied`) `refreshSystemSettings()`를 함께 호출해 상단 `현재 윈도우 설정` 요약 바가 최신 `.scr` 경로와 활성화 상태를 즉시 반영하도록 수정했습니다.
+  - **사용자 지정 경로 프리셋 불러오기 수정**: 전체 `.scr` 경로가 포함된 사용자 정의 프리셋 적용 시(`applyPreset`) 기본 목록에 없는 경로를 자동으로 `custom` + `customScrPath`로 매핑해 드롭다운 선택이 누락되지 않도록 보완했습니다.
+  - **Rust 백엔드 `powercfg` 파싱·경로 안전성 강화**: `diagnose_system`의 `0x` 16진수 파싱 시 16진수 문자(`is_ascii_hexdigit`)만 추출해 로케일 문자열 간섭을 차단하고, `apply_settings`의 `temp_path.to_str().unwrap()` 패닉 가능성을 `to_string_lossy()`로 제거했으며, `preview_screensaver`가 `System32` 및 `SysWOW64` 양쪽을 순차 탐색하도록 개선했습니다.
+- **네이티브 DLL · 인스톨러 · 문서 일괄 현행화**:
+  - `native/ScreensaverCore` 헤더/소스의 회사 표기를 `(주)청운정보시스템 (https://www.cisnet.co.kr)`으로 통일하고, `installer/screensavergenerator-setup.iss`에서 `src-tauri/bin/ScreensaverCore.dll` 및 `native/ScreensaverCore.dll` 경로를 모두 지원하도록 보강했습니다.
+  - Semantic Versioning PATCH 승격(`v1.4.6` ➔ `v1.4.7`) 및 `docs/` 전체 문서와 빌드/푸시 스크립트 폴백 버전을 동기화했습니다.
+
+---
+
 ## 📌 v1.4.6 (2026-12-07)
 
 ### 🔒 GitHub 저장소 정화(`.gitignore` 전면 개편) · 푸시 스크립트 업로드 제외 · Windows 전용 CI/CD 단일화

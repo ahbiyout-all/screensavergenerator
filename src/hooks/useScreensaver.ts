@@ -127,6 +127,43 @@ export function useScreensaver(language: Language = 'ko') {
     [language, showToast],
   );
 
+  const refreshSystemSettings = useCallback(async () => {
+    try {
+      const settings = await fetchSystemSettings();
+      if (settings) {
+        setSystemSettings(settings);
+        setIsActive(settings.is_active);
+
+        const isKnown =
+          SCREENSAVERS_DATA.some(
+            (s) => s.id.toLowerCase() === settings.screensaver.toLowerCase(),
+          ) ||
+          scannedScreensavers.some(
+            (s) => s.id.toLowerCase() === settings.screensaver.toLowerCase(),
+          );
+
+        if (isKnown) {
+          setScreensaver(settings.screensaver);
+        } else if (settings.screensaver) {
+          setScreensaver('custom');
+          if (settings.screensaver_path) {
+            setCustomScrPath(settings.screensaver_path);
+          } else {
+            setCustomScrPath(settings.screensaver);
+          }
+        }
+
+        let t = settings.timeout_minutes;
+        if (t < 0) t = 0;
+        if (t > 60) t = 60;
+        setTimeoutMinutes(t);
+        setIsSecure(settings.is_secure);
+      }
+    } catch (err) {
+      console.error('Failed to refresh system settings:', err);
+    }
+  }, [scannedScreensavers]);
+
   useEffect(() => {
     const initLoad = async () => {
       setIsFetching(true);
@@ -526,7 +563,18 @@ export function useScreensaver(language: Language = 'ko') {
 
   const applyPreset = (preset: ScreensaverPreset) => {
     setIsActive(preset.isActive);
-    setScreensaver(preset.screensaver);
+    const targetScr = preset.screensaver || 'scrnsave.scr';
+    const isKnown =
+      SCREENSAVERS_DATA.some(
+        (s) => s.id !== 'custom' && s.id.toLowerCase() === targetScr.toLowerCase(),
+      ) ||
+      scannedScreensavers.some((s) => s.id.toLowerCase() === targetScr.toLowerCase());
+    if (isKnown) {
+      setScreensaver(targetScr);
+    } else {
+      setScreensaver('custom');
+      setCustomScrPath(targetScr);
+    }
     setTimeoutMinutes(preset.timeoutMinutes);
     setIsSecure(preset.isSecure);
     setDisplayOffMinutes(preset.displayOffMinutes);
@@ -642,6 +690,7 @@ export function useScreensaver(language: Language = 'ko') {
     isApplying,
     isFetching,
     systemSettings,
+    refreshSystemSettings,
     showToast,
     handleDownload,
     handleCopy,

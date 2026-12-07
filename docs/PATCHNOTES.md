@@ -5,6 +5,14 @@
 
 ---
 
+## 📌 v1.4.7 (2026-12-07)
+
+### 🔍 자아성찰 심층 점검, 코드 오류 수정 및 문서·버전 동기화
+- **스튜디오 · C# · UI 상태 수정**: 숫자 시작 `outputName`의 C# 네임스페이스 오류(`Scr_` 접두사) 수정, `ScrMakerModal` 전체화면 시연 `ESC` 키 전역 종료 보강, 원클릭 EXE 적용 후 `refreshSystemSettings` 상단 요약 바 즉시 갱신 및 사용자 경로 프리셋(`applyPreset`) `customScrPath` 매핑 수정.
+- **Rust 백엔드 · 인스톨러 · 문서 정합성 강화**: `diagnose_system` 16진수 문자 필터링, `apply_settings` `to_string_lossy()` 안전화, `preview_screensaver` `SysWOW64` 폴백 탐색, `ScreensaverCore` 회사 표기 통일, 인스톨러 `src-tauri\bin\ScreensaverCore.dll` 경로 추가 및 `docs/` 전체 `v1.4.7` 동기화.
+
+---
+
 ## 📌 v1.4.6 (2026-12-07)
 
 ### 🔒 GitHub 저장소 정화(`.gitignore` 전면 개편) · 푸시 스크립트 제외 · Windows 전용 CI/CD

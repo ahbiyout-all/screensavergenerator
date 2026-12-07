@@ -4,7 +4,7 @@
 > **개발자**: AhBiYout (Git: `AhBiYout-all`)  
 > **소속**: [https://www.cisnet.co.kr](https://www.cisnet.co.kr) | **공식 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)  
 > **프로젝트**: Windows 10/11 화면 보호기 설정 관리자 (`screensavergenerator`)  
-> **문서 버전**: v1.2.0 (2026-12-06)
+> **문서 버전**: v1.2.0 (2026-12-07)
 
 ---
 
@@ -286,7 +286,7 @@ dll.ApplyScreensaverSettingsNative(ctypes.byref(cfg))
 
 ## 8. 📄 빌드 방법 (Build Guide)
 
-프로젝트 루트의 `native/ScreensaverCore/build_dll.bat`을 실행하면 자동으로 감지된 컴파일러로 빌드됩니다.
+프로젝트 루트의 `native/ScreensaverCore/build_dll.bat`을 실행하면 자동으로 감지된 컴파일러로 `src-tauri/bin/ScreensaverCore.dll` 위치에 빌드됩니다.
 
 - **MSVC (Visual Studio 2022 / Build Tools)**:
   ```cmd

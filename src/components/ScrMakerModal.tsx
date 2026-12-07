@@ -128,6 +128,23 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
   }, []);
 
   useEffect(() => {
+    if (!isOpen) {
+      setShowFullscreenCanvas(false);
+      return;
+    }
+    if (!showFullscreenCanvas) return;
+
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setShowFullscreenCanvas(false);
+      }
+    };
+    window.addEventListener('keydown', handleEsc, true);
+    return () => window.removeEventListener('keydown', handleEsc, true);
+  }, [isOpen, showFullscreenCanvas]);
+
+  useEffect(() => {
     if (!config.customImageDataUrl) {
       loadedImageRef.current = null;
       return;

@@ -110,6 +110,7 @@ export default function App() {
     isApplying,
     isFetching,
     systemSettings,
+    refreshSystemSettings,
     showToast,
     handleDownload,
     handleCopy,
@@ -929,6 +930,7 @@ export default function App() {
         onRegisterScreensaver={handleRegisterCustomScreensaver}
         onSystemApplied={() => {
           setIsActive(true);
+          refreshSystemSettings();
           refreshDiagnostics(true);
         }}
       />

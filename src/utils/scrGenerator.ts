@@ -55,6 +55,7 @@ export function normalizeWin32Version(ver: string): string {
  */
 export function generateCSharpSource(config: ScrMakerConfig): string {
   const safeName = config.outputName.replace(/[^a-zA-Z0-9_]/g, '') || 'MyScreensaver';
+  const csNamespace = (/^[0-9]/.test(safeName) ? `Scr_${safeName}` : safeName) + 'Screensaver';
   const hexToColor = (hex: string) => {
     const clean = hex.replace('#', '');
     const r = parseInt(clean.substring(0, 2), 16) || 0;
@@ -127,7 +128,7 @@ using Microsoft.Win32;
 [assembly: AssemblyFileVersion("${peVersion}")]
 [assembly: AssemblyInformationalVersion("${peVersion}")]
 
-namespace ${safeName}Screensaver
+namespace ${csNamespace}
 {
     static class Program
     {
