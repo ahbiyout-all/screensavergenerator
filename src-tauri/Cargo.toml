@@ -1,6 +1,6 @@
 [package]
 name = "screensavergenerator"
-version = "1.4.7"
+version = "1.4.8"
 description = "Windows 화면 보호기 설정 관리자 및 배치 파일 생성기"
 authors = ["AhBiYout"]
 homepage = "https://ahbiyoutvibe.blogspot.com/"
@@ -23,7 +23,7 @@ serde = { version = "1.0", features = ["derive"] }
 log = "0.4"
 chrono = "0.4"
 rfd = "0.15"
-tauri = { version = "2.11.1" }
+tauri = { version = "~2.11.1" }
 tauri-plugin-log = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"

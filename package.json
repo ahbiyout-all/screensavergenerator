@@ -1,7 +1,7 @@
 {
   "name": "screensavergenerator",
   "private": true,
-  "version": "1.4.7",
+  "version": "1.4.8",
   "description": "Windows 10/11 화면 보호기 설정 관리자 및 자동 배치 파일(.bat) 생성기",
   "author": {
     "name": "AhBiYout",
@@ -31,7 +31,7 @@
   "dependencies": {
     "@google/genai": "^1.29.0",
     "@tailwindcss/vite": "^4.1.14",
-    "@tauri-apps/api": "^2.11.1",
+    "@tauri-apps/api": "~2.11.1",
     "@tauri-apps/plugin-dialog": "~2.7.0",
     "@tauri-apps/plugin-fs": "~2.5.0",
     "@vitejs/plugin-react": "^5.0.4",
@@ -44,7 +44,7 @@
     "vite": "^6.2.0"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.11.1",
+    "@tauri-apps/cli": "~2.11.1",
     "@types/express": "^4.17.21",
     "@types/node": "^22.14.0",
     "autoprefixer": "^10.4.21",

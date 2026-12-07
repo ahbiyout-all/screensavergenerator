@@ -5,6 +5,17 @@
 > **소속회사**: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr)) | **공식 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)  
 > **GitHub 저장소**: [https://github.com/AhBiYout-all](https://github.com/AhBiYout-all) ([screensavergenerator](https://github.com/AhBiYout-all/screensavergenerator))
 
+## 📅 2026-12-07: v1.4.8 GitHub Actions Tauri v2 NPM/Rust 마이너 버전 불일치 오류 수정
+
+### 1. 작업 개요
+- **Tauri CLI 버전 검사 실패 수정 (`package.json`, `package-lock.json`, `src-tauri/Cargo.toml`)**:
+  - `npx tauri build --no-bundle` 단계에서 발생한 `tauri (v2.11.1) : @tauri-apps/api (v2.13.0)` 마이너 버전 불일치 오류의 원인이 `^2.11.1` 캐럿 범위에 있음을 확인했습니다.
+  - `@tauri-apps/api`, `@tauri-apps/cli` 및 `src-tauri/Cargo.toml`의 `tauri` 크레이트를 모두 `~2.11.1`로 고정하고 `package-lock.json`을 갱신하여 CI/로컬 모두 `2.11.x`로 통일되도록 수정했습니다.
+- **버전 관리 및 문서 일괄 동기화 (`v1.4.8`)**:
+  - `package.json`을 `1.4.8`로 승격하고 `scripts/sync-version.js` 및 `docs/` 전체 문서를 `v1.4.8`로 동기화했습니다.
+
+---
+
 ## 📅 2026-12-07: v1.4.7 자아성찰 심층 점검, 코드 오류 수정 및 문서·버전 동기화
 
 ### 1. 작업 개요

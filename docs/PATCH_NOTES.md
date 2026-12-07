@@ -5,6 +5,16 @@
 
 ---
 
+## 📌 v1.4.8 (2026-12-07)
+
+### 🔧 Tauri v2 NPM/Rust 패키지 마이너 버전 불일치 빌드 오류 수정
+- **CI 빌드 오류 (`Found version mismatched Tauri packages`) 해결 (`package.json`, `package-lock.json`, `src-tauri/Cargo.toml`)**:
+  - **원인**: `package.json`에서 `@tauri-apps/api`와 `@tauri-apps/cli`가 캐럿 범위(`^2.11.1`)로 선언되어 있어 GitHub Actions CI(`npm install`) 시 최신 `@tauri-apps/api@2.13.0`이 설치된 반면, Rust 백엔드의 `tauri` 크레이트는 `v2.11.1`로 해석되어 마이너 버전 불일치(`tauri v2.11.1` vs `@tauri-apps/api v2.13.0`) 오류가 발생했습니다.
+  - **해결**: `package.json`의 `@tauri-apps/api` 및 `@tauri-apps/cli`를 `~2.11.1`로, `src-tauri/Cargo.toml`의 `tauri`를 `~2.11.1`로 틸드 고정하고 `package-lock.json`을 `2.11.1`로 재생성하여 양쪽 마이너 버전을 `2.11.x`로 영구 일치시켰습니다.
+- **버전 동기화 (`v1.4.8`)**: `package.json`, `src/version.ts`, `tauri.conf.json`, `Cargo.toml`, `screensavergenerator-setup.iss`, 빌드/푸시 스크립트 및 `docs/` 전체 문서를 `v1.4.8`로 동기화했습니다.
+
+---
+
 ## 📌 v1.4.7 (2026-12-07)
 
 ### 🔍 자아성찰(Self-Reflection) 심층 점검, 코드 오류 수정 및 문서·버전 동기화
