@@ -34,7 +34,7 @@ export const DllInfoModal: React.FC<DllInfoModalProps> = ({ isOpen, onClose, lan
                   {isEn ? 'Pure Custom Native DLL Specification' : '순수 창작 네이티브 DLL 기술 명세'}
                 </h3>
                 <p className="text-[11px] text-neutral-300 font-mono">
-                  ScreensaverCore.dll (v1.1.0 • C-ABI / Win32)
+                  ScreensaverCore.dll (v1.2.0 • C-ABI / Win32)
                 </p>
               </div>
             </div>
@@ -117,7 +117,7 @@ export const DllInfoModal: React.FC<DllInfoModalProps> = ({ isOpen, onClose, lan
                 {isEn ? 'Batch / CMD rundll32 Command' : '배치 파일 및 CMD 실행 명령 예시'}
               </h4>
               <div className="bg-neutral-100 border border-neutral-300 rounded-lg p-2 font-mono text-[10px] text-neutral-800 break-all select-all">
-                rundll32.exe ScreensaverCore.dll,ApplyScreensaverSettingsRundll32 active=1;scr=Mystify.scr;timeout=10;secure=1
+                rundll32.exe ScreensaverCore.dll,ApplyScreensaverSettingsRundll32 "active=1;scr=Mystify.scr;timeout=10;secure=1"
               </div>
             </div>
           </div>

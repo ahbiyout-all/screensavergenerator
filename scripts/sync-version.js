@@ -61,7 +61,21 @@ if (fs.existsSync(cargoTomlPath)) {
   }
 }
 
-// 5. Check docs/PATCH_NOTES.md
+// 5. Sync installer/screensavergenerator-setup.iss
+const innoPath = path.join(rootDir, 'installer', 'screensavergenerator-setup.iss');
+if (fs.existsSync(innoPath)) {
+  let innoContent = fs.readFileSync(innoPath, 'utf8');
+  const updatedInno = innoContent.replace(/#define MyAppVersion ".*?"/, `#define MyAppVersion "${currentVersion}"`);
+  if (innoContent !== updatedInno) {
+    fs.writeFileSync(innoPath, updatedInno, 'utf8');
+    console.log(`[Version Sync] ✅ Updated installer/screensavergenerator-setup.iss -> v${currentVersion}`);
+    changedCount++;
+  } else {
+    console.log(`[Version Sync] ⚡ installer/screensavergenerator-setup.iss already up-to-date`);
+  }
+}
+
+// 6. Check docs/PATCH_NOTES.md
 const patchNotesPath = path.join(rootDir, 'docs', 'PATCH_NOTES.md');
 if (fs.existsSync(patchNotesPath)) {
   const patchNotes = fs.readFileSync(patchNotesPath, 'utf8');

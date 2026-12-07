@@ -1,153 +1,371 @@
-# 공식 구글 블로그 포스팅 원고
+# 공식 구글 블로그 포스팅 원고 (작성 모드 & HTML 편집 모드)
 
 > **게시 대상 블로그**: [AhBiYout Vibe Blog (https://ahbiyoutvibe.blogspot.com/)](https://ahbiyoutvibe.blogspot.com/)  
-> **개발자**: AhBiYout  
-> **소속**: [cisnet (http://www.cisnet.co.kr/)](http://www.cisnet.co.kr/)  
-> **최신 버전**: v1.1.0  
-> **구성 순서**: 제목 - 본문 - 신규 핵심 기능 - 앱 그림 - 다운로드 - 시스템 요구 사항 - 제작자 및 공식 채널 안내 - 전체 업데이트 - 추천 태그
+> **개발자**: AhBiYout (GitHub: `AhBiYout-all`) | **저작권**: AhBiYout  
+> **소속회사**: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr))  
+> **최신 버전**: v1.4.5 (2026-12-07)  
+> **구성 순서**: 제목 - 본문 - 업데이트 - 앱 그림 - 다운로드 - 버전정보 - 시스템 요구 사항 - 제작자 및 공식 채널 안내 - 전체 업데이트(기능 개선 중심) - 추천 태그
 
 ---
 
-## 1. 제목 (Title)
+# [작성 모드 (서식 있는 텍스트)]
 
-> 아래 제목 중 마음에 드는 항목을 복사하여 블로그 제목으로 사용하세요.
-
-- **[추천]** [Windows 10/11] 나만의 화면 보호기(.scr) 만들기 스튜디오 & 원클릭 설정 배포기 무료 배포 (v1.1.0)
-- 나만의 윈도우 화면 보호기 직접 제작하기 - 듀얼/트리플 모니터 완벽 지원 (.scr 생성기 & 설정 관리자 v1.1.0)
-- [PC보안/유틸] 0.08ms 초고속 Win32 네이티브 DLL 탑재! Windows 화면 보호기 설정 & .scr 제작 스튜디오 오픈
+아래 내용을 그대로 복사하여 구글 블로그(Blogger) **[작성 보기(Compose view)]**에 붙여넣어 사용하세요.
 
 ---
 
-## 2. 본문 (Content)
+## 1. 제목
+
+- **[추천]** [Windows 10/11] 원클릭 EXE 화면 보호기 앱 내 빌드·즉시 적용 & 시계 5종 스튜디오 무료 배포 (v1.4.5)
+- 윈도우 11 화면 보호기 설정 관리자 v1.4.5 — 앱 전용 원클릭 EXE 빌드·적용, 안정성 심층 점검, 시계 5종 스튜디오
+- [PC유틸] 화면 보호기 원클릭 EXE 자동 적용 & 미작동 진단 통합 유틸리티 v1.4.5 업데이트
+
+---
+
+## 2. 본문
 
 안녕하세요! **AhBiYout**입니다.
 
-회사나 학교, 연구실 등 여러 대의 Windows PC를 관리하다 보면, **보안 규정 준수(자리 비움 시 화면 보호기 작동 및 비밀번호 잠금)**를 위해 모든 컴퓨터의 화면 보호기 옵션을 일일이 설정해야 하는 번거로움이 있습니다.
+회사나 학교, 연구실 등 여러 대의 Windows PC를 관리할 때 **보안 규정 준수(자리 비움 시 화면 보호기 및 비밀번호 잠금)**는 필수입니다. 하지만 Windows 11로 넘어오면서 화면 보호기 설정 메뉴 접근이 번거로워졌을 뿐 아니라, 설정을 켜두어도 **디스플레이 끄기 전원 타이머 충돌, 그룹 정책(GPO) 제한, 백그라운드 절전 방해 요청** 때문에 막상 화면 보호기가 작동하지 않는 경우가 많습니다.
 
-특히 Windows 11에서는 구형 제어판(`desk.cpl`)이 폐지되면서 화면 보호기 설정 창을 찾기조차 어려워졌고, 기존 배치 스크립트의 레지스트리 캐시 갱신 지연이나 스택 오염 오류로 곤란을 겪는 분들이 많았습니다.
+이번에 새롭게 업그레이드된 **‘Windows 화면 보호기 설정 관리자 v1.4.5’**는 **미작동 정밀 진단기, Windows 전원 타이머 연동, 시계·날짜 5종 및 이미지 로고 스튜디오, 앱 내 원클릭 EXE 빌드·즉시 적용** 기능에 더해, **코드 전반의 심층 점검(GDI+ 리소스 해제, 공백 경로 파싱 보호, 마우스 기준점 및 타임아웃 동기화 개선)**과 **외부 ZIP·소스 내보내기 제거 후 앱 전용 단일화**, **출력 파일명 ↔ 파일 설명/제목 자동 연동**으로 한층 높은 완성도를 제공합니다.
 
-이번 **‘Windows 화면 보호기 설정 관리자 v1.1.0’**에서는 이러한 문제를 원천 해결한 **순수 창작 Win32 네이티브 DLL (`ScreensaverCore.dll`)**을 탑재함과 동시에, 여러분만의 멋진 애니메이션 화면 보호기를 직접 제작할 수 있는 **‘화면 보호기 만들기 (.scr) 스튜디오’**를 전격 런칭했습니다!
-
-### 💡 이런 분들께 적극 추천합니다!
-- 🎨 나만의 로고, 회사 슬로건, 멋진 사이버펑크/매트릭스 애니메이션이 담긴 **커스텀 화면 보호기(.scr)를 직접 만들고 싶으신 분**
-- 🖥️ 듀얼/트리플 다중 모니터를 쓰면서 **보조 모니터 OLED 번인(Burn-in) 방지나 모든 모니터 동시 실행**이 필요하신 분
-- 🏢 사내 모든 PC에 **동일한 화면 보호기 및 대기 시간(예: 5분/10분)을 일괄 적용**해야 하는 전산/보안 담당자
-- ⚡ 복잡한 레지스트리 조작 없이 **0.01초 만에 재부팅 없이 즉시 화면 보호기를 활성화**하고 싶은 분
-- 💾 설정한 옵션을 **`.bat` 단일 파일로 내보내어** 다른 컴퓨터나 USB로 간편하게 배포하고 싶은 분
-- 🌐 해외 지사나 외국인 동료와 함께 사용하기 위해 **한국어/영어 원클릭 인터페이스 전환**이 필요한 분
+### 💡 이런 분들께 추천합니다!
+- 복잡한 `.scr` 파일 수동 복사 없이 **앱 안에서 원클릭 EXE 빌드 및 화면 보호기 자동 적용**을 한 번에 끝내고 싶은 분
+- 제작한 화면 보호기 우측 하단에 **브랜드 워터마크**를 넣고, 출력 파일명에 맞춰 **속성(자세히) 파일 설명/제목**을 깔끔히 남기고 싶은 분
+- **화면 보호기를 설정했는데도 작동을 안 해서** 정확한 원인을 진단하고 바로 고치고 싶은 분
+- **내 이미지·회사 로고(PNG/JPG/SVG)**나 시계·날짜 테마가 담긴 나만의 화면 보호기를 직접 빌드하고 싶은 분
+- 듀얼/트리플 모니터 환경에서 **보조 모니터 OLED 번인(Burn-in) 방지**와 **이종 해상도 맞춤 실행**이 필요한 분
 
 ---
 
-## 3. 🌟 주요 신규 기능 (v1.1.0 Update)
+## 3. 업데이트 (v1.4.5 주요 업데이트)
 
-### 🎨 1) 나만의 화면 보호기 (.scr) 만들기 스튜디오
-- **5대 감각적인 60FPS 애니메이션 프리셋**:
-  1. **Matrix Digital Rain**: 네온 그린 디지털 카타카나/라틴 코드 비 효과
-  2. **Mystic Starfield 3D Warp**: 입체 3차원 우주 별무리 워프 시뮬레이션
-  3. **Retro Bouncing DVD**: 모서리를 튕겨 다니는 레트로 바운싱 로고
-  4. **Cyber HUD & Clock**: 사이버펑크 레이더 HUD 및 대형 디지털 시계
-  5. **Neon Particle Mesh**: 상호 연결되는 네온 파티클 콘스텔레이션 네트워크
-- **완벽한 커스터마이징**: 로고/텍스트 브랜딩, 글꼴, 색상 팔레트, 파티클 수, 이동 속도 실시간 튜닝.
-- **1-클릭 빌드 패키지 (.zip)**: C# 소스 코드 + Windows 내장 csc.exe 자동 빌드 배치 파일(`build.bat`)이 포함되어 외부 툴 설치 없이 더블 클릭만으로 독립 실행형 `.scr` 파일 생성!
+### 🛡️ 1) 스튜디오 안정성 심층 점검 및 앱 전용 빌드·적용 단일화 (v1.4.5 개선)
+- **코드 심층 점검 및 안정성 강화 (v1.4.5)**: C# `.scr`/`.exe` 생성 엔진의 문자열 이스케이프(`escapeCs`), GDI+ 리소스/`MemoryStream`/타이머 자동 해제, `(0, 0)` 모서리 마우스 종료 보정, `SPI_SETSCREENSAVETIMEOUT` 즉시 동기화 및 공백 포함 `.scr` 경로 `rundll32` 따옴표 보호 처리를 완료했습니다.
+- **단순하고 깔끔한 앱 중심 워크플로우**: 외부 `.zip` 패키지(`원클릭 EXE 패키지 (.zip)`, `1-클릭 빌드 패키지 (.zip)`)와 `C# Source`, `Guide` 탭을 제거하여 화면 보호기(`.scr`/`.exe`) 제작과 시스템 적용이 Windows 데스크톱 앱 내부에서만 완결되도록 정비했습니다.
+- **이중 모드 단일 바이너리(`*_OneClick.exe`)**: 앱에서 빌드한 `.exe`를 실행하면 자동으로 `%LOCALAPPDATA%\AhBiYout\Screensavers`에 `.scr`을 설치하고 Windows 레지스트리 및 `SystemParametersInfoW`로 **재부팅 없이 즉시 화면 보호기로 적용**합니다.
 
-### 🖥️ 2) 다중 모니터 (듀얼/트리플) 완벽 대응
-- **Per-Monitor DPI 인식 (V2)**: 4K 150% + FHD 100% 등 이종 모니터 환경에서도 왜곡이나 잘림 없는 픽셀 퍼펙트 렌더링.
-- **WinForms 최대화 버그 해결**: 보조 화면 창이 주 모니터로 쏠리는 현상 원천 차단.
-- **다중 모니터 모드 선택**:
-  - `모든 모니터 동시 실행`: 모든 디스플레이에 화려한 비주얼 동기화.
-  - `보조 모니터 암전 모드`: 주 모니터만 동작하고 보조 모니터는 완전 흑색으로 덮어 **OLED 패널 번인 방지 및 절전**.
+### 🔗 2) 출력 파일명 ↔ EXE 파일 속성 [파일 설명/제목] 자동 연동 & Pro 잠금
+- **출력 파일명 실시간 연동**: 스튜디오에서 **출력 파일명**을 변경하면 Windows 탐색기 [속성 → 자세히]에 기록되는 **파일 설명 / 제목 (`AssemblyTitle`)**이 즉시 동일하게 연동되어 컴파일됩니다.
+- **워터마크 & 공식 메타데이터 고정 (Pro 예정)**: 공식 구글 블로그 워터마크(`https://ahbiyoutvibe.blogspot.com/`, 투명도 `45%`)와 `회사` (`(주)청운정보시스템`), `저작권` (`AhBiYout`) 등 나머지 PE 속성은 일관성 유지를 위해 잠금(`Pro 예정`) 처리되며, 직접 편집은 추후 Pro 버전에서 지원될 예정입니다.
 
-### 💎 3) 순수 창작 Win32 네이티브 DLL (`ScreensaverCore.dll`)
-- 기존 프로세스 생성 오버헤드를 없애고 **0.08ms(18,000배 빠름)** 이내에 레지스트리를 원자적으로 갱신.
-- `SystemParametersInfoW` 및 500ms `WM_SETTINGCHANGE` 브로드캐스트로 **재부팅 없이 0.01초 만에 즉각 활성화**.
-- Windows 11 제어판 폐지 대응 및 100% 스택 안전 `rundll32` 엔트리포인트 탑재.
+### 🕒 3) 화면 보호기(.scr) 스튜디오 — 시계 & 날짜 디자인 테마 5종
+- **5대 시계·날짜 전용 디자인**: 레트로 플립 카드, 아날로그 다이얼, 원형 프로그레스 링, 캘린더 에디토리얼, 미니멀 모던 및 4종 날짜 표기·듀얼 컬러 지원.
 
----
+### 🔍 4) 화면 보호기 미작동 정밀 진단 및 Windows 전원 설정 연동
+- **전원 타이머 충돌 자동 감지 및 교정**: Windows 디스플레이 끄기 시간(`powercfg`)이 화면 보호기 대기 시간보다 짧아 화면 보호기가 실행되기 전에 모니터가 먼저 꺼지는 문제를 자동 진단하고 **원클릭 자동 교정**을 지원합니다.
+- **그룹 정책(GPO) 및 절전 방해 프로세스 감시**: 레지스트리 정책 차단 여부와 활성 디스플레이 점유 프로그램 목록을 실시간으로 점검합니다.
+- **1분 단위 대기 시간 세분화 & 전원 동기화**: `0분(즉시), 1, 2, 3, 5, 10, 15, 20, 30, 45, 60분` 단위로 정밀 선택할 수 있으며, `.bat` 스크립트 내보내기 시 전원 옵션 동기화까지 함께 포함할 수 있습니다.
 
-## 4. 앱 그림 (App Screenshots)
+### ⚡ 5) 원클릭 프로필 프리셋 & 시스템 `.scr` 자동 스캔
+- **상황별 원클릭 프리셋 3종 + 사용자 저장**: `보안 업무 모드`, `OLED 번인 방지`, `발표 / 시연 모드`를 기본 제공하며, 사용자가 직접 만든 프리셋도 브라우저/앱에 영구 저장하고 불러올 수 있습니다.
+- **시스템 `.scr` 자동 스캔**: PC의 `System32` 및 `SysWOW64` 폴더에 설치된 화면 보호기 파일을 자동으로 불러와 목록에 표시합니다.
 
-```text
-[이미지 삽입 1: 프로그램 메인 UI 화면]
-- 상단: 화면 보호기 설정 타이틀, 화면 보호기 만들기 버튼, DLL Core 버튼, KO/EN 전환
-- 상단 알림: 현재 Windows 화면 보호기 설정 상태 표시 카드
-- 중단: 화면 보호기 종류 선택, 대기 시간 조절, 암호 잠금 토글, 미리보기 테스트
-- 하단: [설정 적용] 및 [.bat 다운로드] 버튼, 공식 링크 푸터
-```
+### 🎨 6) 커스텀 이미지 로고 지원 & 스튜디오 내 `.scr` 직접 빌드
+- **커스텀 이미지 로고 템플릿 추가**: PNG, JPG, WEBP, SVG 이미지를 업로드하면 자동 최적화 후 C# 소스코드에 Base64로 내장하여, 외부 이미지 파일 없이 단독 실행되는 `.scr`을 제작합니다(`Float`, `Bounce`, `Pulse` 모션 지원).
+- **앱 내 `csc.exe` 직접 빌드 & 웹 전체화면 시연**: 데스크톱 앱에서는 ZIP 압축을 풀지 않고도 스튜디오 안에서 바로 `.scr` 실행 파일을 컴파일해 목록에 등록하며, 웹 환경에서도 전체화면 시뮬레이션 시연을 지원합니다.
 
-```text
-[이미지 삽입 2: 화면 보호기 만들기 스튜디오 화면]
-- 좌측: 5대 프리셋 선택기, 로고/텍스트 입력란, 색상/속도/파티클 슬라이더, 다중 모니터 모드 선택
-- 우측: 60FPS 실시간 인터랙티브 웹 캔버스 미리보기 창
-- 하단: [1-클릭 빌드 패키지 (.zip) 다운로드] 버튼
-```
+### 🧹 7) 컴팩트 `600px` 3-탭 레이아웃 정리
+- `설정 & 프리셋` · `진단 & 전원` · `배치 스크립트`의 3-탭 구조로 화면을 깔끔하게 정리하여 좁은 창에서도 한눈에 제어할 수 있습니다.
 
 ---
 
-## 5. 다운로드 (Download)
+## 4. 앱 그림
 
-무설치 포터블(Portable) 단일 실행 파일(`.exe`) 형태로 제공되어 별도의 복잡한 설치 과정 없이 다운로드 후 바로 실행하실 수 있습니다.
+> 블로그 작성 모드에서는 아래 영역에 실제 프로그램 캡처 이미지 또는 공식 앱 로고(`Windows Screensaver Setup Generator.png`)를 업로드하여 배치해 주세요.
 
-- **실행 파일 다운로드**: `화면보호기설정_v1.1.0.exe` / `ScreensaverSetup_v1.1.0.exe`
-- **배포 라이선스**: 무료 프리웨어 (Freeware / 개인 및 기업 모두 무료 이용 가능)
-- **파일 형식**: 단일 독립 실행 파일 (No-Install, Portable Executable)
+- **[그림 1] 메인 컴팩트 화면 (3-탭 UI & 현재 Windows 상태 카드)**
+  - 상단: 프로그램 타이틀, `[화면 보호기 만들기]`, `[DLL Core]`, 버전 배지(`v1.4.5`), `KO/EN` 전환
+  - 탭 1 (`설정 & 프리셋`): 원클릭 프리셋, 시스템 `.scr` 선택 및 미리보기 테스트, 대기 시간(1분 단위), 암호 보호 설정
+  - 탭 2 (`진단 & 전원`): 미작동 원인 진단 리포트(전원 타이머 충돌·GPO·절전 방해 요청) 및 원클릭 교정
+  - 탭 3 (`배치 스크립트`): CRLF + UTF-8 호환 `.bat` 실시간 코드 미리보기 및 저장/적용
+
+- **[그림 2] 화면 보호기 만들기 (.scr / .exe) 스튜디오**
+  - 6대 60FPS 애니메이션·시계 5종·이미지 로고 선택기 + 출력 파일명 연동 파일 속성·워터마크(`Pro 예정` 잠금 패널)
+  - 다중 모니터 제어 모드 및 **[앱 내 즉시 .scr 빌드]** / **[원클릭 EXE 빌드 & 적용]** 액션 바
 
 ---
 
-## 6. 시스템 요구 사항 (System Requirements)
+## 5. 다운로드
+
+공식 배포본은 불필요한 문서나 압축 포터블 파일을 제외한 **Inno Setup 표준 개별파일 인스톨러**로 제공됩니다.
+
+- **공식 설치 파일**: `화면보호기설정_Installer_v1.4.5.exe`
+- **다운로드 경로 (GitHub Releases)**: [https://github.com/AhBiYout-all/screensavergenerator/releases/latest](https://github.com/AhBiYout-all/screensavergenerator/releases/latest)
+- **배포 라이선스**: 무료 프리웨어 (개인 및 기업 모두 무료 사용 가능)
+- **설치 및 배포 편의 기능**:
+  - 기존 버전이 설치되어 있으면 삭제 후 재설치 또는 덮어쓰기 선택 안내
+  - 기업/전산실 무인 배포(`/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`) 완벽 지원
+  - 설치 단계에서 Windows 방화벽 규칙(`화면보호기설정`, `화면보호기설정 v1.4.5`) 사전 조용히 자동 등록 및 제거 시 자동 정리
+
+---
+
+## 6. 버전정보
+
+- **현재 최신 버전**: `v1.4.5` (Semantic Versioning: `MAJOR.MINOR.PATCH` 중 `PATCH` 업데이트)
+- **파일 버전 / 제품 버전**: `1.4.5.0` / `1.4.5`
+- **릴리스 일자**: `2026-12-07`
+- **내장 네이티브 엔진**: `ScreensaverCore.dll` (v1.2.0 Win32 C-ABI, 0.08ms 원자적 레지스트리 적용)
+- **실시간 업데이트**: 앱 실행 시 GitHub Releases API를 통해 새 버전을 자동 확인하고 팝업으로 안내
+
+---
+
+## 7. 시스템 요구 사항
 
 - **운영체제**: Microsoft Windows 10 (64-bit) / Windows 11 (64-bit)
-- **웹뷰 런타임**: Microsoft Edge WebView2 Runtime (Windows 10/11 기본 탑재)
-- **권한**: 일반 사용자 권한으로 즉시 실행 가능 (관리자 권한 불필요)
-- **저장 공간**: 15MB 이하의 여유 디스크 공간
+- **런타임**: Microsoft Edge WebView2 Runtime (Windows 10/11 기본 탑재)
+- **직접 `.scr` 빌드 환경**: Windows 기본 내장 `.NET Framework 4.0+` (`csc.exe`) 자동 활용 (별도 개발툴 설치 불필요)
+- **저장 공간**: 약 20MB 이하의 여유 디스크 공간
+- **실행 권한**: 일반 사용자 권한으로 즉시 실행 가능 (전원 설정 및 공용 `.scr` 설치 시 필요에 따라 관리자 권한 요청)
 
 ---
 
-## 7. 제작자 및 공식 채널 안내 (Author & Official Channels)
+## 8. 제작자 및 공식 채널 안내
 
-- **개발자**: AhBiYout
-- **소속**: [cisnet (http://www.cisnet.co.kr/)](http://www.cisnet.co.kr/)
-- **공식 구글 블로그**: [AhBiYout Vibe Blog (https://ahbiyoutvibe.blogspot.com/)](https://ahbiyoutvibe.blogspot.com/)
-- **GitHub 저장소**: [https://github.com/AhBiYout/screensavergenerator](https://github.com/AhBiYout/screensavergenerator)
-- **저작권 안내**: Copyright © 2026 AhBiYout All rights reserved.
-
----
-
-## 8. 전체 업데이트 (Changelog History)
-
-<details open>
-<summary><b>전체 버전 히스토리 보기 (v1.0.0 ~ v1.1.0)</b></summary>
-
-### 📌 v1.1.0 (2026-10-09)
-- **🎨 Windows 화면 보호기(.scr) 만들기 스튜디오 신설**: 5대 애니메이션 프리셋(Matrix, Starfield, Bouncing DVD, Cyber Clock, Neon Mesh), 브랜딩 텍스트, 색상 커스텀, 1-클릭 ZIP 빌드 패키지 다운로드 지원.
-- **🖥️ 다중 모니터 (듀얼/트리플) 완벽 대응**: Per-Monitor v2 DPI 인식, WinForms Maximized 버그 방지, 보조 모니터 암전(OLED 번인 방지) 모드, 15px 마우스 지터 필터 및 일괄 동시 종료 동기화.
-- **💎 순수 창작 Win32 네이티브 DLL (`ScreensaverCore.dll`) 탑재**: 0.08ms 원자적 갱신, 0.01초 즉시 활성화, rundll32 100% 스택 안전 호출, 상단 `[DLL Core]` 인스펙터 모달 연동.
-- **실시간 미리보기 테스트**: 현재 설정된 화면 보호기를 즉시 전체화면으로 테스트하는 버튼 추가.
-
-### 📌 v1.0.9 (2026-09-16)
-- **🌐 한국어 / English (KO/EN) 원클릭 언어 전환 버튼 신설**: 상단 헤더 다국어 토글 및 설정값 자동 저장.
-- 브라우저 팝업 차단 발생 시 클립보드 안전 복사 폴백 탑재.
-
-### 📌 v1.0.8 (2026-09-16)
-- **Tauri 패키지 버전 정합성 문제 해결**: `@tauri-apps/api v2.11.1`과 `tauri v2.11.1` 동기화.
-
-### 📌 v1.0.7 (2026-09-16)
-- **데스크톱 빌드 기본 포트 3036 설정**: 타 로컬 서버 포트 충돌 방지.
-
-### 📌 v1.0.6 (2026-09-16)
-- 백그라운드 프로세스 `timeout.exe` 인풋 리디렉션 오류 해결.
-
-### 📌 v1.0.5 (2026-09-16)
-- 공식 메타데이터 및 UI 동기화, Semantic Versioning 3단계 체계화.
-
-### 📌 v1.0.0 ~ v1.0.4
-- 최초 릴리스, 레지스트리 즉시 적용, 네이티브 다이얼로그(`rfd`), CRLF 인코딩 표준화.
-
-</details>
+- **개발자**: `AhBiYout`
+- **저작권**: `AhBiYout` (Copyright © 2026 AhBiYout All rights reserved.)
+- **GitHub 저장소**: [https://github.com/AhBiYout-all](https://github.com/AhBiYout-all) ([screensavergenerator](https://github.com/AhBiYout-all/screensavergenerator))
+- **공식 구글 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)
+- **소속**: [https://www.cisnet.co.kr](https://www.cisnet.co.kr)
+- **소속회사**: `(주)청운정보시스템`
 
 ---
 
-## 9. 추천 태그 (Tags / Labels)
+## 9. 전체 업데이트 (이전 기록 포함 · 기능 개선 중심)
+
+> 패치노트(`v1.0.0 ~ v1.4.5`)를 기준으로 실제 **기능 개선 및 신규 도입 사항**만 정리한 전체 히스토리입니다.
+
+- **v1.4.5 (2026-12-07)**
+  - C# `.scr`/`.exe` GDI+ 리소스·`MemoryStream` 해제, 문자열 이스케이프(`escapeCs`), `(0, 0)` 마우스 기준점·`SPI_SETSCREENSAVETIMEOUT` 동기화 및 공백 `.scr` 경로 `rundll32` 따옴표 보호·수동 업데이트 확인 상태 보정
+
+- **v1.4.4 (2026-12-07)**
+  - 스튜디오에서 외부 `.zip` 패키지·`C# Source`·`Guide` 탭을 제거하고 데스크톱 앱 내부 전용 빌드·적용 워크플로우로 단일화
+
+- **v1.4.3 (2026-12-07)**
+  - 스튜디오에서 출력 파일명 수정 시 EXE 파일 속성(자세히)의 파일 설명/제목(`AssemblyTitle`)이 실시간 자동 연동되도록 개선
+
+- **v1.4.2 (2026-12-06)**
+  - 스튜디오 워터마크(해제·문구·투명도) 및 EXE 파일 속성(자세히) 메타데이터 수정을 읽기 전용으로 잠금 처리(`Pro 예정` 배지 표시 및 추후 Pro 버전 지원 안내)
+
+- **v1.4.1 (2026-12-06)**
+  - 기본 워터마크 문구를 공식 구글 블로그 주소(`https://ahbiyoutvibe.blogspot.com/`)로 변경
+  - 원클릭 EXE/SCR(`AssemblyInfo` + `AssemblyInformationalVersion`), Tauri 앱, Inno Setup 설치기 파일 속성(자세히)에 공식 소속회사(`(주)청운정보시스템`)·저작권(`AhBiYout`)·블로그·GitHub 채널 정보 일괄 동기화
+
+- **v1.4.0 (2026-12-06)**
+  - 화면 보호기 스튜디오에 원클릭 빌드 패키지 `.exe`(`*_OneClick.exe` 자동 설치·즉시 적용) 및 웹용 `*_OneClick_Exe_Build.bat` 패키지 추가
+  - 우측 하단 반투명 워터마크 ON/OFF·문구 편집·투명도(`10~90%`) 지원 및 Windows 파일 속성(자세히) PE 메타데이터(`AssemblyInfo`) 기본값 자동 채움·편집 기능 추가
+
+- **v1.3.0 (2026-12-06)**
+  - 화면 보호기(`.scr`) 제작 스튜디오에 시계 & 날짜 전용 5대 디자인 테마(`레트로 플립 카드`, `아날로그 다이얼`, `원형 프로그레스 링`, `캘린더 에디토리얼`, `미니멀 모던`) 추가
+  - 날짜 표기 스타일 4종, 글자·포인트 듀얼 컬러 및 시계 크기 슬라이더(`36~104px`) 추가 (웹 캔버스·HTML5·네이티브 C# `.scr` 동시 지원)
+
+- **v1.2.0 (2026-12-06)**
+  - 화면 보호기 미작동 원인 통합 진단기(`진단 & 전원` 탭) 및 전원 타이머 충돌 원클릭 자동 교정 기능 추가
+  - 대기 시간 1분 단위 세분화(`0, 1, 2, 3, 5, 10, 15, 20, 30, 45, 60분`) 및 `powercfg` 전원 설정 연동 옵션 추가
+  - 상황별 원클릭 프로필 프리셋(기본 3종 + 사용자 저장) 및 시스템 `.scr` 자동 스캔 기능 추가
+  - `.scr` 스튜디오 커스텀 이미지 로고 템플릿(PNG/JPG/WEBP/SVG Base64 단일 바이너리 내장, `Float`/`Bounce`/`Pulse` 모션) 추가
+  - 스튜디오 내 `csc.exe` 기반 `.scr` 직접 빌드 및 웹 환경 전체화면 시연 모드 구현
+  - `600px` 컴팩트 3-탭 레이아웃으로 UI 재구성 및 헤더 경량화
+- **v1.1.0 (2026-10-09)**
+  - 나만의 화면 보호기(`.scr`) 만들기 스튜디오 신설(5대 60FPS 애니메이션 템플릿, 브랜딩·색상 커스터마이징, 1-클릭 ZIP 빌드 패키지)
+  - 다중 모니터(듀얼/트리플) 완벽 대응 엔진 탑재(Per-Monitor v2 DPI, 보조 모니터 OLED 번인 방지 암전 모드, 15px 지터 필터 및 일괄 동시 종료)
+  - 순수 창작 Win32 네이티브 DLL(`ScreensaverCore.dll`) 탑재로 0.08ms 원자적 갱신 및 0.01초 즉시 반영 구현, `[DLL Core]` 명세 인스펙터 모달 및 실시간 미리보기 테스트 버튼 추가
+  - GitHub Releases 기반 실시간 자동 업데이트 알림 팝업 시스템 및 Inno Setup 개별파일 인스톨러(사전 방화벽 등록, 기존 설치 감지, 무인 설치) 도입
+- **v1.0.9 (2026-09-16)**
+  - 한국어/영어(`KO / EN`) 원클릭 다국어 전환 기능 및 설정 자동 저장 추가
+  - 데스크톱 앱 내 공식 채널 외부 링크 기본 웹 브라우저 직접 열기 연동
+- **v1.0.5 (2026-09-16)**
+  - 앱 상단 버전 배지 및 공식 개발자·소속·블로그 메타데이터 연동, Semantic Versioning 3단계 관리 체계 정립
+- **v1.0.4 (2026-07-22)**
+  - 빌드 스크립트 사용자 포트 지정 지원 및 유니코드(한글/영문) 실행 파일 동시 생성 기능 추가
+- **v1.0.3 (2026-04-22)**
+  - 배치 스크립트 순수 `UTF-8 (BOM 없음)` + `CRLF` + `@chcp 65001` 한글 완벽 호환 적용
+- **v1.0.2 (2026-04-22)**
+  - Rust 네이티브 파일 저장 다이얼로그(`rfd`) 연동으로 사용자가 지정한 폴더에 `.bat` 파일 직접 저장 지원
+- **v1.0.1 (2026-04-22)**
+  - 클릭 한 번으로 Windows 레지스트리에 즉시 적용하고 현재 PC의 화면 보호기 상태를 자동 판독하는 기능 추가
+- **v1.0.0 (2026-04-21)**
+  - Windows 화면 보호기 통합 설정 UI(켜기/끄기, 종류 선택, 대기 시간, 암호 보호) 및 실시간 `.bat` 스크립트 생성/복사 기능 최초 출시
+
+---
+
+## 10. 추천 태그
 
 ```text
-Screensaver, Windows11, Windows10, ScreensaverMaker, DualMonitor, MultiMonitor, 화면보호기만들기, 화면보호기설정, 윈도우화면보호기, scr파일, 듀얼모니터, 다중모니터, OLED번인방지, 배치파일, PC보안
+Windows11, Windows10, 화면보호기, 화면보호기설정, 화면보호기만들기, 원클릭EXE, 워터마크, 파일속성, Screensaver, ScreensaverMaker, scr파일, 듀얼모니터, OLED번인방지, 전원설정, 배치파일, AhBiYout
+```
+> 검증 기준: 총 **16개** 태그(20개 이하), 공백 포함 **149자**(200글자 이내), 한글·영문 혼합
+
+---
+---
+
+# [HTML 편집 모드]
+
+아래 HTML 코드를 그대로 복사하여 구글 블로그(Blogger) 글쓰기 화면 좌측 상단의 **[HTML 보기(HTML view)]**에 붙여넣으세요.
+
+```html
+<!-- Windows 화면 보호기 설정 관리자 v1.4.5 구글 블로그 HTML 원고 -->
+<!-- 1. 제목 (블로그 제목 입력란에 복사하여 입력하세요)
+[Windows 10/11] 원클릭 EXE 화면 보호기 앱 내 빌드·즉시 적용 & 시계 5종 스튜디오 무료 배포 (v1.4.5)
+-->
+
+<div style="font-family: 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif; color: #1e293b; line-height: 1.75; max-width: 820px; margin: 0 auto; font-size: 15.5px;">
+
+  <!-- 1. 제목 배너 -->
+  <div style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #ffffff; padding: 28px 24px; border-radius: 14px; margin-bottom: 28px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);">
+    <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #93c5fd; margin-bottom: 8px; text-transform: uppercase;">WINDOWS 10 / 11 UTILITIES &bull; v1.4.5 RELEASE</div>
+    <h2 style="margin: 0 0 10px 0; font-size: 22px; font-weight: 800; line-height: 1.35; color: #ffffff;">Windows 화면 보호기 설정 관리자 &amp; .scr/.exe 스튜디오 v1.4.5</h2>
+    <p style="margin: 0; font-size: 14px; color: #cbd5e1;">앱 전용 원클릭 EXE 빌드·적용 · 출력 파일명/파일 속성 연동 · 안정성 심층 점검 &amp; 시계 5종</p>
+  </div>
+
+  <!-- 2. 본문 -->
+  <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; margin: 28px 0 14px 0;">본문 (소개 및 추천 대상)</h3>
+  <p style="margin: 0 0 14px 0;">안녕하세요! <strong>AhBiYout</strong>입니다.</p>
+  <p style="margin: 0 0 14px 0;">회사나 학교, 연구실 등 여러 대의 Windows PC를 관리할 때 <strong>보안 규정 준수(자리 비움 시 화면 보호기 작동 및 비밀번호 잠금)</strong>는 기본입니다. 하지만 Windows 11에서는 화면 보호기 메뉴를 찾기도 어렵고, 설정을 켜두더라도 <strong>디스플레이 끄기 전원 타이머 충돌, 그룹 정책(GPO) 제한, 절전 방해 프로그램</strong> 때문에 화면 보호기가 작동하지 않는 경우가 빈번합니다.</p>
+  <p style="margin: 0 0 18px 0;">이번 <strong>Windows 화면 보호기 설정 관리자 v1.4.5</strong>에서는 코드 전반의 심층 점검을 통해 <strong>GDI+ 리소스 해제, 공백 경로 <code>rundll32</code> 안전 처리, 마우스 기준점 및 타임아웃 즉시 동기화</strong>를 보강했으며, <strong>앱 안에서 바로 만들고 적용하는 스튜디오 경험</strong>과 <strong>출력 파일명 ↔ 파일 설명/제목 자동 연동</strong>을 더욱 안정적으로 제공합니다.</p>
+
+  <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 20px; margin-bottom: 26px;">
+    <div style="font-weight: 700; color: #1e3a8a; margin-bottom: 10px; font-size: 15px;">💡 이런 분들께 적극 추천합니다</div>
+    <ul style="margin: 0; padding-left: 20px; color: #334155;">
+      <li style="margin-bottom: 6px;">별도 수동 복사 없이 <strong>앱 안에서 원클릭 EXE 빌드 및 화면 보호기 자동 적용</strong>을 한 번에 끝내고 싶은 분</li>
+      <li style="margin-bottom: 6px;">플립 카드·아날로그·캘린더 등 <strong>세련된 시계·날짜 및 이미지 로고 화면 보호기</strong>를 직접 만들어 쓰고 싶은 분</li>
+      <li style="margin-bottom: 6px;">화면 보호기를 설정했는데도 <strong>작동하지 않아 원인을 진단하고 즉시 교정</strong>하고 싶은 분</li>
+      <li style="margin-bottom: 0;">듀얼·트리플 모니터 환경에서 <strong>보조 모니터 OLED 번인 방지</strong>와 맞춤 실행이 필요한 분</li>
+    </ul>
+  </div>
+
+  <!-- 3. 업데이트 -->
+  <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; margin: 28px 0 14px 0;">업데이트 (v1.4.5 핵심 개선)</h3>
+
+  <div style="border: 1px solid #a7f3d0; background-color: #ecfdf5; border-radius: 10px; padding: 16px 18px; margin-bottom: 14px;">
+    <div style="font-weight: 700; color: #047857; font-size: 15.5px; margin-bottom: 6px;">🛡️ 심층 안정성 개선 · 앱 전용 빌드·적용 &amp; 파일 속성 연동</div>
+    <ul style="margin: 0; padding-left: 18px; color: #1e293b; font-size: 14.5px;">
+      <li><strong>심층 오류 수정 (v1.4.5)</strong>: C# 문자열 이스케이프(<code>escapeCs</code>), GDI+·<code>MemoryStream</code>·타이머 해제, <code>(0, 0)</code> 마우스 기준점, <code>SPI_SETSCREENSAVETIMEOUT</code> 동기화 및 공백 경로 <code>rundll32</code> 인자 보호를 적용했습니다.</li>
+      <li><strong>앱 전용 제작·적용 단일화</strong>: 외부 <code>.zip</code> 패키지 및 <code>C# Source</code>·<code>Guide</code> 탭 없이 Windows 데스크톱 앱 내부에서만 직접 빌드·적용하도록 단순화했습니다.</li>
+      <li><strong>출력 파일명 실시간 연동</strong>: 스튜디오에서 출력 파일명을 수정하면 EXE 파일 속성(자세히)의 <strong>파일 설명 / 제목(<code>AssemblyTitle</code>)</strong>이 즉시 자동 동기화되어 컴파일됩니다.</li>
+      <li><strong>원클릭 EXE 자동 설치·적용</strong>: <code>*_OneClick.exe</code> 실행 시 <code>%LOCALAPPDATA%\AhBiYout\Screensavers\*.scr</code> 설치 및 <code>SystemParametersInfoW</code> 즉시 활성화</li>
+      <li><strong>우측 하단 워터마크 &amp; 공식 PE 메타데이터 (Pro 예정)</strong>: 공식 블로그 워터마크(<code>https://ahbiyoutvibe.blogspot.com/</code>, <code>45%</code>)와 회사(<code>(주)청운정보시스템</code>)·저작권(<code>AhBiYout</code>) 메타데이터는 고정 잠금되며 편집 기능은 추후 Pro 버전 지원 예정</li>
+    </ul>
+  </div>
+
+  <div style="border: 1px solid #dbeafe; background-color: #eff6ff; border-radius: 10px; padding: 16px 18px; margin-bottom: 14px;">
+    <div style="font-weight: 700; color: #1d4ed8; font-size: 15.5px; margin-bottom: 6px;">🕒 화면 보호기(.scr) 스튜디오 — 시계 &amp; 날짜 5종 + 이미지 로고</div>
+    <ul style="margin: 0; padding-left: 18px; color: #1e293b; font-size: 14.5px;">
+      <li><strong>5대 시계 디자인 테마</strong>: 레트로 플립 카드, 아날로그 다이얼(스윕 초침), 원형 프로그레스 링, 캘린더 에디토리얼, 미니멀 모던</li>
+      <li><strong>날짜 4종 &amp; 이미지 로고 쇼케이스</strong>: 4가지 날짜 포맷, 듀얼 컬러·크기 조절 및 Base64 이미지 내장(<code>Float / Bounce / Pulse</code>) 지원</li>
+    </ul>
+  </div>
+
+  <div style="border: 1px solid #e2e8f0; background-color: #ffffff; border-radius: 10px; padding: 16px 18px; margin-bottom: 26px;">
+    <div style="font-weight: 700; color: #0f172a; font-size: 15.5px; margin-bottom: 6px;">⚡ 미작동 진단·전원 연동 &amp; 원클릭 프리셋 + 3-탭 컴팩트 UI</div>
+    <ul style="margin: 0; padding-left: 18px; color: #334155; font-size: 14.5px;">
+      <li><strong>전원 타이머 충돌 자동 교정</strong>, 그룹 정책(GPO) 점검, <code>powercfg /requests</code> 절전 방해 감시 지원</li>
+      <li><strong>보안 업무 / OLED 번인 방지 / 발표·시연 모드</strong> 프리셋 및 <code>System32</code> / <code>SysWOW64</code> <code>.scr</code> 자동 스캔</li>
+    </ul>
+  </div>
+
+  <!-- 4. 앱 그림 -->
+  <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; margin: 28px 0 14px 0;">앱 그림 (화면 미리보기)</h3>
+  <p style="margin: 0 0 12px 0; font-size: 14px; color: #475569;">※ 실제 스크린샷 이미지를 아래 안내 카드 위치에 업로드하거나, 아래 인터랙티브 구조도를 참고해 화면 구성을 확인할 수 있습니다.</p>
+
+  <div style="background: #0f172a; color: #e2e8f0; border-radius: 12px; padding: 18px; margin-bottom: 26px; border: 1px solid #334155;">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; padding-bottom: 10px; margin-bottom: 14px; font-size: 13px;">
+      <strong style="color: #ffffff;">🖥️ 화면 보호기 설정 관리자 v1.4.5 (600px Compact UI)</strong>
+      <span style="color: #60a5fa; font-weight: 600;">[✨ .scr/.exe 만들기] &bull; [💎 DLL Core] &bull; [KO/EN]</span>
+    </div>
+    <div style="background: #1e293b; border-radius: 8px; padding: 10px 14px; font-size: 12.5px; margin-bottom: 12px; color: #93c5fd;">
+      현재 Windows 설정: <strong>켜짐</strong> &nbsp;|&nbsp; 종류: <strong>Mystify.scr</strong> &nbsp;|&nbsp; 대기: <strong>5분</strong> &nbsp;|&nbsp; 암호 잠금: <strong>사용</strong>
+    </div>
+    <div style="display: flex; gap: 6px; margin-bottom: 12px; font-size: 12.5px; font-weight: 700; text-align: center;">
+      <div style="flex: 1; background: #2563eb; color: #ffffff; padding: 7px; border-radius: 6px;">설정 &amp; 프리셋</div>
+      <div style="flex: 1; background: #1e293b; color: #94a3b8; padding: 7px; border-radius: 6px;">진단 &amp; 전원</div>
+      <div style="flex: 1; background: #1e293b; color: #94a3b8; padding: 7px; border-radius: 6px;">배치 스크립트</div>
+    </div>
+    <div style="background: #020617; border: 1px dashed #334155; border-radius: 8px; padding: 14px; text-align: center; font-size: 13px; color: #94a3b8;">
+      [이 영역에 실제 실행 화면 캡처 또는 공식 로고 이미지를 삽입하세요]<br/>
+      <span style="font-size: 12px; color: #64748b;">앱 내 원클릭 EXE 빌드·적용 · 출력 파일명/속성 연동 · 시계 5종 스튜디오</span>
+    </div>
+  </div>
+
+  <!-- 5. 다운로드 -->
+  <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; margin: 28px 0 14px 0;">다운로드</h3>
+  <div style="background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%); border: 1px solid #bfdbfe; border-radius: 12px; padding: 20px; margin-bottom: 26px;">
+    <p style="margin: 0 0 10px 0;"><strong>공식 인스톨러:</strong> <code>화면보호기설정_Installer_v1.4.5.exe</code> (Inno Setup 개별 파일 설치, 무료 프리웨어)</p>
+    <p style="margin: 0 0 14px 0; font-size: 14px; color: #334155;">• 기존 설치 감지 시 삭제/덮어쓰기 안내 · 무인 설치(<code>/VERYSILENT /SUPPRESSMSGBOXES /NORESTART</code>) 지원<br/>• 설치 단계에서 Windows 방화벽 규칙(<code>화면보호기설정</code> / <code>화면보호기설정 v1.4.5</code>) 사전 조용히 자동 등록</p>
+    <a href="https://github.com/AhBiYout-all/screensavergenerator/releases/latest" target="_blank" rel="noopener noreferrer" style="display: inline-block; background-color: #2563eb; color: #ffffff; text-decoration: none; font-weight: 700; padding: 11px 22px; border-radius: 8px; font-size: 14.5px;">⬇️ GitHub Releases 최신 버전 다운로드</a>
+  </div>
+
+  <!-- 6. 버전정보 -->
+  <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; margin: 28px 0 14px 0;">버전정보</h3>
+  <table style="width: 100%; border-collapse: collapse; margin-bottom: 26px; font-size: 14.5px;">
+    <tbody>
+      <tr style="background-color: #f8fafc;">
+        <th style="text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; width: 32%; color: #0f172a;">제품 버전 / 파일 버전</th>
+        <td style="padding: 10px 14px; border: 1px solid #e2e8f0;"><strong>v1.4.5</strong> (File Version: 1.4.5.0)</td>
+      </tr>
+      <tr>
+        <th style="text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; color: #0f172a;">릴리스 날짜</th>
+        <td style="padding: 10px 14px; border: 1px solid #e2e8f0;">2026-12-07</td>
+      </tr>
+      <tr style="background-color: #f8fafc;">
+        <th style="text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; color: #0f172a;">버전 관리 체계</th>
+        <td style="padding: 10px 14px; border: 1px solid #e2e8f0;">Semantic Versioning 3단계 (MAJOR.MINOR.PATCH)</td>
+      </tr>
+      <tr>
+        <th style="text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; color: #0f172a;">네이티브 코어 엔진</th>
+        <td style="padding: 10px 14px; border: 1px solid #e2e8f0;">ScreensaverCore.dll (v1.2.0, 0.08ms Win32 C-ABI) + GitHub Releases 자동 업데이트 알림</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 7. 시스템 요구 사항 -->
+  <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; margin: 28px 0 14px 0;">시스템 요구 사항</h3>
+  <ul style="margin: 0 0 26px 0; padding-left: 20px; color: #334155;">
+    <li><strong>운영체제</strong>: Microsoft Windows 10 (64-bit) / Windows 11 (64-bit)</li>
+    <li><strong>웹뷰 런타임</strong>: Microsoft Edge WebView2 Runtime (Windows 10/11 기본 탑재)</li>
+    <li><strong>직접 .exe / .scr 빌드</strong>: Windows 기본 내장 <code>.NET Framework 4.0+ (csc.exe)</code> 자동 활용 (별도 SDK 불필요)</li>
+    <li><strong>저장 공간 / 권한</strong>: 여유 공간 20MB 이하 · 일반 사용자 권한 실행 가능</li>
+  </ul>
+
+  <!-- 8. 제작자 및 공식 채널 안내 -->
+  <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; margin: 28px 0 14px 0;">제작자 및 공식 채널 안내</h3>
+  <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 20px; margin-bottom: 26px; font-size: 14.5px;">
+    <p style="margin: 0 0 6px 0;"><strong>개발자 / 저작권</strong>: AhBiYout (Copyright &copy; 2026 AhBiYout All rights reserved.)</p>
+    <p style="margin: 0 0 6px 0;"><strong>GitHub 저장소</strong>: <a href="https://github.com/AhBiYout-all" target="_blank" rel="noopener noreferrer" style="color: #2563eb;">https://github.com/AhBiYout-all</a> (<a href="https://github.com/AhBiYout-all/screensavergenerator" target="_blank" rel="noopener noreferrer" style="color: #2563eb;">screensavergenerator</a>)</p>
+    <p style="margin: 0 0 6px 0;"><strong>공식 구글 블로그</strong>: <a href="https://ahbiyoutvibe.blogspot.com/" target="_blank" rel="noopener noreferrer" style="color: #2563eb;">https://ahbiyoutvibe.blogspot.com/</a></p>
+    <p style="margin: 0 0 6px 0;"><strong>소속회사</strong>: (주)청운정보시스템 (<a href="https://www.cisnet.co.kr" target="_blank" rel="noopener noreferrer" style="color: #2563eb;">https://www.cisnet.co.kr</a>)</p>
+  </div>
+
+  <!-- 9. 전체 업데이트 (기능 개선 중심) -->
+  <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; margin: 28px 0 14px 0;">전체 업데이트 (기능 개선 히스토리)</h3>
+  <details open style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 18px; background-color: #ffffff; margin-bottom: 26px;">
+    <summary style="font-weight: 700; cursor: pointer; color: #0f172a; margin-bottom: 10px;">전체 버전 기능 개선 이력 보기 (v1.0.0 ~ v1.4.5)</summary>
+    <ul style="margin: 8px 0 0 0; padding-left: 18px; color: #334155; font-size: 14px;">
+      <li style="margin-bottom: 8px;"><strong>v1.4.5 (2026-12-07)</strong>: C# <code>.scr</code>/<code>.exe</code> GDI+ 리소스·<code>MemoryStream</code> 해제, 문자열 이스케이프(<code>escapeCs</code>), <code>(0, 0)</code> 마우스 기준점·<code>SPI_SETSCREENSAVETIMEOUT</code> 동기화 및 공백 <code>.scr</code> 경로 <code>rundll32</code> 따옴표 보호·수동 업데이트 확인 상태 보정</li>
+      <li style="margin-bottom: 8px;"><strong>v1.4.4 (2026-12-07)</strong>: 스튜디오에서 외부 <code>.zip</code> 패키지·<code>C# Source</code>·<code>Guide</code> 탭을 제거하고 데스크톱 앱 내부 전용 빌드·적용 워크플로우로 단일화</li>
+      <li style="margin-bottom: 8px;"><strong>v1.4.3 (2026-12-07)</strong>: 스튜디오에서 출력 파일명 수정 시 EXE 파일 속성(자세히)의 파일 설명/제목(<code>AssemblyTitle</code>)이 실시간 자동 연동되도록 개선</li>
+      <li style="margin-bottom: 8px;"><strong>v1.4.2 (2026-12-06)</strong>: 스튜디오 워터마크(해제·문구·투명도) 및 EXE 파일 속성(자세히) 메타데이터 수정을 읽기 전용으로 잠금 처리(<code>Pro 예정</code> 배지 표시 및 추후 Pro 버전 지원 안내)</li>
+      <li style="margin-bottom: 8px;"><strong>v1.4.1 (2026-12-06)</strong>: 기본 워터마크 문구를 공식 구글 블로그 주소(<code>https://ahbiyoutvibe.blogspot.com/</code>)로 변경하고 원클릭 EXE/SCR·Tauri·인스톨러 파일 속성(자세히)에 <code>(주)청운정보시스템</code>·<code>AhBiYout</code>·공식 채널 정보 일괄 동기화</li>
+      <li style="margin-bottom: 8px;"><strong>v1.4.0 (2026-12-06)</strong>: 스튜디오 원클릭 EXE 빌드·자동 설치·즉시 적용(<code>*_OneClick.exe</code> / <code>*_OneClick_Exe_Build.bat</code>), 우측 하단 반투명 워터마크 편집, Windows 파일 속성(자세히) PE 메타데이터(<code>AssemblyInfo</code>) 기본값 채움·편집 기능 추가</li>
+      <li style="margin-bottom: 8px;"><strong>v1.3.0 (2026-12-06)</strong>: 화면 보호기(<code>.scr</code>) 스튜디오에 시계 &amp; 날짜 전용 5대 디자인 테마(레트로 플립 카드, 아날로그 다이얼, 원형 프로그레스 링, 캘린더 에디토리얼, 미니멀 모던), 날짜 표기 4종, 듀얼 컬러 및 시계 크기 슬라이더 추가</li>
+      <li style="margin-bottom: 8px;"><strong>v1.2.0 (2026-12-06)</strong>: 미작동 원인 통합 진단기 및 전원 타이머 충돌 원클릭 자동 교정, 1분 단위 대기 시간 세분화 &amp; <code>powercfg</code> 동기화, 상황별 원클릭 프로필 프리셋(기본 3종 + 사용자 저장) &amp; 시스템 <code>.scr</code> 자동 스캔, 커스텀 이미지 로고 템플릿 &amp; 앱 내 <code>.scr</code> 직접 빌드/웹 전체화면 시연, 600px 3-탭 컴팩트 UI 개편</li>
+      <li style="margin-bottom: 8px;"><strong>v1.1.0 (2026-10-09)</strong>: Windows 화면 보호기(<code>.scr</code>) 만들기 스튜디오 신설(5대 60FPS 프리셋, 1-클릭 ZIP 빌드), 다중 모니터(듀얼/트리플) Per-Monitor DPI v2 및 보조 모니터 암전(OLED 번인 방지) 모드 지원, 순수 창작 <code>ScreensaverCore.dll</code> 0.08ms 원자적 갱신 및 실시간 미리보기 테스트 추가, GitHub Releases 실시간 자동 업데이트 팝업 및 Inno Setup 개별파일 인스톨러(방화벽 사전 등록, 무인 설치) 도입</li>
+      <li style="margin-bottom: 8px;"><strong>v1.0.9 (2026-09-16)</strong>: 한국어/영어(KO/EN) 원클릭 다국어 전환 기능 및 설정 자동 저장 추가, 공식 채널 외부 링크 기본 브라우저 직접 열기 지원</li>
+      <li style="margin-bottom: 8px;"><strong>v1.0.5 (2026-09-16)</strong>: 앱 상단 버전 배지 및 공식 개발자·소속·블로그 메타데이터 연동, Semantic Versioning 3단계 체계 도입</li>
+      <li style="margin-bottom: 8px;"><strong>v1.0.4 (2026-07-22)</strong>: 사용자 지정 빌드 포트 입력 지원 및 유니코드(한글/영문) 릴리스 실행 파일 동시 생성</li>
+      <li style="margin-bottom: 8px;"><strong>v1.0.3 (2026-04-22)</strong>: 배치 스크립트 순수 UTF-8(BOM 없음) + CRLF + <code>@chcp 65001</code> 한글 완벽 호환 적용</li>
+      <li style="margin-bottom: 8px;"><strong>v1.0.2 (2026-04-22)</strong>: Rust 네이티브 저장 다이얼로그 연동으로 사용자 지정 폴더 직접 저장 기능 추가</li>
+      <li style="margin-bottom: 8px;"><strong>v1.0.1 (2026-04-22)</strong>: 클릭 한 번으로 Windows 레지스트리 즉시 적용 및 현재 PC 상태 자동 조회 기능 추가</li>
+      <li style="margin-bottom: 0;"><strong>v1.0.0 (2026-04-21)</strong>: Windows 화면 보호기 통합 설정 인터페이스 및 실시간 <code>.bat</code> 배치 스크립트 생성·복사 최초 출시</li>
+    </ul>
+  </details>
+
+  <!-- 10. 추천 태그 (블로그 태그 입력란에 쉼표로 구분하여 입력) -->
+  <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; margin: 28px 0 12px 0;">추천 태그</h3>
+  <div style="background-color: #f1f5f9; border-radius: 8px; padding: 12px 16px; font-size: 13.5px; color: #334155;">
+    Windows11, Windows10, 화면보호기, 화면보호기설정, 화면보호기만들기, 원클릭EXE, 워터마크, 파일속성, Screensaver, ScreensaverMaker, scr파일, 듀얼모니터, OLED번인방지, 전원설정, 배치파일, AhBiYout
+  </div>
+
+</div>
 ```

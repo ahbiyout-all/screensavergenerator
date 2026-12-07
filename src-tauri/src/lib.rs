@@ -7,38 +7,85 @@ use std::process::Command;
 struct ScreensaverSettings {
     is_active: bool,
     screensaver: String,
+    screensaver_path: String,
     timeout_minutes: u32,
     is_secure: bool,
+}
+
+#[derive(Serialize)]
+struct ScannedScreensaver {
+    id: String,
+    name: String,
+    full_path: String,
+    source: String,
+}
+
+#[derive(Serialize)]
+struct SystemDiagnostics {
+    gpo_blocked: bool,
+    gpo_detail: String,
+    display_off_minutes: u32,
+    has_timeout_conflict: bool,
+    wake_locks: Vec<String>,
+    native_dll_available: bool,
+    current_timeout_minutes: u32,
+    is_active: bool,
+}
+
+#[derive(Serialize)]
+struct CompileScrResult {
+    success: bool,
+    file_path: String,
+    file_name: String,
+    message: String,
+}
+
+#[derive(Serialize)]
+struct CompileOneClickExeResult {
+    success: bool,
+    exe_path: String,
+    exe_file_name: String,
+    installed_scr_path: String,
+    installed_scr_name: String,
+    applied_to_system: bool,
+    message: String,
+}
+
+#[cfg(target_os = "windows")]
+fn query_desktop_reg(key_path: &str, value: &str) -> Option<String> {
+    const CREATE_NO_WINDOW: u32 = 0x08000000;
+    let output = Command::new("reg")
+        .args(["query", key_path, "/v", value])
+        .creation_flags(CREATE_NO_WINDOW)
+        .output()
+        .ok()?;
+
+    if !output.status.success() {
+        return None;
+    }
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    for line in stdout.lines() {
+        if line.contains(value) {
+            let parts: Vec<&str> = line.split_whitespace().collect();
+            if parts.len() >= 3 {
+                return Some(parts[2..].join(" "));
+            }
+        }
+    }
+    None
 }
 
 #[tauri::command]
 fn get_current_settings() -> Result<ScreensaverSettings, String> {
     #[cfg(target_os = "windows")]
     {
-        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        let is_active = query_desktop_reg("HKCU\\Control Panel\\Desktop", "ScreenSaveActive")
+            .unwrap_or_else(|| "0".to_string())
+            == "1";
 
-        let query_reg = |value: &str| -> Option<String> {
-            let output = Command::new("reg")
-                .args(["query", "HKCU\\Control Panel\\Desktop", "/v", value])
-                .creation_flags(CREATE_NO_WINDOW)
-                .output()
-                .ok()?;
-            
-            let stdout = String::from_utf8_lossy(&output.stdout);
-            for line in stdout.lines() {
-                if line.contains(value) {
-                    let parts: Vec<&str> = line.split_whitespace().collect();
-                    if parts.len() >= 3 {
-                        return Some(parts[2..].join(" "));
-                    }
-                }
-            }
-            None
-        };
-
-        let is_active = query_reg("ScreenSaveActive").unwrap_or_else(|| "0".to_string()) == "1";
-        
-        let screensaver_path = query_reg("SCRNSAVE.EXE").unwrap_or_else(|| "".to_string());
+        let screensaver_path =
+            query_desktop_reg("HKCU\\Control Panel\\Desktop", "SCRNSAVE.EXE").unwrap_or_default();
         let screensaver = if screensaver_path.is_empty() {
             "Mystify.scr".to_string()
         } else {
@@ -49,17 +96,21 @@ fn get_current_settings() -> Result<ScreensaverSettings, String> {
                 .to_string()
         };
 
-        let timeout_seconds: u32 = query_reg("ScreenSaveTimeOut")
-            .unwrap_or_else(|| "600".to_string())
-            .parse()
-            .unwrap_or(600);
-        let timeout_minutes = std::cmp::max(1, timeout_seconds / 60);
+        let timeout_seconds: u32 =
+            query_desktop_reg("HKCU\\Control Panel\\Desktop", "ScreenSaveTimeOut")
+                .unwrap_or_else(|| "600".to_string())
+                .parse()
+                .unwrap_or(600);
+        let timeout_minutes = timeout_seconds / 60;
 
-        let is_secure = query_reg("ScreenSaverIsSecure").unwrap_or_else(|| "0".to_string()) == "1";
+        let is_secure = query_desktop_reg("HKCU\\Control Panel\\Desktop", "ScreenSaverIsSecure")
+            .unwrap_or_else(|| "0".to_string())
+            == "1";
 
         Ok(ScreensaverSettings {
             is_active,
             screensaver,
+            screensaver_path,
             timeout_minutes,
             is_secure,
         })
@@ -69,9 +120,476 @@ fn get_current_settings() -> Result<ScreensaverSettings, String> {
         Ok(ScreensaverSettings {
             is_active: true,
             screensaver: "Mystify.scr".to_string(),
+            screensaver_path: "C:\\Windows\\System32\\Mystify.scr".to_string(),
             timeout_minutes: 10,
             is_secure: false,
         })
+    }
+}
+
+#[tauri::command]
+fn scan_system_screensavers() -> Result<Vec<ScannedScreensaver>, String> {
+    #[cfg(target_os = "windows")]
+    {
+        use std::collections::HashSet;
+        use std::fs;
+
+        let sys_root = std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".to_string());
+        let dirs = [
+            ("system32", format!("{}\\System32", sys_root)),
+            ("syswow64", format!("{}\\SysWOW64", sys_root)),
+        ];
+
+        let mut seen = HashSet::new();
+        let mut results = Vec::new();
+
+        for (source, dir_path) in dirs {
+            if let Ok(entries) = fs::read_dir(&dir_path) {
+                for entry in entries.flatten() {
+                    let path = entry.path();
+                    if path.is_file() {
+                        if let Some(ext) = path.extension().and_then(|e| e.to_str()) {
+                            if ext.eq_ignore_ascii_case("scr") {
+                                if let Some(file_name) = path.file_name().and_then(|n| n.to_str()) {
+                                    let lower = file_name.to_lowercase();
+                                    if seen.insert(lower) {
+                                        let stem = path
+                                            .file_stem()
+                                            .and_then(|s| s.to_str())
+                                            .unwrap_or(file_name)
+                                            .to_string();
+                                        results.push(ScannedScreensaver {
+                                            id: file_name.to_string(),
+                                            name: stem,
+                                            full_path: path.to_string_lossy().to_string(),
+                                            source: source.to_string(),
+                                        });
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        results.sort_by(|a, b| a.id.to_lowercase().cmp(&b.id.to_lowercase()));
+        Ok(results)
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        Ok(vec![
+            ScannedScreensaver {
+                id: "scrnsave.scr".to_string(),
+                name: "Blank".to_string(),
+                full_path: "C:\\Windows\\System32\\scrnsave.scr".to_string(),
+                source: "system32".to_string(),
+            },
+            ScannedScreensaver {
+                id: "ssText3d.scr".to_string(),
+                name: "3D Text".to_string(),
+                full_path: "C:\\Windows\\System32\\ssText3d.scr".to_string(),
+                source: "system32".to_string(),
+            },
+            ScannedScreensaver {
+                id: "Bubbles.scr".to_string(),
+                name: "Bubbles".to_string(),
+                full_path: "C:\\Windows\\System32\\Bubbles.scr".to_string(),
+                source: "system32".to_string(),
+            },
+            ScannedScreensaver {
+                id: "Mystify.scr".to_string(),
+                name: "Mystify".to_string(),
+                full_path: "C:\\Windows\\System32\\Mystify.scr".to_string(),
+                source: "system32".to_string(),
+            },
+            ScannedScreensaver {
+                id: "PhotoScreensaver.scr".to_string(),
+                name: "Photos".to_string(),
+                full_path: "C:\\Windows\\System32\\PhotoScreensaver.scr".to_string(),
+                source: "system32".to_string(),
+            },
+            ScannedScreensaver {
+                id: "Ribbons.scr".to_string(),
+                name: "Ribbons".to_string(),
+                full_path: "C:\\Windows\\System32\\Ribbons.scr".to_string(),
+                source: "system32".to_string(),
+            },
+        ])
+    }
+}
+
+#[tauri::command]
+fn pick_scr_file() -> Result<Option<String>, String> {
+    let path = rfd::FileDialog::new()
+        .add_filter("Windows Screensaver (.scr)", &["scr"])
+        .pick_file();
+
+    Ok(path.map(|p| p.to_string_lossy().to_string()))
+}
+
+#[tauri::command]
+fn diagnose_system() -> Result<SystemDiagnostics, String> {
+    #[cfg(target_os = "windows")]
+    {
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+
+        // 1. GPO Policy Check (HKCU & HKLM)
+        let mut gpo_blocked = false;
+        let mut gpo_reasons = Vec::new();
+        for (hive, label) in [
+            (
+                "HKCU\\Software\\Policies\\Microsoft\\Windows\\Control Panel\\Desktop",
+                "HKCU Policy",
+            ),
+            (
+                "HKLM\\Software\\Policies\\Microsoft\\Windows\\Control Panel\\Desktop",
+                "HKLM Policy",
+            ),
+        ] {
+            for val in ["ScreenSaveActive", "SCRNSAVE.EXE", "ScreenSaveTimeOut"] {
+                if let Some(v) = query_desktop_reg(hive, val) {
+                    gpo_blocked = true;
+                    gpo_reasons.push(format!("{}: {}={}", label, val, v));
+                }
+            }
+        }
+
+        // 2. Current screensaver settings
+        let is_active = query_desktop_reg("HKCU\\Control Panel\\Desktop", "ScreenSaveActive")
+            .unwrap_or_else(|| "0".to_string())
+            == "1";
+        let timeout_seconds: u32 =
+            query_desktop_reg("HKCU\\Control Panel\\Desktop", "ScreenSaveTimeOut")
+                .unwrap_or_else(|| "600".to_string())
+                .parse()
+                .unwrap_or(600);
+        let current_timeout_minutes = timeout_seconds / 60;
+
+        // 3. Powercfg display off timeout (AC)
+        let mut display_off_minutes: u32 = 15;
+        if let Ok(output) = Command::new("powercfg")
+            .args(["/query", "SCHEME_CURRENT", "SUB_VIDEO", "VIDEOIDLE"])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()
+        {
+            let text = String::from_utf8_lossy(&output.stdout);
+            for line in text.lines() {
+                let lower = line.to_lowercase();
+                if (lower.contains("current ac power setting index")
+                    || lower.contains("현재 ac 전원 설정 인덱스"))
+                    && line.contains("0x")
+                {
+                    if let Some(hex_part) = line.split("0x").nth(1) {
+                        let clean_hex = hex_part.trim();
+                        if let Ok(secs) = u32::from_str_radix(clean_hex, 16) {
+                            display_off_minutes = secs / 60;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        let has_timeout_conflict = is_active
+            && display_off_minutes > 0
+            && current_timeout_minutes > 0
+            && display_off_minutes <= current_timeout_minutes;
+
+        // 4. Powercfg wake locks
+        let mut wake_locks = Vec::new();
+        if let Ok(output) = Command::new("powercfg")
+            .args(["/requests"])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()
+        {
+            let text = String::from_utf8_lossy(&output.stdout);
+            let mut current_section = String::new();
+            for raw_line in text.lines() {
+                let line = raw_line.trim();
+                if line.is_empty() {
+                    continue;
+                }
+                if line.ends_with(':')
+                    && (line.starts_with("DISPLAY")
+                        || line.starts_with("SYSTEM")
+                        || line.starts_with("AWAYMODE")
+                        || line.starts_with("EXECUTION"))
+                {
+                    current_section = line.trim_end_matches(':').to_string();
+                    continue;
+                }
+                let lower = line.to_lowercase();
+                if lower == "none." || line == "없음." {
+                    continue;
+                }
+                if !current_section.is_empty()
+                    && (current_section == "DISPLAY" || current_section == "SYSTEM")
+                {
+                    wake_locks.push(format!("[{}] {}", current_section, line));
+                }
+            }
+        }
+
+        // 5. Native DLL Check
+        let exe_dir_dll = std::env::current_exe()
+            .ok()
+            .and_then(|p| p.parent().map(|d| d.join("ScreensaverCore.dll")))
+            .map(|p| p.exists())
+            .unwrap_or(false);
+
+        Ok(SystemDiagnostics {
+            gpo_blocked,
+            gpo_detail: gpo_reasons.join(", "),
+            display_off_minutes,
+            has_timeout_conflict,
+            wake_locks,
+            native_dll_available: exe_dir_dll || std::path::Path::new("ScreensaverCore.dll").exists(),
+            current_timeout_minutes,
+            is_active,
+        })
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        Ok(SystemDiagnostics {
+            gpo_blocked: false,
+            gpo_detail: String::new(),
+            display_off_minutes: 15,
+            has_timeout_conflict: false,
+            wake_locks: Vec::new(),
+            native_dll_available: true,
+            current_timeout_minutes: 10,
+            is_active: true,
+        })
+    }
+}
+
+#[tauri::command]
+fn set_display_off_timeout(minutes: u32) -> Result<String, String> {
+    #[cfg(target_os = "windows")]
+    {
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        let clamped = std::cmp::min(minutes, 480);
+        let output = Command::new("powercfg")
+            .args(["/change", "monitor-timeout-ac", &clamped.to_string()])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()
+            .map_err(|e| format!("powercfg 실행 실패: {}", e))?;
+
+        if output.status.success() {
+            Ok(format!("디스플레이 끄기 시간이 {}분으로 설정되었습니다.", clamped))
+        } else {
+            let err = String::from_utf8_lossy(&output.stderr);
+            Err(format!("전원 설정 변경 실패: {}", err.trim()))
+        }
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = minutes;
+        Err("Windows PC에서만 실제 전원 설정을 변경할 수 있습니다.".to_string())
+    }
+}
+
+#[tauri::command]
+fn compile_scr_direct(cs_source: String, output_name: String) -> Result<CompileScrResult, String> {
+    #[cfg(target_os = "windows")]
+    {
+        use std::env;
+        use std::fs;
+        use std::path::Path;
+
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+
+        let safe_name: String = output_name
+            .chars()
+            .filter(|c| c.is_ascii_alphanumeric() || *c == '_')
+            .collect();
+        let safe_name = if safe_name.is_empty() {
+            "MyScreensaver".to_string()
+        } else {
+            safe_name
+        };
+
+        let win_dir = env::var("windir").unwrap_or_else(|_| "C:\\Windows".to_string());
+        let candidates = [
+            format!("{}\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe", win_dir),
+            format!("{}\\Microsoft.NET\\Framework\\v4.0.30319\\csc.exe", win_dir),
+        ];
+
+        let csc_path = candidates
+            .iter()
+            .find(|p| Path::new(p).exists())
+            .ok_or_else(|| "Windows 내장 C# 컴파일러(csc.exe)를 찾을 수 없습니다. .NET Framework 4.x가 필요합니다.".to_string())?;
+
+        let dest_path = rfd::FileDialog::new()
+            .add_filter("Windows Screensaver (.scr)", &["scr"])
+            .set_file_name(&format!("{}.scr", safe_name))
+            .save_file()
+            .ok_or_else(|| "빌드가 취소되었습니다.".to_string())?;
+
+        let mut temp_cs = env::temp_dir();
+        temp_cs.push(format!("{}_build.cs", safe_name));
+
+        let mut bom_bytes = vec![0xEF, 0xBB, 0xBF];
+        bom_bytes.extend_from_slice(cs_source.as_bytes());
+        fs::write(&temp_cs, &bom_bytes)
+            .map_err(|e| format!("임시 소스 파일 생성 실패: {}", e))?;
+
+        let out_arg = format!("/out:{}", dest_path.to_string_lossy());
+        let output = Command::new(csc_path)
+            .args([
+                "/utf8output",
+                "/target:winexe",
+                "/optimize+",
+                "/platform:anycpu",
+                &out_arg,
+                "/reference:System.Windows.Forms.dll,System.Drawing.dll",
+                &temp_cs.to_string_lossy(),
+            ])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output();
+
+        let _ = fs::remove_file(&temp_cs);
+
+        match output {
+            Ok(out) if out.status.success() => {
+                let file_name = dest_path
+                    .file_name()
+                    .and_then(|n| n.to_str())
+                    .unwrap_or("MyScreensaver.scr")
+                    .to_string();
+                Ok(CompileScrResult {
+                    success: true,
+                    file_path: dest_path.to_string_lossy().to_string(),
+                    file_name,
+                    message: "네이티브 .scr 컴파일이 완료되었습니다.".to_string(),
+                })
+            }
+            Ok(out) => {
+                let stderr = String::from_utf8_lossy(&out.stderr);
+                let stdout = String::from_utf8_lossy(&out.stdout);
+                Err(format!("컴파일 오류: {} {}", stderr.trim(), stdout.trim()))
+            }
+            Err(e) => Err(format!("csc.exe 실행 실패: {}", e)),
+        }
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = (cs_source, output_name);
+        Err("네이티브 .scr 직접 컴파일은 Windows 데스크톱 앱 전용 기능입니다.".to_string())
+    }
+}
+
+#[tauri::command]
+fn compile_one_click_exe(
+    cs_source: String,
+    output_name: String,
+) -> Result<CompileOneClickExeResult, String> {
+    #[cfg(target_os = "windows")]
+    {
+        use std::env;
+        use std::fs;
+        use std::path::Path;
+
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+
+        let safe_name: String = output_name
+            .chars()
+            .filter(|c| c.is_ascii_alphanumeric() || *c == '_')
+            .collect();
+        let safe_name = if safe_name.is_empty() {
+            "MyScreensaver".to_string()
+        } else {
+            safe_name
+        };
+
+        let win_dir = env::var("windir").unwrap_or_else(|_| "C:\\Windows".to_string());
+        let candidates = [
+            format!("{}\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe", win_dir),
+            format!("{}\\Microsoft.NET\\Framework\\v4.0.30319\\csc.exe", win_dir),
+        ];
+
+        let csc_path = candidates
+            .iter()
+            .find(|p| Path::new(p).exists())
+            .ok_or_else(|| "Windows 내장 C# 컴파일러(csc.exe)를 찾을 수 없습니다. .NET Framework 4.x가 필요합니다.".to_string())?;
+
+        let dest_exe = rfd::FileDialog::new()
+            .add_filter("Windows One-Click Package (.exe)", &["exe"])
+            .set_file_name(&format!("{}_OneClick.exe", safe_name))
+            .save_file()
+            .ok_or_else(|| "원클릭 EXE 빌드가 취소되었습니다.".to_string())?;
+
+        let mut temp_cs = env::temp_dir();
+        temp_cs.push(format!("{}_oneclick_build.cs", safe_name));
+
+        let mut bom_bytes = vec![0xEF, 0xBB, 0xBF];
+        bom_bytes.extend_from_slice(cs_source.as_bytes());
+        fs::write(&temp_cs, &bom_bytes)
+            .map_err(|e| format!("임시 소스 파일 생성 실패: {}", e))?;
+
+        let out_arg = format!("/out:{}", dest_exe.to_string_lossy());
+        let compile_output = Command::new(csc_path)
+            .args([
+                "/utf8output",
+                "/target:winexe",
+                "/optimize+",
+                "/platform:anycpu",
+                &out_arg,
+                "/reference:System.Windows.Forms.dll,System.Drawing.dll",
+                &temp_cs.to_string_lossy(),
+            ])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output();
+
+        let _ = fs::remove_file(&temp_cs);
+
+        match compile_output {
+            Ok(out) if out.status.success() => {
+                let apply_output = Command::new(&dest_exe)
+                    .arg("/apply-silent")
+                    .creation_flags(CREATE_NO_WINDOW)
+                    .output()
+                    .map_err(|e| format!("원클릭 EXE 자동 적용 실행 실패: {}", e))?;
+
+                if !apply_output.status.success() {
+                    return Err("EXE 빌드는 완료되었으나 화면 보호기 자동 적용에 실패했습니다.".to_string());
+                }
+
+                let local_app_data = env::var("LOCALAPPDATA").unwrap_or_default();
+                let installed_scr_name = format!("{}.scr", safe_name);
+                let installed_scr_path = format!(
+                    "{}\\AhBiYout\\Screensavers\\{}",
+                    local_app_data, installed_scr_name
+                );
+                let exe_file_name = dest_exe
+                    .file_name()
+                    .and_then(|n| n.to_str())
+                    .unwrap_or("MyScreensaver_OneClick.exe")
+                    .to_string();
+
+                Ok(CompileOneClickExeResult {
+                    success: true,
+                    exe_path: dest_exe.to_string_lossy().to_string(),
+                    exe_file_name,
+                    installed_scr_path,
+                    installed_scr_name,
+                    applied_to_system: true,
+                    message: "원클릭 EXE 빌드 및 시스템 화면 보호기 적용이 완료되었습니다.".to_string(),
+                })
+            }
+            Ok(out) => {
+                let stderr = String::from_utf8_lossy(&out.stderr);
+                let stdout = String::from_utf8_lossy(&out.stdout);
+                Err(format!("EXE 컴파일 오류: {} {}", stderr.trim(), stdout.trim()))
+            }
+            Err(e) => Err(format!("csc.exe 실행 실패: {}", e)),
+        }
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = (cs_source, output_name);
+        Err("네이티브 원클릭 EXE 빌드 및 적용은 Windows 데스크톱 앱 전용 기능입니다.".to_string())
     }
 }
 
@@ -85,10 +603,7 @@ fn apply_settings(script: String) -> Result<String, String> {
         let mut temp_path = env::temp_dir();
         temp_path.push("apply_screensaver.bat");
 
-        // 줄바꿈을 Windows 스타일(CRLF)로 통일
         let normalized_script = script.replace("\r\n", "\n").replace("\n", "\r\n");
-
-        // 순수 UTF-8로 저장 (BOM 제거)
         let content = normalized_script.as_bytes();
 
         if let Err(e) = fs::write(&temp_path, content) {
@@ -103,7 +618,6 @@ fn apply_settings(script: String) -> Result<String, String> {
             .stdin(std::process::Stdio::null())
             .output();
 
-        // 임시 배치 파일 정리
         let _ = fs::remove_file(&temp_path);
 
         match output {
@@ -111,10 +625,9 @@ fn apply_settings(script: String) -> Result<String, String> {
                 if out.status.success() {
                     Ok("Settings applied successfully".to_string())
                 } else {
-                    // Try to extract the specific ERROR: message from stdout or stderr
                     let stdout_str = String::from_utf8_lossy(&out.stdout);
                     let stderr_str = String::from_utf8_lossy(&out.stderr);
-                    
+
                     let mut specific_error = String::new();
                     for line in stderr_str.lines().chain(stdout_str.lines()) {
                         if line.contains("ERROR:") {
@@ -145,22 +658,17 @@ fn apply_settings(script: String) -> Result<String, String> {
 #[tauri::command]
 fn save_bat_with_dialog(_app_handle: tauri::AppHandle, content: String) -> Result<String, String> {
     use std::fs;
-    
-    // 현재 날짜/시간 기반 기본 파일명 생성
+
     let now = chrono::Local::now();
     let filename = format!("Apply_Screensaver_{}.bat", now.format("%Y%m%d_%H%M%S"));
 
-    // rfd는 tauri-plugin-dialog의 기반이므로 이를 직접 쓰면 가장 확실함.
     let path = rfd::FileDialog::new()
         .add_filter("Batch File", &["bat"])
         .set_file_name(&filename)
         .save_file();
 
     if let Some(path) = path {
-        // 줄바꿈을 Windows 스타일(CRLF)로 통일
         let normalized_content = content.replace("\r\n", "\n").replace("\n", "\r\n");
-
-        // 순수 UTF-8로 저장 (BOM 제거)
         let data = normalized_content.as_bytes();
 
         fs::write(&path, data).map_err(|e| format!("파일 저장 실패: {}", e))?;
@@ -184,7 +692,7 @@ struct DllEngineInfo {
 fn get_dll_engine_info() -> Result<DllEngineInfo, String> {
     Ok(DllEngineInfo {
         dll_name: "ScreensaverCore.dll".to_string(),
-        version: "1.1.0".to_string(),
+        version: "1.2.0".to_string(),
         is_available: true,
         architecture: "Windows x64 / x86 C-ABI Native".to_string(),
         exported_functions: vec![
@@ -218,9 +726,7 @@ fn preview_screensaver(screensaver: String) -> Result<String, String> {
             format!("{}\\System32\\{}", sys_root, screensaver)
         };
 
-        let output = Command::new(&scr_path)
-            .arg("/s")
-            .spawn();
+        let output = Command::new(&scr_path).arg("/s").spawn();
 
         match output {
             Ok(_) => Ok(format!("화면 보호기 실시간 테스트가 실행되었습니다: {}", scr_path)),
@@ -236,6 +742,10 @@ fn preview_screensaver(screensaver: String) -> Result<String, String> {
 
 #[tauri::command]
 fn open_url(url: String) -> Result<String, String> {
+    if !url.starts_with("https://") && !url.starts_with("http://") {
+        return Err("허용되지 않은 URL 형식입니다.".to_string());
+    }
+
     #[cfg(target_os = "windows")]
     {
         const CREATE_NO_WINDOW: u32 = 0x08000000;
@@ -276,27 +786,33 @@ fn open_url(url: String) -> Result<String, String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-  tauri::Builder::default()
-    .plugin(tauri_plugin_dialog::init())
-    .plugin(tauri_plugin_fs::init())
-    .invoke_handler(tauri::generate_handler![
-      apply_settings,
-      get_current_settings,
-      save_bat_with_dialog,
-      open_url,
-      preview_screensaver,
-      get_dll_engine_info
-    ])
-    .setup(|app| {
-      if cfg!(debug_assertions) {
-        app.handle().plugin(
-          tauri_plugin_log::Builder::default()
-            .level(log::LevelFilter::Info)
-            .build(),
-        )?;
-      }
-      Ok(())
-    })
-    .run(tauri::generate_context!())
-    .expect("error while running tauri application");
+    tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_fs::init())
+        .invoke_handler(tauri::generate_handler![
+            apply_settings,
+            get_current_settings,
+            save_bat_with_dialog,
+            open_url,
+            preview_screensaver,
+            get_dll_engine_info,
+            scan_system_screensavers,
+            pick_scr_file,
+            diagnose_system,
+            set_display_off_timeout,
+            compile_scr_direct,
+            compile_one_click_exe
+        ])
+        .setup(|app| {
+            if cfg!(debug_assertions) {
+                app.handle().plugin(
+                    tauri_plugin_log::Builder::default()
+                        .level(log::LevelFilter::Info)
+                        .build(),
+                )?;
+            }
+            Ok(())
+        })
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
 }

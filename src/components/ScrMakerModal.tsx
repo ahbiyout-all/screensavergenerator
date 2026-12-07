@@ -1,42 +1,143 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  X, Sparkles, Download, Copy, Check, Play, Maximize2, 
-  Settings2, Code2, Layers, Monitor, Terminal, FileCode, CheckCircle2,
-  Palette, Cpu, RefreshCw, Info, ExternalLink
+import {
+  X, Sparkles, Check, Maximize2,
+  Settings2, Layers, Monitor, Terminal, CheckCircle2,
+  Cpu, RefreshCw, ExternalLink, Image as ImageIcon, Upload, Hammer, Trash2,
+  FileBadge2, Stamp, PackageCheck, ChevronDown, Lock
 } from 'lucide-react';
-import JSZip from 'jszip';
-import { ScrMakerConfig, ScrTemplateType, DEFAULT_SCR_CONFIG } from '../types/screensaverMaker';
-import { generateCSharpSource, generateBuildBat, generateInstallBat, generateHtmlSource } from '../utils/scrGenerator';
+import {
+  ScrMakerConfig,
+  ScrTemplateType,
+  ImageMotionMode,
+  ClockDesignStyle,
+  ClockDateFormat,
+  DEFAULT_SCR_CONFIG,
+  DEFAULT_PE_METADATA,
+  DEFAULT_WATERMARK,
+  WATERMARK_PRO_LOCKED,
+  PE_METADATA_PRO_LOCKED,
+  resolveLinkedPeTitle,
+} from '../types/screensaverMaker';
+import {
+  generateCSharpSource,
+  generateHtmlSource,
+} from '../utils/scrGenerator';
+import { renderClockFrame } from '../utils/clockRenderer';
+import {
+  compileOneClickExeBridge,
+  compileScrDirectBridge,
+  isTauriEnvironment,
+} from '../services/platformBridge';
 import { Language, TRANSLATIONS } from '../i18n';
+import { APP_VERSION, BLOG_URL } from '../version';
+
+function drawWatermarkOverlay(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  text: string,
+  opacityPercent: number,
+) {
+  const trimmed = text.trim();
+  if (!trimmed || width < 160 || height < 90) return;
+
+  const alphaFactor = Math.max(0.1, Math.min(0.95, opacityPercent / 100));
+  const fontSize = Math.max(10, Math.min(14, Math.round(height * 0.022)));
+
+  ctx.save();
+  ctx.font = `600 ${fontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
+  const metrics = ctx.measureText(trimmed);
+  const padH = Math.max(9, Math.round(fontSize * 0.85));
+  const padV = Math.max(4, Math.round(fontSize * 0.42));
+  const boxW = metrics.width + padH * 2;
+  const boxH = fontSize + padV * 2;
+  const marginX = Math.max(14, Math.round(width * 0.022));
+  const marginY = Math.max(12, Math.round(height * 0.024));
+  const x = width - boxW - marginX;
+  const y = height - boxH - marginY;
+  const r = 6;
+
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + boxW, y, x + boxW, y + boxH, r);
+  ctx.arcTo(x + boxW, y + boxH, x, y + boxH, r);
+  ctx.arcTo(x, y + boxH, x, y, r);
+  ctx.arcTo(x, y, x + boxW, y, r);
+  ctx.closePath();
+
+  ctx.fillStyle = `rgba(15, 23, 42, ${(alphaFactor * 0.55).toFixed(2)})`;
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = `rgba(148, 163, 184, ${(alphaFactor * 0.42).toFixed(2)})`;
+  ctx.stroke();
+
+  ctx.fillStyle = `rgba(241, 245, 249, ${(alphaFactor * 0.96).toFixed(2)})`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(trimmed, x + padH, y + boxH / 2 + 0.5);
+  ctx.restore();
+}
 
 interface ScrMakerModalProps {
   isOpen: boolean;
   onClose: () => void;
   lang: Language;
   onRegisterScreensaver?: (scrFileName: string, displayName: string) => void;
+  onSystemApplied?: () => void;
 }
 
 export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
   isOpen,
   onClose,
   lang,
-  onRegisterScreensaver
+  onRegisterScreensaver,
+  onSystemApplied,
 }) => {
   const t = TRANSLATIONS[lang];
   const [config, setConfig] = useState<ScrMakerConfig>(DEFAULT_SCR_CONFIG);
-  const [copiedCode, setCopiedCode] = useState(false);
-  const [activeTab, setActiveTab] = useState<'preview' | 'code' | 'guide'>('preview');
-  const [isBuildingZip, setIsBuildingZip] = useState(false);
+  const [isCompilingDirect, setIsCompilingDirect] = useState(false);
+  const [isBuildingExe, setIsBuildingExe] = useState(false);
+  const [showPeSection, setShowPeSection] = useState(false);
+  const [imageUploadError, setImageUploadError] = useState<string | null>(null);
   const [showFullscreenCanvas, setShowFullscreenCanvas] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fullCanvasRef = useRef<HTMLCanvasElement>(null);
+  const loadedImageRef = useRef<HTMLImageElement | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isTauri = isTauriEnvironment();
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3500);
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = setTimeout(() => {
+      setToastMessage(null);
+      toastTimerRef.current = null;
+    }, 3500);
   };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!config.customImageDataUrl) {
+      loadedImageRef.current = null;
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      loadedImageRef.current = img;
+    };
+    img.src = config.customImageDataUrl;
+  }, [config.customImageDataUrl]);
 
   // Canvas Animation Engine
   useEffect(() => {
@@ -67,7 +168,8 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
     for (let i = 0; i < matrixCols; i++) {
       matrixDrops[i] = Math.floor(Math.random() * -50);
     }
-    const matrixChars = (config.matrixCustomText || '0123456789 ABCDEF').split('');
+    const safeMatrixText = config.matrixCustomText.trim() ? config.matrixCustomText : '0123456789 ABCDEF';
+    const matrixChars = safeMatrixText.split('');
 
     let stars = Array.from({ length: config.starCount }, () => ({
       x: (Math.random() - 0.5) * width * 2,
@@ -147,37 +249,17 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
           }
         }
       } else if (config.template === 'clock') {
-        ctx.fillStyle = '#05070E';
-        ctx.fillRect(0, 0, width, height);
-
-        const now = new Date();
-        const hours = config.clockFormat24h 
-          ? String(now.getHours()).padStart(2, '0') 
-          : String(now.getHours() % 12 || 12).padStart(2, '0');
-        const minutes = String(now.getMinutes()).padStart(2, '0');
-        const seconds = config.clockShowSeconds ? `:${String(now.getSeconds()).padStart(2, '0')}` : '';
-        const timeStr = `${hours}:${minutes}${seconds}`;
-
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = config.clockFontColor;
-        ctx.font = `bold ${Math.min(config.clockFontSize, width / 7)}px system-ui, -apple-system, sans-serif`;
-        ctx.fillText(timeStr, width / 2, height / 2 - 25);
-
-        if (config.clockShowDate) {
-          const dateStr = now.toLocaleDateString(lang === 'ko' ? 'ko-KR' : 'en-US', {
-            year: 'numeric', month: 'long', day: 'numeric', weekday: 'long'
-          });
-          ctx.fillStyle = '#94A3B8';
-          ctx.font = `500 ${Math.max(13, Math.min(20, width / 24))}px system-ui, sans-serif`;
-          ctx.fillText(dateStr, width / 2, height / 2 + 35);
-        }
-
-        if (config.clockCustomMessage) {
-          ctx.fillStyle = '#64748B';
-          ctx.font = `400 ${Math.max(12, Math.min(16, width / 30))}px system-ui, sans-serif`;
-          ctx.fillText(config.clockCustomMessage, width / 2, height / 2 + 75);
-        }
+        renderClockFrame(ctx, width, height, {
+          design: config.clockDesign,
+          dateFormat: config.clockDateFormat,
+          format24h: config.clockFormat24h,
+          showSeconds: config.clockShowSeconds,
+          showDate: config.clockShowDate,
+          fontColor: config.clockFontColor,
+          accentColor: config.clockAccentColor,
+          fontSize: config.clockFontSize,
+          customMessage: config.clockCustomMessage,
+        });
       } else if (config.template === 'neon_waves') {
         ctx.fillStyle = 'rgba(5, 5, 12, 0.18)';
         ctx.fillRect(0, 0, width, height);
@@ -210,14 +292,79 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
         bounceX += bounceVx;
         bounceY += bounceVy;
 
-        if (bounceX <= 10 || bounceX + textWidth >= width - 10) bounceVx = -bounceVx;
-        if (bounceY <= config.bouncingSize || bounceY >= height - 20) bounceVy = -bounceVy;
+        const maxBounceX = Math.max(10, width - textWidth - 10);
+        const minBounceY = config.bouncingSize;
+        const maxBounceY = Math.max(minBounceY, height - 20);
+        if (bounceX <= 10 || bounceX >= maxBounceX) {
+          bounceVx = -bounceVx;
+          bounceX = Math.max(10, Math.min(maxBounceX, bounceX));
+        }
+        if (bounceY <= minBounceY || bounceY >= maxBounceY) {
+          bounceVy = -bounceVy;
+          bounceY = Math.max(minBounceY, Math.min(maxBounceY, bounceY));
+        }
 
         ctx.fillStyle = config.bouncingTextColor;
         ctx.shadowBlur = 18;
         ctx.shadowColor = config.bouncingTextColor;
         ctx.fillText(config.bouncingText, bounceX, bounceY);
         ctx.shadowBlur = 0;
+      } else if (config.template === 'image_showcase') {
+        ctx.fillStyle = '#05070E';
+        ctx.fillRect(0, 0, width, height);
+
+        wavePhase += Math.max(0.015, config.imageSpeed * 0.012);
+        let drawH = Math.max(56, height * (config.imageScale / 100));
+        if (config.imageMotionMode === 'pulse') {
+          drawH *= 1 + 0.08 * Math.sin(wavePhase * 2);
+        }
+
+        const imgEl = loadedImageRef.current;
+        const drawW = imgEl && imgEl.height > 0 ? drawH * (imgEl.width / imgEl.height) : drawH;
+        let dx = (width - drawW) / 2;
+        let dy = (height - drawH) / 2 - (config.imageCaption ? 14 : 0);
+
+        if (config.imageMotionMode === 'bounce') {
+          bounceX += bounceVx * (config.imageSpeed / 5);
+          bounceY += bounceVy * (config.imageSpeed / 5);
+          if (bounceX <= 12 || bounceX + drawW >= width - 12) bounceVx = -bounceVx;
+          if (bounceY <= 12 || bounceY + drawH >= height - 42) bounceVy = -bounceVy;
+          dx = Math.max(12, Math.min(width - drawW - 12, bounceX));
+          dy = Math.max(12, Math.min(height - drawH - 42, bounceY));
+        } else if (config.imageMotionMode === 'float') {
+          dx += Math.cos(wavePhase * 0.7) * (width * 0.1);
+          dy += Math.sin(wavePhase) * (height * 0.08);
+        }
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.15, Math.min(1, config.imageOpacity / 100));
+        if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+          ctx.drawImage(imgEl, dx, dy, drawW, drawH);
+        } else {
+          ctx.strokeStyle = config.imageAccentColor;
+          ctx.fillStyle = `${config.imageAccentColor}22`;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(dx + drawW / 2, dy + drawH / 2, drawH / 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        if (config.imageCaption) {
+          ctx.fillStyle = '#E2E8F0';
+          ctx.font = '600 14px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(config.imageCaption, dx + drawW / 2, dy + drawH + 22);
+        }
+      }
+
+      const wmEnabled = WATERMARK_PRO_LOCKED ? DEFAULT_WATERMARK.watermarkEnabled : config.watermarkEnabled;
+      const wmText = WATERMARK_PRO_LOCKED ? DEFAULT_WATERMARK.watermarkText : config.watermarkText;
+      const wmOpacity = WATERMARK_PRO_LOCKED ? DEFAULT_WATERMARK.watermarkOpacity : config.watermarkOpacity;
+
+      if (wmEnabled && wmText.trim()) {
+        drawWatermarkOverlay(ctx, width, height, wmText, wmOpacity);
       }
 
       animId = requestAnimationFrame(render);
@@ -233,55 +380,34 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
 
   if (!isOpen) return null;
 
-  // Package builder (.zip)
-  const handleDownloadZip = async () => {
-    setIsBuildingZip(true);
+  const handleOneClickExeBuild = async () => {
+    if (!isTauri) {
+      showToast(t.desktopAppOnlyBuildToast);
+      return;
+    }
+
+    setIsBuildingExe(true);
     try {
-      const zip = new JSZip();
-      const safeName = config.outputName.replace(/[^a-zA-Z0-9_]/g, '') || 'MyScreensaver';
-
       const csSource = generateCSharpSource(config);
-      const buildBat = generateBuildBat(config);
-      const installBat = generateInstallBat(config);
-      const htmlSource = generateHtmlSource(config);
-
-      zip.file(`${safeName}.cs`, csSource);
-      zip.file(`Build_Scr.bat`, buildBat);
-      zip.file(`Install_Scr.bat`, installBat);
-      zip.file(`index.html`, htmlSource);
-      zip.file(`README.txt`, `=====================================================================
-Windows .scr Screensaver Build Package: ${safeName}.scr
-Generated by Screensaver Manager Studio
-=====================================================================
-
-[ 빌드 방법 - 설치 불필요 ]
-1. "Build_Scr.bat" 파일을 더블 클릭하여 실행합니다.
-2. 윈도우 기본 내장 C# 컴파일러(csc.exe)가 자동으로 0.5초 만에 "${safeName}.scr" 파일을 빌드합니다.
-3. 생성된 "${safeName}.scr"을 우클릭하여 [설치]를 누르거나 "Install.bat"을 실행하세요.
-
-[ 기능 사양 ]
-* 전체화면 실행 모드 (/s)
-* 환경설정 대화상자 (/c)
-* 윈도우 제어판 미리보기 창 (/p <HWND>)
-* 마우스 이동 / 키보드 입력 시 즉시 부드럽게 종료
-`);
-
-      const content = await zip.generateAsync({ type: 'blob' });
-      const url = URL.createObjectURL(content);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `${safeName}_ScreenSaver_Package.zip`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-
-      showToast(lang === 'ko' ? '빌드 패키지(.zip) 다운로드가 완료되었습니다!' : 'Package (.zip) downloaded successfully!');
+      const res = await compileOneClickExeBridge(csSource, config.outputName);
+      if (onRegisterScreensaver) {
+        onRegisterScreensaver(res.installedScrPath, `${resolveLinkedPeTitle(config.outputName)} (${res.installedScrName})`);
+      }
+      if (onSystemApplied) {
+        onSystemApplied();
+      }
+      showToast(
+        lang === 'ko'
+          ? `${res.exeFileName} 빌드 · 시스템 화면 보호기 즉시 적용 완료!`
+          : `Built ${res.exeFileName} & applied to Windows!`,
+      );
     } catch (err) {
-      console.error(err);
-      showToast(lang === 'ko' ? '패키지 생성 중 오류가 발생했습니다.' : 'Failed to generate package.');
+      const msg = String(err);
+      if (!msg.includes('취소') && !msg.toLowerCase().includes('cancel')) {
+        showToast(msg);
+      }
     } finally {
-      setIsBuildingZip(false);
+      setIsBuildingExe(false);
     }
   };
 
@@ -300,20 +426,111 @@ Generated by Screensaver Manager Studio
     showToast(lang === 'ko' ? 'HTML5 화면 보호기가 다운로드되었습니다!' : 'HTML5 screensaver downloaded!');
   };
 
-  const handleCopyCode = async () => {
-    const code = generateCSharpSource(config);
-    await navigator.clipboard.writeText(code);
-    setCopiedCode(true);
-    setTimeout(() => setCopiedCode(false), 2000);
-    showToast(t.csCopied);
-  };
-
   const handleAddToManager = () => {
     const safeName = (config.outputName.replace(/[^a-zA-Z0-9_]/g, '') || 'MyScreensaver') + '.scr';
     if (onRegisterScreensaver) {
-      onRegisterScreensaver(safeName, `${config.title} (${safeName})`);
+      onRegisterScreensaver(safeName, `${resolveLinkedPeTitle(config.outputName)} (${safeName})`);
     }
     showToast(t.addedToManagerToast);
+  };
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setImageUploadError(null);
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const validTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'];
+    if (!validTypes.includes(file.type)) {
+      setImageUploadError(
+        lang === 'ko'
+          ? 'PNG, JPG, WEBP, SVG 이미지만 업로드할 수 있습니다.'
+          : 'Only PNG, JPG, WEBP, or SVG images are supported.',
+      );
+      return;
+    }
+
+    if (file.size > 6 * 1024 * 1024) {
+      setImageUploadError(
+        lang === 'ko' ? '이미지 용량은 6MB 이하여야 합니다.' : 'Image must be 6MB or smaller.',
+      );
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 480;
+        let w = img.width || 256;
+        let h = img.height || 256;
+        if (w > maxDim || h > maxDim) {
+          const ratio = Math.min(maxDim / w, maxDim / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        const offscreen = document.createElement('canvas');
+        offscreen.width = w;
+        offscreen.height = h;
+        const octx = offscreen.getContext('2d');
+        if (octx) {
+          octx.drawImage(img, 0, 0, w, h);
+          const optimizedDataUrl = offscreen.toDataURL('image/png');
+          setConfig((prev) => ({
+            ...prev,
+            customImageDataUrl: optimizedDataUrl,
+            customImageName: file.name,
+            template: 'image_showcase',
+          }));
+          showToast(
+            lang === 'ko'
+              ? `이미지 최적화 완료 (${w}×${h}px · .scr 내장 준비)`
+              : `Image ready (${w}×${h}px embedded)`,
+          );
+        }
+      };
+      img.onerror = () => {
+        setImageUploadError(
+          lang === 'ko' ? '이미지를 읽을 수 없습니다.' : 'Could not decode image file.',
+        );
+      };
+      img.src = result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleDirectCompile = async () => {
+    if (!isTauri) {
+      setShowFullscreenCanvas(true);
+      showToast(
+        lang === 'ko'
+          ? '웹 모드: 전체화면 시연을 실행합니다. 실제 .scr/.exe 빌드 및 적용은 Windows 데스크톱 앱에서 사용할 수 있습니다.'
+          : 'Web mode: Launched fullscreen demo. Native .scr/.exe build & apply is available in the Windows desktop app.',
+      );
+      return;
+    }
+
+    setIsCompilingDirect(true);
+    try {
+      const csSource = generateCSharpSource(config);
+      const res = await compileScrDirectBridge(csSource, config.outputName);
+      if (onRegisterScreensaver) {
+        onRegisterScreensaver(res.filePath, `${resolveLinkedPeTitle(config.outputName)} (${res.fileName})`);
+      }
+      showToast(
+        lang === 'ko'
+          ? `${res.fileName} 컴파일 완료 및 목록 등록됨!`
+          : `Compiled ${res.fileName} & added to list!`,
+      );
+    } catch (err) {
+      const msg = String(err);
+      if (!msg.includes('취소') && !msg.toLowerCase().includes('cancel')) {
+        showToast(msg);
+      }
+    } finally {
+      setIsCompilingDirect(false);
+    }
   };
 
   return (
@@ -341,33 +558,6 @@ Generated by Screensaver Manager Studio
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="flex bg-slate-800/80 rounded-lg p-0.5 border border-slate-700">
-                <button
-                  onClick={() => setActiveTab('preview')}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
-                    activeTab === 'preview' ? 'bg-cyan-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <span className="flex items-center gap-1.5"><Layers className="w-3.5 h-3.5" /> {t.livePreview}</span>
-                </button>
-                <button
-                  onClick={() => setActiveTab('code')}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
-                    activeTab === 'code' ? 'bg-cyan-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <span className="flex items-center gap-1.5"><Code2 className="w-3.5 h-3.5" /> C# Source</span>
-                </button>
-                <button
-                  onClick={() => setActiveTab('guide')}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
-                    activeTab === 'guide' ? 'bg-cyan-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <span className="flex items-center gap-1.5"><Info className="w-3.5 h-3.5" /> Guide</span>
-                </button>
-              </div>
-
               <button
                 onClick={onClose}
                 className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
@@ -380,8 +570,6 @@ Generated by Screensaver Manager Studio
 
           {/* Main Body */}
           <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
-
-            {activeTab === 'preview' && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 
                 {/* Left: Canvas & Template Selection */}
@@ -394,6 +582,7 @@ Generated by Screensaver Manager Studio
                       { id: 'clock', label: t.templateClock, icon: Monitor, color: 'text-amber-400 border-amber-500/40' },
                       { id: 'neon_waves', label: t.templateNeon, icon: Cpu, color: 'text-purple-400 border-purple-500/40' },
                       { id: 'bouncing', label: t.templateBouncing, icon: Layers, color: 'text-cyan-400 border-cyan-500/40' },
+                      { id: 'image_showcase', label: t.templateImage, icon: ImageIcon, color: 'text-sky-400 border-sky-500/40' },
                     ].map((tpl) => {
                       const Icon = tpl.icon;
                       const isSelected = config.template === tpl.id;
@@ -462,7 +651,14 @@ Generated by Screensaver Manager Studio
                         <input
                           type="text"
                           value={config.outputName}
-                          onChange={(e) => setConfig({ ...config, outputName: e.target.value })}
+                          onChange={(e) => {
+                            const nextOutputName = e.target.value;
+                            setConfig((prev) => ({
+                              ...prev,
+                              outputName: nextOutputName,
+                              peTitle: resolveLinkedPeTitle(nextOutputName),
+                            }));
+                          }}
                           className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono text-xs focus:outline-none focus:border-cyan-500"
                           placeholder="MyScreensaver"
                         />
@@ -569,22 +765,106 @@ Generated by Screensaver Manager Studio
                       </>
                     )}
 
-                    {/* Clock controls */}
+                    {/* Clock & Date Design controls */}
                     {config.template === 'clock' && (
                       <>
                         <div>
-                          <label className="block text-[11px] font-medium text-slate-400 mb-1">{t.colorSetting}</label>
-                          <div className="flex items-center gap-3">
-                            <input
-                              type="color"
-                              value={config.clockFontColor}
-                              onChange={(e) => setConfig({ ...config, clockFontColor: e.target.value })}
-                              className="w-9 h-9 rounded-lg border border-slate-700 bg-transparent cursor-pointer p-0.5"
-                            />
-                            <span className="font-mono text-slate-300">{config.clockFontColor}</span>
+                          <label className="block text-[11px] font-medium text-slate-400 mb-1.5">{t.clockDesignLabel}</label>
+                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                            {(
+                              [
+                                { id: 'flip_card', label: t.clockDesignFlip },
+                                { id: 'analog_classic', label: t.clockDesignAnalog },
+                                { id: 'radial_ring', label: t.clockDesignRadial },
+                                { id: 'editorial_calendar', label: t.clockDesignEditorial },
+                                { id: 'minimal', label: t.clockDesignMinimal },
+                              ] as Array<{ id: ClockDesignStyle; label: string }>
+                            ).map((d) => (
+                              <button
+                                key={d.id}
+                                type="button"
+                                onClick={() => setConfig({ ...config, clockDesign: d.id })}
+                                className={`py-1.5 px-2 rounded-lg border text-[11px] font-medium transition-colors whitespace-nowrap truncate ${
+                                  config.clockDesign === d.id
+                                    ? 'bg-cyan-600 border-cyan-500 text-white'
+                                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                                }`}
+                              >
+                                {d.label}
+                              </button>
+                            ))}
                           </div>
                         </div>
-                        <div className="grid grid-cols-2 gap-2 pt-1">
+
+                        <div>
+                          <label className="block text-[11px] font-medium text-slate-400 mb-1.5">{t.clockDateFormatLabel}</label>
+                          <div className="grid grid-cols-2 gap-1.5">
+                            {(
+                              [
+                                { id: 'full_kr', label: '2026년 12월 06일 일요일' },
+                                { id: 'iso_day', label: '2026-12-06 SUN' },
+                                { id: 'dot_kr', label: '2026.12.06 (일)' },
+                                { id: 'eng_editorial', label: 'DEC 06, 2026 · SUN' },
+                              ] as Array<{ id: ClockDateFormat; label: string }>
+                            ).map((fmt) => (
+                              <button
+                                key={fmt.id}
+                                type="button"
+                                onClick={() => setConfig({ ...config, clockDateFormat: fmt.id })}
+                                className={`py-1.5 px-2 rounded-lg border text-[10px] font-mono transition-colors truncate ${
+                                  config.clockDateFormat === fmt.id
+                                    ? 'bg-slate-800 border-cyan-500 text-cyan-300'
+                                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                                }`}
+                              >
+                                {fmt.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-[11px] font-medium text-slate-400 mb-1">{t.colorSetting}</label>
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="color"
+                                value={config.clockFontColor}
+                                onChange={(e) => setConfig({ ...config, clockFontColor: e.target.value })}
+                                className="w-8 h-8 rounded-lg border border-slate-700 bg-transparent cursor-pointer p-0.5"
+                              />
+                              <span className="font-mono text-[11px] text-slate-300">{config.clockFontColor}</span>
+                            </div>
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-medium text-slate-400 mb-1">{t.clockAccentColorLabel}</label>
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="color"
+                                value={config.clockAccentColor}
+                                onChange={(e) => setConfig({ ...config, clockAccentColor: e.target.value })}
+                                className="w-8 h-8 rounded-lg border border-slate-700 bg-transparent cursor-pointer p-0.5"
+                              />
+                              <span className="font-mono text-[11px] text-slate-300">{config.clockAccentColor}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                            {t.clockSizeLabel}: {config.clockFontSize}px
+                          </label>
+                          <input
+                            type="range"
+                            min="36"
+                            max="104"
+                            value={config.clockFontSize}
+                            onChange={(e) => setConfig({ ...config, clockFontSize: Number(e.target.value) })}
+                            className="w-full accent-cyan-500"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 pt-0.5">
                           <label className="flex items-center gap-2 cursor-pointer">
                             <input
                               type="checkbox"
@@ -722,6 +1002,119 @@ Generated by Screensaver Manager Studio
                       </>
                     )}
 
+                    {/* Custom Image Showcase controls */}
+                    {config.template === 'image_showcase' && (
+                      <>
+                        <div>
+                          <label className="block text-[11px] font-medium text-slate-400 mb-1.5">{t.uploadImageBtn}</label>
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="file"
+                              id="studio-image-upload"
+                              accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                              onChange={handleImageUpload}
+                              className="hidden"
+                            />
+                            <label
+                              htmlFor="studio-image-upload"
+                              className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-950 border border-dashed border-slate-700 hover:border-cyan-500 text-slate-200 cursor-pointer transition-colors"
+                            >
+                              <Upload className="w-3.5 h-3.5 text-cyan-400" />
+                              <span className="truncate max-w-[190px]">
+                                {config.customImageName || t.uploadImageBtn}
+                              </span>
+                            </label>
+                            {config.customImageDataUrl && (
+                              <button
+                                type="button"
+                                onClick={() => setConfig({ ...config, customImageDataUrl: '', customImageName: '' })}
+                                className="p-2 rounded-lg bg-red-950/60 hover:bg-red-900/70 text-red-400 border border-red-800/50"
+                                title="Remove image"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                          {imageUploadError && (
+                            <p className="text-[11px] text-red-400 mt-1">{imageUploadError}</p>
+                          )}
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-medium text-slate-400 mb-1">{t.imageMotionLabel}</label>
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {(['float', 'bounce', 'pulse'] as ImageMotionMode[]).map((mode) => (
+                              <button
+                                key={mode}
+                                type="button"
+                                onClick={() => setConfig({ ...config, imageMotionMode: mode })}
+                                className={`py-1.5 px-2 rounded-lg border text-[11px] font-medium capitalize transition-colors ${
+                                  config.imageMotionMode === mode
+                                    ? 'bg-cyan-600 border-cyan-500 text-white'
+                                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                                }`}
+                              >
+                                {mode}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                              {t.imageScaleLabel}: {config.imageScale}%
+                            </label>
+                            <input
+                              type="range"
+                              min="15"
+                              max="70"
+                              value={config.imageScale}
+                              onChange={(e) => setConfig({ ...config, imageScale: Number(e.target.value) })}
+                              className="w-full accent-cyan-500"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                              {t.imageOpacityLabel}: {config.imageOpacity}%
+                            </label>
+                            <input
+                              type="range"
+                              min="30"
+                              max="100"
+                              value={config.imageOpacity}
+                              onChange={(e) => setConfig({ ...config, imageOpacity: Number(e.target.value) })}
+                              className="w-full accent-cyan-500"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                            {t.speedSetting}: {config.imageSpeed}
+                          </label>
+                          <input
+                            type="range"
+                            min="1"
+                            max="10"
+                            value={config.imageSpeed}
+                            onChange={(e) => setConfig({ ...config, imageSpeed: Number(e.target.value) })}
+                            className="w-full accent-cyan-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-medium text-slate-400 mb-1">{t.imageCaptionLabel}</label>
+                          <input
+                            type="text"
+                            value={config.imageCaption}
+                            onChange={(e) => setConfig({ ...config, imageCaption: e.target.value })}
+                            className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white text-xs focus:outline-none focus:border-cyan-500"
+                          />
+                        </div>
+                      </>
+                    )}
+
                     {/* Exit Conditions */}
                     <div className="pt-2 border-t border-slate-800 space-y-2">
                       <div className="text-[11px] font-medium text-slate-400">{t.exitOptions}</div>
@@ -790,85 +1183,268 @@ Generated by Screensaver Manager Studio
                       </div>
                     </div>
 
+                    {/* Bottom-Right Translucent Watermark Options (Locked - Pro Upcoming) */}
+                    <div className="pt-3 border-t border-slate-800 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-300">
+                          <Stamp className="w-3.5 h-3.5 text-cyan-400" />
+                          <span>{t.watermarkSectionTitle}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[11px] font-mono tabular-nums text-slate-400">
+                            {(WATERMARK_PRO_LOCKED ? DEFAULT_WATERMARK.watermarkEnabled : config.watermarkEnabled)
+                              ? `${WATERMARK_PRO_LOCKED ? DEFAULT_WATERMARK.watermarkOpacity : config.watermarkOpacity}%`
+                              : t.off}
+                          </span>
+                          {WATERMARK_PRO_LOCKED && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[10px] font-semibold whitespace-nowrap">
+                              <Lock className="w-2.5 h-2.5" />
+                              <span>{t.proUpcomingBadge}</span>
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className={WATERMARK_PRO_LOCKED ? 'space-y-2.5 opacity-75' : 'space-y-2.5'}>
+                        <label className={`flex items-center gap-2 ${WATERMARK_PRO_LOCKED ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
+                          <input
+                            type="checkbox"
+                            checked={WATERMARK_PRO_LOCKED ? DEFAULT_WATERMARK.watermarkEnabled : config.watermarkEnabled}
+                            disabled={WATERMARK_PRO_LOCKED}
+                            onChange={(e) => {
+                              if (!WATERMARK_PRO_LOCKED) {
+                                setConfig({ ...config, watermarkEnabled: e.target.checked });
+                              }
+                            }}
+                            className="rounded accent-cyan-500 w-4 h-4 disabled:opacity-60 disabled:cursor-not-allowed"
+                          />
+                          <span className="text-xs text-slate-300">{t.watermarkEnableLabel}</span>
+                        </label>
+
+                        {(WATERMARK_PRO_LOCKED ? DEFAULT_WATERMARK.watermarkEnabled : config.watermarkEnabled) && (
+                          <div className="space-y-2.5">
+                            <div>
+                              <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                                {t.watermarkTextLabel}
+                              </label>
+                              <input
+                                type="text"
+                                value={WATERMARK_PRO_LOCKED ? DEFAULT_WATERMARK.watermarkText : config.watermarkText}
+                                readOnly={WATERMARK_PRO_LOCKED}
+                                disabled={WATERMARK_PRO_LOCKED}
+                                onChange={(e) => {
+                                  if (!WATERMARK_PRO_LOCKED) {
+                                    setConfig({ ...config, watermarkText: e.target.value });
+                                  }
+                                }}
+                                placeholder={BLOG_URL}
+                                className={`w-full rounded-lg px-3 py-1.5 text-xs focus:outline-none ${
+                                  WATERMARK_PRO_LOCKED
+                                    ? 'bg-slate-950/50 border border-slate-800 text-slate-400 cursor-not-allowed select-none'
+                                    : 'bg-slate-950 border border-slate-700 text-white focus:border-cyan-500'
+                                }`}
+                              />
+                            </div>
+                            <div>
+                              <div className="flex items-center justify-between text-[11px] font-medium text-slate-400 mb-1">
+                                <span>{t.watermarkOpacityLabel}</span>
+                                <span className="font-mono tabular-nums text-slate-300">
+                                  {WATERMARK_PRO_LOCKED ? DEFAULT_WATERMARK.watermarkOpacity : config.watermarkOpacity}%
+                                </span>
+                              </div>
+                              <input
+                                type="range"
+                                min="10"
+                                max="90"
+                                value={WATERMARK_PRO_LOCKED ? DEFAULT_WATERMARK.watermarkOpacity : config.watermarkOpacity}
+                                disabled={WATERMARK_PRO_LOCKED}
+                                onChange={(e) => {
+                                  if (!WATERMARK_PRO_LOCKED) {
+                                    setConfig({ ...config, watermarkOpacity: Number(e.target.value) });
+                                  }
+                                }}
+                                className="w-full accent-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                              />
+                            </div>
+                          </div>
+                        )}
+
+                        {WATERMARK_PRO_LOCKED && (
+                          <div className="flex items-center gap-1.5 text-[10.5px] text-amber-300/90 bg-amber-950/30 border border-amber-500/20 rounded-lg px-2.5 py-1.5">
+                            <Lock className="w-3 h-3 shrink-0 text-amber-400" />
+                            <span>{t.watermarkProLockedNote}</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Windows PE File Properties -> Details Metadata (Locked - Pro Upcoming) */}
+                    <div className="pt-3 border-t border-slate-800 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setShowPeSection((prev) => !prev)}
+                          className="flex items-center gap-1.5 text-[11px] font-medium text-slate-300 hover:text-white transition-colors cursor-pointer"
+                        >
+                          <FileBadge2 className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                          <span>{t.peSectionTitle}</span>
+                          <ChevronDown
+                            className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-150 ${
+                              showPeSection ? 'rotate-180' : ''
+                            }`}
+                          />
+                        </button>
+
+                        {PE_METADATA_PRO_LOCKED && (
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[10px] font-semibold whitespace-nowrap shrink-0">
+                            <Lock className="w-2.5 h-2.5" />
+                            <span>{t.proUpcomingBadge}</span>
+                          </span>
+                        )}
+                      </div>
+
+                      {!showPeSection ? (
+                        <div className="text-[11px] text-slate-400 truncate font-mono tabular-nums">
+                          {(PE_METADATA_PRO_LOCKED ? DEFAULT_PE_METADATA.peCompany : config.peCompany)} · v
+                          {(PE_METADATA_PRO_LOCKED ? DEFAULT_PE_METADATA.peVersion : config.peVersion)} ·{' '}
+                          {(PE_METADATA_PRO_LOCKED ? resolveLinkedPeTitle(config.outputName) : config.peTitle)}
+                        </div>
+                      ) : (
+                        <div className="space-y-2.5 pt-1">
+                          {PE_METADATA_PRO_LOCKED && (
+                            <div className="flex items-center gap-1.5 text-[10.5px] text-amber-300/90 bg-amber-950/30 border border-amber-500/20 rounded-lg px-2.5 py-1.5">
+                              <Lock className="w-3 h-3 shrink-0 text-amber-400" />
+                              <span>{t.peProLockedNote}</span>
+                            </div>
+                          )}
+
+                          <div className="grid grid-cols-2 gap-2.5">
+                            <div>
+                              <div className="flex items-center justify-between gap-1 mb-1">
+                                <label className="block text-[11px] font-medium text-slate-400 truncate">
+                                  {t.peTitleLabel}
+                                </label>
+                                <span className="text-[10px] text-cyan-400/90 font-medium whitespace-nowrap shrink-0">
+                                  {t.peTitleLinkedHint}
+                                </span>
+                              </div>
+                              <input
+                                type="text"
+                                value={PE_METADATA_PRO_LOCKED ? resolveLinkedPeTitle(config.outputName) : config.peTitle}
+                                readOnly={PE_METADATA_PRO_LOCKED}
+                                disabled={PE_METADATA_PRO_LOCKED}
+                                onChange={(e) => {
+                                  if (!PE_METADATA_PRO_LOCKED) setConfig({ ...config, peTitle: e.target.value });
+                                }}
+                                className="w-full bg-slate-950/50 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-200 text-xs cursor-not-allowed select-none focus:outline-none"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                                {t.peVersionLabel}
+                              </label>
+                              <input
+                                type="text"
+                                value={PE_METADATA_PRO_LOCKED ? DEFAULT_PE_METADATA.peVersion : config.peVersion}
+                                readOnly={PE_METADATA_PRO_LOCKED}
+                                disabled={PE_METADATA_PRO_LOCKED}
+                                onChange={(e) => {
+                                  if (!PE_METADATA_PRO_LOCKED) setConfig({ ...config, peVersion: e.target.value });
+                                }}
+                                placeholder={`${APP_VERSION}.0`}
+                                className="w-full bg-slate-950/50 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-400 font-mono tabular-nums text-xs cursor-not-allowed select-none focus:outline-none"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2.5">
+                            <div>
+                              <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                                {t.peCompanyLabel}
+                              </label>
+                              <input
+                                type="text"
+                                value={PE_METADATA_PRO_LOCKED ? DEFAULT_PE_METADATA.peCompany : config.peCompany}
+                                readOnly={PE_METADATA_PRO_LOCKED}
+                                disabled={PE_METADATA_PRO_LOCKED}
+                                onChange={(e) => {
+                                  if (!PE_METADATA_PRO_LOCKED) setConfig({ ...config, peCompany: e.target.value });
+                                }}
+                                className="w-full bg-slate-950/50 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-400 text-xs cursor-not-allowed select-none focus:outline-none"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                                {t.peProductLabel}
+                              </label>
+                              <input
+                                type="text"
+                                value={PE_METADATA_PRO_LOCKED ? DEFAULT_PE_METADATA.peProduct : config.peProduct}
+                                readOnly={PE_METADATA_PRO_LOCKED}
+                                disabled={PE_METADATA_PRO_LOCKED}
+                                onChange={(e) => {
+                                  if (!PE_METADATA_PRO_LOCKED) setConfig({ ...config, peProduct: e.target.value });
+                                }}
+                                className="w-full bg-slate-950/50 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-400 text-xs cursor-not-allowed select-none focus:outline-none"
+                              />
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                              {t.peDescLabel}
+                            </label>
+                            <input
+                              type="text"
+                              value={PE_METADATA_PRO_LOCKED ? DEFAULT_PE_METADATA.peDescription : config.peDescription}
+                              readOnly={PE_METADATA_PRO_LOCKED}
+                              disabled={PE_METADATA_PRO_LOCKED}
+                              onChange={(e) => {
+                                if (!PE_METADATA_PRO_LOCKED) setConfig({ ...config, peDescription: e.target.value });
+                              }}
+                              className="w-full bg-slate-950/50 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-400 text-xs cursor-not-allowed select-none focus:outline-none"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                              {t.peCopyrightLabel}
+                            </label>
+                            <input
+                              type="text"
+                              value={PE_METADATA_PRO_LOCKED ? DEFAULT_PE_METADATA.peCopyright : config.peCopyright}
+                              readOnly={PE_METADATA_PRO_LOCKED}
+                              disabled={PE_METADATA_PRO_LOCKED}
+                              onChange={(e) => {
+                                if (!PE_METADATA_PRO_LOCKED) setConfig({ ...config, peCopyright: e.target.value });
+                              }}
+                              className="w-full bg-slate-950/50 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-400 text-xs cursor-not-allowed select-none focus:outline-none"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                              {t.peTrademarkLabel}
+                            </label>
+                            <input
+                              type="text"
+                              value={PE_METADATA_PRO_LOCKED ? DEFAULT_PE_METADATA.peTrademark : config.peTrademark}
+                              readOnly={PE_METADATA_PRO_LOCKED}
+                              disabled={PE_METADATA_PRO_LOCKED}
+                              onChange={(e) => {
+                                if (!PE_METADATA_PRO_LOCKED) setConfig({ ...config, peTrademark: e.target.value });
+                              }}
+                              className="w-full bg-slate-950/50 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-400 text-xs cursor-not-allowed select-none focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
                   </div>
                 </div>
 
               </div>
-            )}
-
-            {activeTab === 'code' && (
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="text-xs text-slate-400">
-                    Windows Forms / GDI+ 네이티브 C# 소스 코드 (.NET 4.0+ / csc.exe 자동 빌드 호환)
-                  </div>
-                  <button
-                    onClick={handleCopyCode}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-white transition-all border border-slate-700"
-                  >
-                    {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copiedCode ? t.copied : t.copyCsSource}</span>
-                  </button>
-                </div>
-
-                <div className="relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
-                  <pre className="p-4 text-xs font-mono text-slate-300 overflow-x-auto max-h-[460px] leading-relaxed">
-                    <code>{generateCSharpSource(config)}</code>
-                  </pre>
-                </div>
-              </div>
-            )}
-
-            {activeTab === 'guide' && (
-              <div className="space-y-4 text-slate-300 text-xs leading-relaxed">
-                <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700 space-y-2">
-                  <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                    <Info className="w-4 h-4 text-cyan-400" />
-                    {t.howScrWorks}
-                  </h3>
-                  <p className="text-slate-300">
-                    {t.howScrWorksDesc}
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
-                    <div className="font-mono text-cyan-400 font-bold">/s (Screensaver)</div>
-                    <div className="text-slate-400">전체 화면 실행 모드. 모니터 전체에 테두리 없는 전체화면 폼을 띄우고 커서를 숨깁니다.</div>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
-                    <div className="font-mono text-cyan-400 font-bold">/c (Configure)</div>
-                    <div className="text-slate-400">설정 모드. 윈도우 디스플레이 설정 창에서 [설정] 버튼을 클릭했을 때 옵션 대화상자를 띄웁니다.</div>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
-                    <div className="font-mono text-cyan-400 font-bold">/p &lt;HWND&gt; (Preview)</div>
-                    <div className="text-slate-400">미리보기 모드. 윈도우 모니터 미리보기 상자(핸들)의 자식 창으로 연결(SetParent)하여 렌더링합니다.</div>
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-xl bg-slate-900/90 border border-cyan-900/50 space-y-2.5">
-                  <div className="text-xs font-bold text-cyan-300 flex items-center gap-1.5">
-                    <Monitor className="w-4 h-4 text-cyan-400" />
-                    <span>🖥️ 다중 모니터 (듀얼/트리플) 완벽 대응 아키텍처</span>
-                  </div>
-                  <ul className="text-slate-300 text-[11px] space-y-1.5 list-disc pl-4">
-                    <li><strong className="text-white">모든 디스플레이 개별 인스턴스:</strong> <code className="text-cyan-300">Screen.AllScreens</code>를 순회하여 보조 모니터가 바탕화면으로 방치되는 현상 원천 차단</li>
-                    <li><strong className="text-white">주 모니터 튕김 버그(Maximized Bug) 방지:</strong> WinForms의 Maximized 강제 스냅 버그를 해결하기 위해 <code className="text-cyan-300">FormWindowState.Normal</code> 및 정밀 좌표 바인딩 적용</li>
-                    <li><strong className="text-white">Per-Monitor DPI 인식:</strong> 4K + FHD 등 배율이 서로 다른 모니터 간 화면 잘림이나 위치 어긋남을 막는 <code className="text-cyan-300">SetProcessDpiAwareness(2)</code> 내장</li>
-                    <li><strong className="text-white">마우스 지터 필터:</strong> 디스플레이 간 경계 이동 및 책상 미세 진동으로 인한 오작동을 방지하는 15px 오차 허용 임계값 적용</li>
-                    <li><strong className="text-white">OLED 번인 보호 모드:</strong> 보조 모니터를 순수 블랙(Pure Black)으로 암전 처리하여 전력 절감 및 번인 완벽 방지 지원</li>
-                  </ul>
-                </div>
-
-                <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2 font-mono text-[11px]">
-                  <div className="text-slate-400 font-sans font-semibold text-xs text-white">⚡ csc.exe 기본 내장 컴파일 명령 (추가 프로그램 설치 불필요):</div>
-                  <div className="p-2.5 bg-black/50 rounded-lg text-emerald-400 border border-emerald-950">
-                    %windir%\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:winexe /optimize+ /out:"{config.outputName}.scr" /reference:System.Windows.Forms.dll,System.Drawing.dll "{config.outputName}.cs"
-                  </div>
-                </div>
-              </div>
-            )}
-
           </div>
 
           {/* Action Bar Footer */}
@@ -876,7 +1452,7 @@ Generated by Screensaver Manager Studio
             <div className="flex items-center gap-2">
               <button
                 onClick={handleAddToManager}
-                className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-semibold flex items-center gap-2 transition-all shadow-sm"
+                className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-semibold flex items-center gap-2 transition-all shadow-sm whitespace-nowrap shrink-0"
               >
                 <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                 <span>{t.addToManager}</span>
@@ -884,28 +1460,46 @@ Generated by Screensaver Manager Studio
 
               <button
                 onClick={handleDownloadHtml}
-                className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-2 transition-all"
+                className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-2 transition-all whitespace-nowrap shrink-0"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>{t.downloadHtml}</span>
               </button>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <button
-                onClick={handleDownloadZip}
-                disabled={isBuildingZip}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-bold flex items-center gap-2 shadow-lg shadow-cyan-500/25 transition-all disabled:opacity-50"
+                onClick={handleDirectCompile}
+                disabled={isCompilingDirect}
+                className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-2 shadow-sm transition-all disabled:opacity-50 whitespace-nowrap shrink-0"
               >
-                {isBuildingZip ? (
+                {isCompilingDirect ? (
                   <>
                     <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>패키징 생성 중...</span>
+                    <span>{t.compilingScr}</span>
                   </>
                 ) : (
                   <>
-                    <Download className="w-4 h-4" />
-                    <span>{t.downloadPackage}</span>
+                    <Hammer className="w-4 h-4 text-cyan-400" />
+                    <span>{isTauri ? t.directCompileBtn : t.webFullscreenTest}</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                onClick={handleOneClickExeBuild}
+                disabled={isBuildingExe}
+                className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-emerald-950/40 transition-all disabled:opacity-50 whitespace-nowrap shrink-0"
+              >
+                {isBuildingExe ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <span>{t.buildingOneClickExe}</span>
+                  </>
+                ) : (
+                  <>
+                    <PackageCheck className="w-4 h-4" />
+                    <span>{t.oneClickExeBtn}</span>
                   </>
                 )}
               </button>

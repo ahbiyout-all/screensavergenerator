@@ -4,12 +4,13 @@ set -e
 echo "========================================================"
 echo "  AhBiYout GitHub Automated Push & Release Pipeline     "
 echo "========================================================"
-echo "  Account  : AhBiYout"
-echo "  Username : AhBiYout-all"
-echo "  Repo     : screensavergenerator"
+echo "  Developer : AhBiYout"
+echo "  Username  : AhBiYout-all"
+echo "  Repo      : screensavergenerator"
+echo "  Remote    : https://github.com/AhBiYout-all/screensavergenerator.git"
 echo "========================================================"
 
-APP_VERSION=$(node -p "try { require('./package.json').version } catch(e) { '1.0.9' }")
+APP_VERSION=$(node -p "try { require('./package.json').version } catch(e) { '1.4.5' }")
 echo "[1/5] Detected Version: v${APP_VERSION}"
 
 echo "[2/5] Synchronizing version constants..."
@@ -22,10 +23,12 @@ if [ ! -d ".git" ]; then
 fi
 
 git config user.name "AhBiYout-all"
-git config user.email "redmunlight@gmail.com"
+git config user.email "AhBiYout-all@users.noreply.github.com"
 
 if ! git remote get-url origin > /dev/null 2>&1; then
-    git remote add origin https://github.com/AhBiYout/screensavergenerator.git
+    git remote add origin https://github.com/AhBiYout-all/screensavergenerator.git
+else
+    git remote set-url origin https://github.com/AhBiYout-all/screensavergenerator.git
 fi
 
 echo "[4/5] Staging and Committing..."

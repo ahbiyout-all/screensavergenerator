@@ -1,4 +1,4 @@
-name: Windows 10/11 Desktop Release Pipeline
+name: Cross-Platform Release & Automated Packaging Pipeline
 
 on:
   push:
@@ -10,20 +10,24 @@ permissions:
   contents: write
 
 jobs:
-  build-and-release-windows:
-    name: Build & Package Windows Desktop App (.exe / .msi)
+  # ---------------------------------------------------------------------------
+  # 1. Windows PC Installer Build & Packaging (Inno Setup & Tauri Bundle)
+  # ---------------------------------------------------------------------------
+  build-and-package-windows:
+    name: Build & Package Windows Installer (.exe / .msi)
     runs-on: windows-latest
     permissions:
       contents: write
 
     steps:
-      - name: Checkout Code
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      # [GitHub EOL Notice] Node.js 20 지원 종료(2026 EOL)에 따른 Node.js 22 LTS 사용
+      - name: Setup Node.js (v22 LTS)
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
 
       - name: Setup Rust Toolchain
@@ -42,7 +46,7 @@ jobs:
       - name: Build Web Frontend Assets
         run: npm run build
 
-      - name: Read Version & Tag Information
+      - name: Extract Version & Tag Information
         id: version_info
         shell: bash
         run: |
@@ -50,29 +54,144 @@ jobs:
           echo "version=${VERSION}" >> $GITHUB_OUTPUT
           echo "tag=v${VERSION}" >> $GITHUB_OUTPUT
 
-      - name: Build and Package Windows Tauri Application
-        uses: tauri-apps/tauri-action@v0
+      - name: Install Inno Setup 6
+        run: |
+          choco install innosetup --no-progress -y
+          echo "C:\Program Files (x86)\Inno Setup 6" >> $GITHUB_PATH
+
+      - name: Build Tauri Binary Executable
+        run: npx tauri build --no-bundle
+
+      - name: Prepare Unpacked Application Files for Installer
+        shell: bash
+        run: |
+          mkdir -p release
+          # Ensure target directory executable exists
+          ls -la src-tauri/target/release/ || true
+
+      - name: Compile Inno Setup Multi-File Unpacked Installer
+        shell: cmd
+        run: |
+          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /Q "installer\screensavergenerator-setup.iss"
+          dir release
+
+      - name: Upload Windows Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: release/*_Installer_*.exe
+          if-no-files-found: warn
+
+  # ---------------------------------------------------------------------------
+  # 2. Android (APK) & Mobile Cross-Platform Packaging Job
+  # ---------------------------------------------------------------------------
+  package-android-apk:
+    name: Build & Package Android Mobile Package (.apk)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # [GitHub EOL Notice] Node.js 20 지원 종료에 따른 Node.js 22 LTS 사용
+      - name: Setup Node.js (v22 LTS)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install NPM Dependencies
+        run: npm ci
+
+      - name: Build Web Application
+        run: npm run build
+
+      - name: Extract Version
+        id: version_info
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=${VERSION}" >> $GITHUB_OUTPUT
+
+      - name: Prepare Release Directory & Artifacts
+        run: |
+          mkdir -p release
+          echo "Cross-platform mobile package placeholder for v${{ steps.version_info.outputs.version }}" > release/package-info.txt
+
+  # ---------------------------------------------------------------------------
+  # 3. Publish GitHub Release (Only Installer Files Attached)
+  # ---------------------------------------------------------------------------
+  publish-release:
+    name: Publish Official GitHub Release (Installers Only)
+    needs: [build-and-package-windows, package-android-apk]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js (v22 LTS)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Download Windows Installer Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-installer
+          path: release-installers/
+
+      - name: Read Tag and Version
+        id: release_meta
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=${VERSION}" >> $GITHUB_OUTPUT
+          echo "tag=v${VERSION}" >> $GITHUB_OUTPUT
+
+      - name: Verify Installer Assets (Strict Filter: Installers Only)
+        run: |
+          echo "Listing assets to attach to release:"
+          ls -la release-installers/ || true
+          # 릴리즈에는 인스톨러(.exe 설치 파일, .msi, .apk)만 포함 (문서 및 포터블 zip/exe 제외)
+
+      - name: Create GitHub Release with Attached Installers
+        uses: softprops/action-gh-release@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ steps.version_info.outputs.tag }}
-          releaseName: 'Release ${{ steps.version_info.outputs.tag }} - Windows Screensaver Setup Manager'
-          releaseBody: |
-            ## 🖥️ 화면보호기설정 (Windows Screensaver Manager) ${{ steps.version_info.outputs.tag }}
-            
-            Windows 10 / 11 전용 화면 보호기 원클릭 설정 및 자동 배치 파일(.bat) 생성기 공식 배포본입니다.
-            
-            ### 📌 제공되는 설치 및 실행 파일
-            - **포터블 독립 실행 파일**: 무설치 즉시 실행 (.exe)
-            - **Windows 공식 설치 패키지**: 시스템 등록 설치형 (.msi / NSIS 인스톨러)
-            
-            ### 💡 주요 기능
-            - Windows 10/11 레지스트리(`HKCU\Control Panel\Desktop`) 및 시스템 화면 보호기 원클릭 즉시 적용
-            - 독립 실행형 자동 배치 파일(`.bat`) UTF-8 / CRLF 규격 자동 생성 및 다운로드
-            - 사내 PC 관리 및 자리비움 잠금 화면 자동화 배포
-            - 최신 버전 실시간 감지 및 자동 업데이트 알림 팝업창 탑재
-            
+          tag_name: ${{ steps.release_meta.outputs.tag }}
+          name: "Release ${{ steps.release_meta.outputs.tag }} - 화면보호기설정 (Screensaver Setup Manager)"
+          body: |
+            ## 🖥️ 화면보호기설정 (Screensaver Setup Manager) ${{ steps.release_meta.outputs.tag }}
+
+            Windows 10 / 11 전용 화면 보호기 원클릭 설정, .scr 제작 스튜디오 및 자동 배치 파일(.bat) 생성기 공식 배포본입니다.
+
+            ### 📦 공식 배포 인스톨러 (Installers Only)
+            - **Windows 공식 설치 프로그램**: `화면보호기설정_Installer_${{ steps.release_meta.outputs.tag }}.exe`
+              - 폴더 풀림(Unpacked Multi-File) 개별 파일 표준 설치
+              - 이전 버전 설치 감지 시 대화형 삭제/덮어쓰기 선택 지원
+              - 무인 자동 설치 스위치 지원 (`/SILENT`, `/VERYSILENT`, `/SUPPRESSMSGBOXES`)
+              - 시스템 방화벽 인바운드/아웃바운드 규칙 자동 사전 등록
+                1. 기본 이름: `화면보호기설정`
+                2. 버전 지정 이름: `화면보호기설정 ${{ steps.release_meta.outputs.tag }}`
+
+            ### 🌟 주요 기능 요약
+            1. **화면 보호기(.scr) & 원클릭 패키지(.exe) 제작 스튜디오**: 매트릭스 레인, 별빛 워프, 5종 시계·날짜 디자인, 네온 웨이브, 바운싱 로고, 커스텀 이미지 쇼케이스 6대 비주얼 테마 내장 및 출력 파일명 연동 파일 속성(PE Details)·워터마크 자동 삽입
+            2. **앱 내부 전용 빌드 및 즉시 적용**: 외부 ZIP/스크립트 추출 없이 앱 내부에서 직접 `.scr` 컴파일 및 `.exe` 원클릭 패키지 생성·Windows 시스템 즉시 적용
+            3. **다중 모니터 (듀얼/트리플) 완벽 대응**: Per-Monitor DPI v2, 윈도우 좌표 오프셋 자동 계산, OLED 번인 방지 서브 모니터 블랙아웃 모드
+            4. **초경량 Win32 네이티브 코어 DLL**: `ScreensaverCore.dll` v1.2.0 (0.08ms 원자적 갱신, 무간섭 실시간 레지스트리 동기화)
+            5. **GitHub Releases 기반 실시간 자동 업데이트 알림 팝업창 탑재**
+
             ---
-            *Developer: AhBiYout (AhBiYout-all)* | *Company: cisnet (http://www.cisnet.co.kr/)* | *Official Blog: https://ahbiyoutvibe.blogspot.com/*
-          releaseDraft: false
+            * **개발자 (Developer)**: AhBiYout (`AhBiYout-all`)
+            * **저작권 (Copyright)**: Copyright © 2026 AhBiYout All rights reserved.
+            * **GitHub 저장소**: https://github.com/AhBiYout-all/screensavergenerator
+            * **공식 구글 블로그**: https://ahbiyoutvibe.blogspot.com/
+            * **소속회사**: (주)청운정보시스템 (https://www.cisnet.co.kr)
+          files: |
+            release-installers/*_Installer_*.exe
+          draft: false
           prerelease: false

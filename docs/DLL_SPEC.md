@@ -2,9 +2,9 @@
 
 > **Copyright © 2026 AhBiYout All rights reserved.**  
 > **개발자**: AhBiYout (Git: `AhBiYout-all`)  
-> **소속**: [http://www.cisnet.co.kr/](http://www.cisnet.co.kr/) | **공식 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)  
+> **소속**: [https://www.cisnet.co.kr](https://www.cisnet.co.kr) | **공식 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)  
 > **프로젝트**: Windows 10/11 화면 보호기 설정 관리자 (`screensavergenerator`)  
-> **문서 버전**: v1.1.0 (2026-10-09)
+> **문서 버전**: v1.2.0 (2026-12-06)
 
 ---
 
@@ -73,7 +73,7 @@
                    [C-ABI Standard Invocation / rundll32]
                                        v
 +===================================================================================+
-|                          ScreensaverCore.dll (v1.1.0)                             |
+|                          ScreensaverCore.dll (v1.2.0)                             |
 |                                                                                   |
 |  [Security Init] -> SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32)        |
 |  [Perf Tuning]   -> DisableThreadLibraryCalls(hinstDLL)                           |
@@ -169,7 +169,7 @@ SC_API int SC_CALL DiagnoseScreensaverBlockers(ScreensaverDiagnostics* pOutDiag)
 
 ### 5.1 설정 일괄 적용 (`ApplyScreensaverSettingsRundll32`)
 ```cmd
-rundll32.exe ScreensaverCore.dll,ApplyScreensaverSettingsRundll32 active=1;scr=Mystify.scr;timeout=10;secure=1
+rundll32.exe ScreensaverCore.dll,ApplyScreensaverSettingsRundll32 "active=1;scr=Mystify.scr;timeout=10;secure=1"
 ```
 - **파라미터 형식**: 세미콜론(`;`) 구분자 키-값 쌍
   - `active`: 1 (켜기) 또는 0 (끄기)

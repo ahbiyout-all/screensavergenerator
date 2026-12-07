@@ -1,103 +1,260 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { SCREENSAVERS_DATA, Language } from '../i18n';
+import { BUILT_IN_PRESETS } from '../constants/presets';
+import {
+  ScannedScreensaver,
+  ScreensaverPreset,
+  SystemDiagnosticsReport,
+} from '../types/system';
+import {
+  diagnoseSystemBridge,
+  fetchSystemSettings,
+  getSimulatedDisplayOffMinutes,
+  isTauriEnvironment,
+  NativeSystemSettings,
+  pickNativeScrFileBridge,
+  saveSimulatedSystemSettings,
+  scanScreensaversBridge,
+  setDisplayOffTimeoutBridge,
+  setSimulatedDisplayOffMinutes,
+} from '../services/platformBridge';
+
+const CUSTOM_PRESETS_KEY = 'screensaver_custom_presets_v1';
 
 export function useScreensaver(language: Language = 'ko') {
   const [isActive, setIsActive] = useState(true);
   const [screensaver, setScreensaver] = useState('Mystify.scr');
   const [customFile, setCustomFile] = useState<File | null>(null);
+  const [customScrPath, setCustomScrPath] = useState<string>('');
   const [timeoutMinutes, setTimeoutMinutes] = useState<number>(10);
   const [isSecure, setIsSecure] = useState(true);
-  
+
+  // Power & Diagnostics states
+  const [includePowerSync, setIncludePowerSync] = useState(false);
+  const [displayOffMinutes, setDisplayOffMinutes] = useState<number>(() =>
+    getSimulatedDisplayOffMinutes(),
+  );
+  const [diagnostics, setDiagnostics] = useState<SystemDiagnosticsReport | null>(null);
+  const [isDiagnosing, setIsDiagnosing] = useState(false);
+  const [simGpoBlocked, setSimGpoBlocked] = useState(false);
+  const [simWakeLock, setSimWakeLock] = useState(false);
+
+  // System .scr scan & presets
+  const [scannedScreensavers, setScannedScreensavers] = useState<ScannedScreensaver[]>([]);
+  const [isScanningScr, setIsScanningScr] = useState(false);
+  const [customPresets, setCustomPresets] = useState<ScreensaverPreset[]>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const raw = localStorage.getItem(CUSTOM_PRESETS_KEY);
+        if (raw) return JSON.parse(raw) as ScreensaverPreset[];
+      } catch {
+        // ignore invalid storage
+      }
+    }
+    return [];
+  });
+
+  // Web fullscreen preview state
+  const [activeWebPreviewScr, setActiveWebPreviewScr] = useState<string | null>(null);
+
   const [batchScript, setBatchScript] = useState('');
   const [copied, setCopied] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
-  
+
   const [isApplying, setIsApplying] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
-  const [systemSettings, setSystemSettings] = useState<any>(null);
+  const [systemSettings, setSystemSettings] = useState<NativeSystemSettings | null>(null);
+
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showToast = useCallback((msg: string) => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    setToastMessage(msg);
+    toastTimerRef.current = setTimeout(() => {
+      setToastMessage('');
+      toastTimerRef.current = null;
+    }, 3200);
+  }, []);
 
   useEffect(() => {
-    const fetchCurrentSettings = async () => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const refreshDiagnostics = useCallback(
+    async (overrideActive?: boolean, overrideTimeout?: number) => {
+      setIsDiagnosing(true);
+      try {
+        const report = await diagnoseSystemBridge({
+          isActive: overrideActive ?? isActive,
+          timeoutMinutes: overrideTimeout ?? timeoutMinutes,
+          simGpoBlocked,
+          simWakeLock,
+        });
+        setDiagnostics(report);
+        setDisplayOffMinutes(report.displayOffMinutes);
+      } catch (err) {
+        console.error('Diagnostics failed:', err);
+      } finally {
+        setIsDiagnosing(false);
+      }
+    },
+    [isActive, timeoutMinutes, simGpoBlocked, simWakeLock],
+  );
+
+  const refreshScannedScreensavers = useCallback(
+    async (notify = false) => {
+      setIsScanningScr(true);
+      try {
+        const items = await scanScreensaversBridge();
+        setScannedScreensavers(items);
+        if (notify) {
+          showToast(
+            language === 'en'
+              ? `Found ${items.length} screensaver files.`
+              : `시스템에서 ${items.length}개의 화면 보호기를 스캔했습니다.`,
+          );
+        }
+      } finally {
+        setIsScanningScr(false);
+      }
+    },
+    [language, showToast],
+  );
+
+  useEffect(() => {
+    const initLoad = async () => {
       setIsFetching(true);
-      if ('__TAURI_INTERNALS__' in window) {
-        try {
-          const { invoke } = await import('@tauri-apps/api/core');
-          const settings: any = await invoke('get_current_settings');
-          
+      try {
+        const [settings, scanned] = await Promise.all([
+          fetchSystemSettings(),
+          scanScreensaversBridge(),
+        ]);
+
+        setScannedScreensavers(scanned);
+
+        if (settings) {
           setSystemSettings(settings);
           setIsActive(settings.is_active);
-          
-          // Check if the screensaver is in our predefined list
-          const isKnown = SCREENSAVERS_DATA.some(s => s.id.toLowerCase() === settings.screensaver.toLowerCase());
+
+          const isKnown =
+            SCREENSAVERS_DATA.some(
+              (s) => s.id.toLowerCase() === settings.screensaver.toLowerCase(),
+            ) ||
+            scanned.some(
+              (s) => s.id.toLowerCase() === settings.screensaver.toLowerCase(),
+            );
+
           if (isKnown) {
             setScreensaver(settings.screensaver);
           } else if (settings.screensaver) {
-            // If it's not known but exists, treat it as custom
             setScreensaver('custom');
+            if (settings.screensaver_path) {
+              setCustomScrPath(settings.screensaver_path);
+            }
           }
-          
+
           let t = settings.timeout_minutes;
-          t = Math.round(t / 5) * 5;
           if (t < 0) t = 0;
           if (t > 60) t = 60;
           setTimeoutMinutes(t);
           setIsSecure(settings.is_secure);
-        } catch (e) {
-          console.error('Failed to fetch current settings:', e);
+
+          const diag = await diagnoseSystemBridge({
+            isActive: settings.is_active,
+            timeoutMinutes: t,
+          });
+          setDiagnostics(diag);
+          setDisplayOffMinutes(diag.displayOffMinutes);
         }
+      } catch (e) {
+        console.error('Failed to fetch current settings:', e);
       }
       setIsFetching(false);
     };
 
-    fetchCurrentSettings();
+    initLoad();
   }, []);
 
+  // Re-evaluate conflict check smoothly when timeout or active changes
   useEffect(() => {
-    generateScript();
-  }, [isActive, screensaver, customFile, timeoutMinutes, isSecure, language]);
+    setDiagnostics((prev) => {
+      if (!prev) return prev;
+      const hasTimeoutConflict =
+        isActive &&
+        displayOffMinutes > 0 &&
+        timeoutMinutes > 0 &&
+        displayOffMinutes <= timeoutMinutes;
+      return {
+        ...prev,
+        isActive,
+        currentTimeoutMinutes: timeoutMinutes,
+        displayOffMinutes,
+        hasTimeoutConflict,
+      };
+    });
+  }, [isActive, timeoutMinutes, displayOffMinutes]);
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(''), 3000);
-  };
+  const getEffectiveScreensaverTarget = useCallback(() => {
+    if (screensaver === 'custom') {
+      if (customScrPath) return customScrPath;
+      if (customFile) return customFile.name;
+      return 'scrnsave.scr';
+    }
+    return screensaver;
+  }, [screensaver, customScrPath, customFile]);
 
-  const generateScript = () => {
-    const isCustom = screensaver === 'custom' && customFile;
-    const finalScreensaver = isCustom ? customFile.name : (screensaver === 'custom' ? 'scrnsave.scr' : screensaver);
+  const generateScript = useCallback(() => {
+    const finalScreensaver = getEffectiveScreensaverTarget();
     const finalTimeout = timeoutMinutes;
     const timeoutSeconds = finalTimeout * 60;
-    
+
     const now = new Date();
     const pad = (n: number) => n.toString().padStart(2, '0');
     const dt = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-    
+
     const isEn = language === 'en';
 
     let saverText = isEn ? 'Unknown' : '알 수 없음';
     if (!isActive) {
       saverText = isEn ? 'Disabled (Off)' : '꺼짐';
     } else {
-      const found = SCREENSAVERS_DATA.find(s => s.id.toLowerCase() === finalScreensaver.toLowerCase());
+      const found = SCREENSAVERS_DATA.find(
+        (s) => s.id.toLowerCase() === finalScreensaver.toLowerCase(),
+      );
       if (found) {
         saverText = isEn ? found.name.en : found.name.ko.split(' (')[0];
-      } else if (isCustom) {
+      } else {
         saverText = finalScreensaver;
       }
     }
 
-    const timeoutText = isEn 
-      ? (finalTimeout === 0 ? `${timeoutSeconds} sec (Immediate)` : `${finalTimeout} min`)
-      : (finalTimeout === 0 ? `${timeoutSeconds}초 (즉시)` : `${finalTimeout}분`);
+    const timeoutText = isEn
+      ? finalTimeout === 0
+        ? `${timeoutSeconds} sec (Immediate)`
+        : `${finalTimeout} min`
+      : finalTimeout === 0
+        ? `${timeoutSeconds}초 (즉시)`
+        : `${finalTimeout}분`;
 
     const secureText = isEn
-      ? (isSecure ? 'Enabled (Password Required)' : 'Disabled')
-      : (isSecure ? '암호 보호 사용됨' : '암호 보호 꺼짐');
+      ? isSecure
+        ? 'Enabled (Password Required)'
+        : 'Disabled'
+      : isSecure
+        ? '암호 보호 사용됨'
+        : '암호 보호 꺼짐';
 
     const activeVal = isActive ? '1' : '0';
 
     let script = `@echo off\r\n\r\n`;
     script += `chcp 65001 >nul\r\n\r\n`;
-    
+
     if (isEn) {
       script += `echo ===== Screensaver Setup BAT =====\r\n\r\n`;
       script += `echo Saved At: ${dt}\r\n\r\n`;
@@ -128,15 +285,21 @@ export function useScreensaver(language: Language = 'ko') {
         script += `reg delete "HKCU\\Control Panel\\Desktop" /v SCRNSAVE.EXE /f >nul 2>&1\r\n\r\n`;
       }
 
-      script += `:: [순수 창작 DLL 고속 엔진] ScreensaverCore.dll 탐색 및 초고속 원자적 즉각 적용\r\n`;
+      if (includePowerSync) {
+        script += `:: [Power Plan Sync] Display-off timeout\r\n`;
+        script += `echo Syncing Windows display-off timeout (${displayOffMinutes} min)...\r\n`;
+        script += `powercfg /change monitor-timeout-ac ${displayOffMinutes} >nul 2>&1\r\n\r\n`;
+      }
+
+      script += `:: [Native DLL High-Speed Engine] ScreensaverCore.dll\r\n`;
       script += `if exist "%~dp0ScreensaverCore.dll" (\r\n`;
       script += `    echo [Native DLL] Applying settings instantly via ScreensaverCore.dll...\r\n`;
-      script += `    rundll32.exe "%~dp0ScreensaverCore.dll",ApplyScreensaverSettingsRundll32 active=${activeVal};scr=${finalScreensaver};timeout=${finalTimeout};secure=${isSecure ? '1' : '0'}\r\n`;
+      script += `    rundll32.exe "%~dp0ScreensaverCore.dll",ApplyScreensaverSettingsRundll32 "active=${activeVal};scr=${finalScreensaver};timeout=${finalTimeout};secure=${isSecure ? '1' : '0'}"\r\n`;
       script += `    goto sync_done\r\n`;
       script += `)\r\n\r\n`;
 
       script += `echo Synchronizing system parameters...\r\n\r\n`;
-      script += `echo $code = '[DllImport(\"user32.dll\")] public static extern bool SystemParametersInfo(uint a, uint b, IntPtr c, uint d);' > "%temp%\\refresh_ss.ps1"\r\n`;
+      script += `echo $code = '[DllImport("user32.dll")] public static extern bool SystemParametersInfo(uint a, uint b, IntPtr c, uint d);' > "%temp%\\refresh_ss.ps1"\r\n`;
       script += `echo Add-Type -MemberDefinition $code -Name 'Win32' -Namespace 'API' -ErrorAction SilentlyContinue >> "%temp%\\refresh_ss.ps1"\r\n`;
       script += `echo [API.Win32]::SystemParametersInfo(0x0011, ${activeVal}, [IntPtr]::Zero, 3) >> "%temp%\\refresh_ss.ps1"\r\n`;
       script += `echo [API.Win32]::SystemParametersInfo(0x000F, ${timeoutSeconds}, [IntPtr]::Zero, 3) >> "%temp%\\refresh_ss.ps1"\r\n`;
@@ -183,15 +346,21 @@ export function useScreensaver(language: Language = 'ko') {
         script += `reg delete "HKCU\\Control Panel\\Desktop" /v SCRNSAVE.EXE /f >nul 2>&1\r\n\r\n`;
       }
 
+      if (includePowerSync) {
+        script += `:: [전원 옵션 연동] 디스플레이 끄기 시간 동기화\r\n`;
+        script += `echo 모니터 끄기 시간을 ${displayOffMinutes}분으로 동기화하는 중...\r\n`;
+        script += `powercfg /change monitor-timeout-ac ${displayOffMinutes} >nul 2>&1\r\n\r\n`;
+      }
+
       script += `:: [순수 창작 DLL 고속 엔진] ScreensaverCore.dll 탐색 및 초고속 원자적 즉각 적용\r\n`;
       script += `if exist "%~dp0ScreensaverCore.dll" (\r\n`;
       script += `    echo [Native DLL] ScreensaverCore.dll 순수 창작 DLL을 통해 설정을 즉시 적용합니다...\r\n`;
-      script += `    rundll32.exe "%~dp0ScreensaverCore.dll",ApplyScreensaverSettingsRundll32 active=${activeVal};scr=${finalScreensaver};timeout=${finalTimeout};secure=${isSecure ? '1' : '0'}\r\n`;
+      script += `    rundll32.exe "%~dp0ScreensaverCore.dll",ApplyScreensaverSettingsRundll32 "active=${activeVal};scr=${finalScreensaver};timeout=${finalTimeout};secure=${isSecure ? '1' : '0'}"\r\n`;
       script += `    goto sync_done\r\n`;
       script += `)\r\n\r\n`;
 
       script += `echo 시스템 설정을 동기화하는 중...\r\n\r\n`;
-      script += `echo $code = '[DllImport(\"user32.dll\")] public static extern bool SystemParametersInfo(uint a, uint b, IntPtr c, uint d);' > "%temp%\\refresh_ss.ps1"\r\n`;
+      script += `echo $code = '[DllImport("user32.dll")] public static extern bool SystemParametersInfo(uint a, uint b, IntPtr c, uint d);' > "%temp%\\refresh_ss.ps1"\r\n`;
       script += `echo Add-Type -MemberDefinition $code -Name 'Win32' -Namespace 'API' -ErrorAction SilentlyContinue >> "%temp%\\refresh_ss.ps1"\r\n`;
       script += `echo [API.Win32]::SystemParametersInfo(0x0011, ${activeVal}, [IntPtr]::Zero, 3) >> "%temp%\\refresh_ss.ps1"\r\n`;
       script += `echo [API.Win32]::SystemParametersInfo(0x000F, ${timeoutSeconds}, [IntPtr]::Zero, 3) >> "%temp%\\refresh_ss.ps1"\r\n`;
@@ -211,38 +380,47 @@ export function useScreensaver(language: Language = 'ko') {
     }
 
     setBatchScript(script);
-  };
+  }, [
+    getEffectiveScreensaverTarget,
+    timeoutMinutes,
+    language,
+    isActive,
+    isSecure,
+    includePowerSync,
+    displayOffMinutes,
+  ]);
+
+  useEffect(() => {
+    generateScript();
+  }, [generateScript]);
 
   const handleDownload = async () => {
     const isEn = language === 'en';
-    // Tauri 환경 체크
-    if (window && (window as any).__TAURI_INTERNALS__) {
+    if (isTauriEnvironment()) {
       try {
         const { invoke } = await import('@tauri-apps/api/core');
-        
         const result = await invoke<string>('save_bat_with_dialog', {
-          content: batchScript
+          content: batchScript,
         });
-        
         showToast(result);
         return;
-      } catch (e: any) {
-        if (e && typeof e === 'string' && (e.includes('취소') || e.includes('canceled') || e.includes('cancelled'))) {
+      } catch (e: unknown) {
+        const msg = String(e);
+        if (msg.includes('취소') || msg.includes('canceled') || msg.includes('cancelled')) {
           return;
         }
         console.error('Tauri atomic save failed:', e);
-        showToast(isEn ? `Failed to save: ${e}` : `저장 실패: ${e}`);
+        showToast(isEn ? `Failed to save: ${msg}` : `저장 실패: ${msg}`);
         return;
       }
     }
-    
-    // 웹 브라우저 환경
+
     try {
       const now = new Date();
       const pad = (n: number) => n.toString().padStart(2, '0');
       const dt = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
       const filename = `Apply_Screensaver_${dt}.bat`;
-      
+
       const blob = new Blob([batchScript], { type: 'application/x-bat;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -261,22 +439,37 @@ export function useScreensaver(language: Language = 'ko') {
   const handleApply = async () => {
     const isEn = language === 'en';
     setIsApplying(true);
-    if ('__TAURI_INTERNALS__' in window) {
+    if (isTauriEnvironment()) {
       try {
         const { invoke } = await import('@tauri-apps/api/core');
         await invoke('apply_settings', { script: batchScript });
         showToast(isEn ? 'Settings have been applied successfully.' : '설정이 성공적으로 적용되었습니다.');
-        
-        // Refresh system settings after applying
-        const settings: any = await invoke('get_current_settings');
+        const settings = await invoke<NativeSystemSettings>('get_current_settings');
         setSystemSettings(settings);
+        await refreshDiagnostics(settings.is_active, settings.timeout_minutes);
       } catch (e) {
         console.error('Failed to apply settings:', e);
         showToast(isEn ? `Failed to apply settings: ${e}` : `설정 적용 실패: ${e}`);
       }
     } else {
-      handleDownload();
-      showToast(isEn ? 'Cannot apply directly in web mode. Downloading BAT file...' : '웹에서는 직접 적용할 수 없어 파일을 다운로드합니다.');
+      const nextSim: NativeSystemSettings = {
+        is_active: isActive,
+        screensaver: getEffectiveScreensaverTarget(),
+        screensaver_path: getEffectiveScreensaverTarget(),
+        timeout_minutes: timeoutMinutes,
+        is_secure: isSecure,
+      };
+      saveSimulatedSystemSettings(nextSim);
+      setSystemSettings(nextSim);
+      if (includePowerSync) {
+        setSimulatedDisplayOffMinutes(displayOffMinutes);
+      }
+      await handleDownload();
+      showToast(
+        isEn
+          ? 'Web simulation updated & .BAT script downloaded.'
+          : '웹 시뮬레이션 설정이 반영되고 .BAT 파일이 다운로드되었습니다.',
+      );
     }
     setIsApplying(false);
   };
@@ -289,36 +482,160 @@ export function useScreensaver(language: Language = 'ko') {
       showToast(isEn ? 'Copied to clipboard.' : '복사되었습니다.');
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
-      console.error('Failed to copy text: ', err);
+      console.error('Failed to copy text:', err);
     }
   };
 
   const handlePreviewScreensaver = async () => {
     const isEn = language === 'en';
-    const isCustom = screensaver === 'custom' && customFile;
-    const finalScreensaver = isCustom ? customFile.name : (screensaver === 'custom' ? 'scrnsave.scr' : screensaver);
+    const finalScreensaver = getEffectiveScreensaverTarget();
 
-    if (window && (window as any).__TAURI_INTERNALS__) {
+    if (isTauriEnvironment()) {
       try {
         const { invoke } = await import('@tauri-apps/api/core');
-        const res = await invoke<string>('preview_screensaver', { screensaver: finalScreensaver });
+        const res = await invoke<string>('preview_screensaver', {
+          screensaver: finalScreensaver,
+        });
         showToast(res);
-      } catch (e: any) {
+      } catch (e) {
         showToast(isEn ? `Preview failed: ${e}` : `미리보기 실패: ${e}`);
       }
     } else {
-      showToast(isEn 
-        ? `[Live Preview Demo] Testing ${finalScreensaver} via ScreensaverCore.dll` 
-        : `[실시간 미리보기] ScreensaverCore.dll을 통해 ${finalScreensaver} 화면 보호기를 테스트합니다.`);
+      setActiveWebPreviewScr(finalScreensaver);
     }
   };
 
+  const handlePickNativeCustomScr = async () => {
+    if (isTauriEnvironment()) {
+      try {
+        const selectedPath = await pickNativeScrFileBridge();
+        if (selectedPath) {
+          setCustomScrPath(selectedPath);
+          setScreensaver('custom');
+          showToast(
+            language === 'en'
+              ? `Selected: ${selectedPath}`
+              : `선택됨: ${selectedPath}`,
+          );
+        }
+      } catch (err) {
+        console.error('Native file pick failed:', err);
+      }
+    }
+  };
+
+  const applyPreset = (preset: ScreensaverPreset) => {
+    setIsActive(preset.isActive);
+    setScreensaver(preset.screensaver);
+    setTimeoutMinutes(preset.timeoutMinutes);
+    setIsSecure(preset.isSecure);
+    setDisplayOffMinutes(preset.displayOffMinutes);
+    setIncludePowerSync(preset.includePowerSync);
+    showToast(
+      `${preset.name[language]} — ${language === 'en' ? 'Preset loaded' : '프리셋이 적용되었습니다'}`,
+    );
+  };
+
+  const saveCustomPreset = (label: string) => {
+    const trimmed = label.trim();
+    if (!trimmed) return;
+    const newPreset: ScreensaverPreset = {
+      id: `user_${Date.now()}`,
+      name: { ko: trimmed, en: trimmed },
+      description: {
+        ko: `${isActive ? `${timeoutMinutes}분` : '꺼짐'} · ${isSecure ? '암호' : '잠금없음'}`,
+        en: `${isActive ? `${timeoutMinutes}m` : 'Off'} · ${isSecure ? 'Locked' : 'No Lock'}`,
+      },
+      isBuiltIn: false,
+      isActive,
+      screensaver: getEffectiveScreensaverTarget(),
+      timeoutMinutes,
+      isSecure,
+      displayOffMinutes,
+      includePowerSync,
+    };
+    const next = [...customPresets, newPreset];
+    setCustomPresets(next);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(CUSTOM_PRESETS_KEY, JSON.stringify(next));
+    }
+    showToast(
+      language === 'en' ? 'Custom preset saved.' : '사용자 프리셋이 저장되었습니다.',
+    );
+  };
+
+  const deleteCustomPreset = (id: string) => {
+    const next = customPresets.filter((p) => p.id !== id);
+    setCustomPresets(next);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(CUSTOM_PRESETS_KEY, JSON.stringify(next));
+    }
+  };
+
+  const autoFixTimeoutConflict = async () => {
+    const recommended = isActive ? Math.max(timeoutMinutes + 5, 10) : 15;
+    try {
+      const msg = await setDisplayOffTimeoutBridge(recommended);
+      setDisplayOffMinutes(recommended);
+      setIncludePowerSync(true);
+      await refreshDiagnostics(isActive, timeoutMinutes);
+      showToast(msg);
+    } catch (err) {
+      showToast(String(err));
+    }
+  };
+
+  const handleDisplayOffChange = async (minutes: number, applyNow = false) => {
+    setDisplayOffMinutes(minutes);
+    if (applyNow) {
+      try {
+        const msg = await setDisplayOffTimeoutBridge(minutes);
+        await refreshDiagnostics(isActive, timeoutMinutes);
+        showToast(msg);
+      } catch (err) {
+        showToast(String(err));
+      }
+    } else {
+      setSimulatedDisplayOffMinutes(minutes);
+    }
+  };
+
+  const allPresets = [...BUILT_IN_PRESETS, ...customPresets];
+
   return {
-    isActive, setIsActive,
-    screensaver, setScreensaver,
-    customFile, setCustomFile,
-    timeoutMinutes, setTimeoutMinutes,
-    isSecure, setIsSecure,
+    isActive,
+    setIsActive,
+    screensaver,
+    setScreensaver,
+    customFile,
+    setCustomFile,
+    customScrPath,
+    setCustomScrPath,
+    timeoutMinutes,
+    setTimeoutMinutes,
+    isSecure,
+    setIsSecure,
+    includePowerSync,
+    setIncludePowerSync,
+    displayOffMinutes,
+    handleDisplayOffChange,
+    diagnostics,
+    isDiagnosing,
+    refreshDiagnostics,
+    autoFixTimeoutConflict,
+    simGpoBlocked,
+    setSimGpoBlocked,
+    simWakeLock,
+    setSimWakeLock,
+    scannedScreensavers,
+    isScanningScr,
+    refreshScannedScreensavers,
+    allPresets,
+    applyPreset,
+    saveCustomPreset,
+    deleteCustomPreset,
+    activeWebPreviewScr,
+    setActiveWebPreviewScr,
     batchScript,
     copied,
     toastMessage,
@@ -329,6 +646,7 @@ export function useScreensaver(language: Language = 'ko') {
     handleDownload,
     handleCopy,
     handleApply,
-    handlePreviewScreensaver
+    handlePreviewScreensaver,
+    handlePickNativeCustomScr,
   };
 }

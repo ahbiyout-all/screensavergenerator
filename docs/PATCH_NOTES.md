@@ -1,7 +1,134 @@
 # Windows 화면 보호기 설정 관리자 - 패치노트 (Patch Notes)
 
 > **Copyright © AhBiYout All rights reserved.**  
-> 개발자: AhBiYout | 소속: [http://www.cisnet.co.kr/](http://www.cisnet.co.kr/) | 구글 블로그: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)
+> 개발자: AhBiYout | 소속회사: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr)) | 구글 블로그: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)
+
+---
+
+## 📌 v1.4.5 (2026-12-07)
+
+### 🔍 자아성찰 심층 코드 점검 및 전방위 오류·문서 수정
+- **C# WinForms 화면 보호기(`.scr`/`.exe`) 엔진 안정성 및 리소스 관리 강화 (`src/utils/scrGenerator.ts`)**:
+  - `matrixCustomText`, `clockCustomMessage`, `bouncingText`, `imageCaption` 문자열 이스케이프(`escapeCs`)를 적용해 백슬래시(`\`)·줄바꿈 포함 시 `csc.exe` 컴파일 오류(`CS1009`)가 발생하던 문제를 수정했습니다.
+  - 매트릭스 사용자 문자열이 비어 있을 때 `IndexOutOfRangeException`이 발생하지 않도록 기본 문자열(`0123456789ABCDEF`) 폴백을 추가했습니다.
+  - `(0, 0)` 좌상단 모서리에서 마우스 기준점(`Point.Empty`)이 초기화되지 않아 마우스 이동 종료가 동작하지 않던 버그를 `hasMouseBaseline` 플래그로 수정했습니다.
+  - `/p <HWND>` 미리보기 핸들 파싱을 `long.TryParse`로 안전하게 처리하고, `OnFormClosed`에서 `renderTimer`, GDI+ `Font`, `logoImage` 및 `MemoryStream`을 누수 없이 해제하도록 보강했습니다.
+  - `InstallAndApplyScreensaver`에서 `SPI_SETSCREENSAVETIMEOUT(0x000F)` 시스템 파라미터 동기화를 추가하고, `bouncing` / `image_showcase` 바운딩 박스 측정 및 좌표 클램핑을 적용했습니다.
+  - HTML5 내보내기에서 `<title>` HTML 이스케이프, `JSON.stringify` 직렬화 및 `editorial_calendar` 영문/한글 요일 표기 일치를 수정했습니다.
+- **네이티브 DLL · 배치 스크립트 · 프론트엔드 버그 수정**:
+  - `ScreensaverCore.c`의 `ApplyScreensaverSettingsRundll32`에서 공백(`" "`)을 구분자로 분리해 경로에 공백이 포함된 `.scr` 파일명이 잘리던 버그를 수정하고, `useScreensaver.ts` 배치 스크립트의 `rundll32` 인자를 큰따옴표로 안전하게 감쌌습니다.
+  - `App.tsx` 버전 배지 수동 업데이트 확인 시 `useUpdateChecker` 반환 상태(`UpdateCheckStatus`)를 직접 판별하도록 stale closure 버그를 수정하고 미사용 테스트 헬퍼를 제거했습니다.
+  - `WebScreensaverPreview.tsx`의 `useEffect` 의존성 최적화로 리렌더링 시 캔버스 애니메이션 초기화 현상을 방지하고, `ScrMakerModal.tsx`에서 토스트 타이머 정리·이미지 재업로드 입력 초기화(`e.target.value = ''`)·매니저 등록 시 연동 파일 설명(`resolveLinkedPeTitle`) 적용을 완료했습니다.
+  - `platformBridge.ts` 및 `src-tauri/src/lib.rs`에 남아 있던 구 `.zip` 안내 문구를 데스크톱 앱 전용 안내로 정리하고, `DllInfoModal.tsx` DLL 표기 버전(`v1.2.0`) 및 `package.json` 미사용 의존성(`jszip`)을 제거했습니다.
+- **CI/CD 및 `docs/` 문서 · 버전 관리 동기화**:
+  - `.github/workflows/release.yml` 릴리즈 노트·공식 회사/저작권 표기, `scripts/*` 폴백 버전 및 `docs/` 전체 문서를 `v1.4.5`로 일괄 동기화했습니다.
+
+---
+
+## 📌 v1.4.4 (2026-12-07)
+
+### 🛡️ 스튜디오 앱 전용 빌드·적용 단일화 (`.zip` 패키지 · `C# Source` · `Guide` 제거)
+- **외부 `.zip` 패키지 내보내기 제거**:
+  - 스튜디오 하단의 `원클릭 EXE 패키지 (.zip)` 및 `1-클릭 빌드 패키지 (.zip)` 버튼과 관련 ZIP/배치 패키징(`JSZip`, `Build_Scr.bat`, `Install_Scr.bat`, `*_OneClick_Exe_Build.bat`) 코드를 모두 제거했습니다.
+- **`C# Source` 및 `Guide` 탭 제거**:
+  - 상단 `C# Source` 코드 열람/복사 탭과 `Guide` 탭을 제거하여 스튜디오 인터페이스를 실시간 인터랙티브 미리보기 및 옵션 설정 중심으로 단순화했습니다.
+- **데스크톱 앱 전용 빌드 및 적용**:
+  - `.scr` 직접 컴파일(`앱 내 즉시 .scr 빌드`)과 원클릭 실행 파일 빌드·즉시 적용(`원클릭 EXE 빌드 & 적용`)은 Windows 데스크톱 앱 내부에서만 수행되며, 웹 브라우저 모드에서는 전체화면 시연 및 데스크톱 앱 전용 안내가 표시됩니다.
+
+---
+
+## 📌 v1.4.3 (2026-12-07)
+
+### 🔗 출력 파일명 ↔ EXE 파일 속성 [파일 설명 / 제목] 자동 연동
+- **출력 파일명 실시간 연동 (`resolveLinkedPeTitle`)**:
+  - 화면 보호기 스튜디오에서 **출력 파일명 (`outputName`)**을 수정하면 **EXE 파일 속성(자세히 탭)**의 **파일 설명 / 제목 (`AssemblyTitle`)**이 즉시 동일하게 연동되어 반영됩니다.
+  - 스튜디오 내 접힘 요약 및 확장 상세 패널(`출력 파일명 연동` 배지)에서 실시간 반영 값을 확인할 수 있으며, 컴파일되는 `.exe`/`.scr`의 `[assembly: AssemblyTitle]`·설치 완료 대화상자 제목·ZIP `README.txt`에도 일관 적용됩니다.
+  - 워터마크 및 나머지 EXE 파일 속성(회사·제품·저작권·상표·자세한 설명·버전)의 `Pro 예정` 수정 잠금은 그대로 유지됩니다.
+
+---
+
+## 📌 v1.4.2 (2026-12-06)
+
+### 🔒 워터마크 및 EXE 파일 속성(자세히) 수정 잠금 — 추후 Pro 지원 예정
+- **워터마크 편집 잠금 (`WATERMARK_PRO_LOCKED`)**:
+  - 스튜디오 우측 하단 반투명 워터마크의 표시 ON/OFF, 문구(`https://ahbiyoutvibe.blogspot.com/`), 투명도(`45%`) 수정을 잠금 처리하고 `Pro 예정` 배지 및 안내 문구를 표시했습니다.
+- **EXE 파일 속성 → 자세히(PE 메타데이터) 편집 잠금 (`PE_METADATA_PRO_LOCKED`)**:
+  - 원클릭 EXE/SCR `AssemblyInfo` 편집 필드를 읽기 전용으로 잠금 처리(펼쳐서 현재 반영 값 열람은 가능)하고, 코드 생성기(`generateCSharpSource`, `generateHtmlSource`, `generateZipReadme`)와 캔버스 렌더링에서도 공식 기본값으로 고정되도록 강제했습니다.
+  - 해당 커스터마이징 기능은 추후 **Pro 버전**에서 해제 지원될 예정입니다.
+
+---
+
+## 📌 v1.4.1 (2026-12-06)
+
+### 🏷️ 기본 워터마크 블로그 주소 변경 및 EXE 파일 속성(자세히) 공식 채널·회사 정보 동기화
+- **기본 워터마크 문구 변경**:
+  - 스튜디오 우측 하단 반투명 워터마크의 기본 문구 및 입력 플레이스홀더를 공식 구글 블로그 주소(`https://ahbiyoutvibe.blogspot.com/`)로 변경했습니다.
+- **EXE 파일 속성 → 자세히(PE `VS_VERSION_INFO`) & 앱·설치기 메타데이터 일괄 반영**:
+  - 원클릭 빌드 `.exe`/`.scr`(`AssemblyInfo`), Tauri 데스크톱 실행 파일(`tauri.conf.json`), Inno Setup 설치 파일(`VersionInfo*`)의 **자세히** 속성 탭에 공식 제작자 및 채널 정보를 일관되게 반영했습니다.
+  - 반영 항목: **개발자** `AhBiYout` · **저작권** `Copyright © 2026 AhBiYout All rights reserved.` · **소속회사** `(주)청운정보시스템` · **소속** `https://www.cisnet.co.kr` · **공식 구글 블로그** `https://ahbiyoutvibe.blogspot.com/` · **GitHub 저장소** `https://github.com/AhBiYout-all`
+  - `AssemblyInformationalVersion` 어트리뷰트를 추가하여 Windows 탐색기 속성 창에서 제품 버전과 파일 버전이 함께 정확히 표시되도록 개선했습니다.
+
+---
+
+## 📌 v1.4.0 (2026-12-06)
+
+### 📦 화면 보호기(.scr) 제작 스튜디오 — 원클릭 EXE 패키지 빌드·즉시 적용 · 워터마크 · 파일 속성(자세히) 지원
+- **이중 모드 원클릭 EXE 패키지 (`compile_one_click_exe` / `_OneClick_Exe_Build.bat`)**:
+  - Windows 내장 C# 컴파일러(`csc.exe` + UTF-8 BOM/`/utf8output`)로 **단일 원클릭 실행 파일(`*_OneClick.exe`)**을 즉시 빌드합니다.
+  - `.exe`를 실행(더블클릭 또는 `/install`, `/apply-silent`)하면 `%LOCALAPPDATA%\AhBiYout\Screensavers\*.scr` 경로에 화면 보호기를 자동 설치하고, `HKCU\Control Panel\Desktop` 레지스트리 등록 및 `SystemParametersInfoW` + `WM_SETTINGCHANGE` 브로드캐스트로 **Windows 화면 보호기를 즉시 활성화**합니다.
+  - `.scr`로 호출될 때(`/s`, `/c`, `/p <HWND>`)는 다중 모니터 60FPS 화면 보호기로 동작하며, 웹 환경 ZIP 패키지에서도 `*_OneClick_Exe_Build.bat` 자동 빌드·즉시 적용 스크립트를 함께 제공합니다.
+- **우측 하단 반투명 워터마크 (`DrawWatermark` / HTML5 / 실시간 캔버스)**:
+  - 표시 여부(ON/OFF), 사용자 문구, 투명도 슬라이더(`10% ~ 90%`)를 스튜디오에서 직접 편집하고 실시간 60FPS 미리보기에서 즉시 확인할 수 있습니다.
+  - 보조 모니터 OLED 암전 모드(`primary_active_black_secondary`) 사용 시 주 모니터에만 워터마크를 렌더링해 번인 예방 목적을 유지합니다.
+- **Windows 파일 속성 → 자세히(PE `VS_VERSION_INFO`) 메타데이터 자동 채움 & 편집**:
+  - `AssemblyTitle`(파일 설명/제목), `AssemblyDescription`(자세한 설명), `AssemblyCompany`(회사), `AssemblyProduct`(제품 이름), `AssemblyVersion`/`AssemblyFileVersion`/`AssemblyInformationalVersion`(버전 `X.Y.Z.W` 정규화), `AssemblyCopyright`(저작권), `AssemblyTrademark`(상표/저장소)를 공식 기본값으로 자동 채움하고 스튜디오 내에서 자유롭게 편집·초기화할 수 있습니다.
+
+---
+
+## 📌 v1.3.0 (2026-12-06)
+
+### 🕒 화면 보호기(.scr) 제작 스튜디오 — 시계 & 날짜 디자인 테마 5종 추가
+- **시계 & 날짜 전용 5대 디자인 테마 (`ClockDesignStyle`)**:
+  1. **레트로 플립 카드 (`flip_card`)**: 시·분·초 분할 카드, 중앙 플립 심(Seam) 라인, 12시간 AM/PM 태그 및 하단 날짜 바.
+  2. **아날로그 다이얼 (`analog_classic`)**: 60분 눈금·시/분/초침(부드러운 스윕 초침) 원형 다이얼 + 하단 디지털 시계 및 날짜 조합.
+  3. **원형 프로그레스 링 (`radial_ring`)**: 초·분 실시간 진행률을 표시하는 이중 원형 아크 게이지 + 중앙 디지털 시계 및 날짜.
+  4. **캘린더 에디토리얼 (`editorial_calendar`)**: 연월 헤더·대형 일자·요일 카드 블록과 수직 구분선, 우측 대형 시간 표기 조합.
+  5. **미니멀 모던 (`minimal`)**: 대형 타이포그래피 시계와 포인트 구분선 및 날짜·커스텀 문구 배치.
+- **날짜 표기 스타일 4종 & 듀얼 컬러·크기 커스터마이징**:
+  - `2026년 12월 06일 일요일` / `2026-12-06 SUN` / `2026.12.06 (일)` / `DEC 06, 2026 · SUN` 4가지 포맷 지원 (OS 로케일 무관 일관 출력).
+  - 글자 색상 + 포인트 색상(`clockAccentColor`) 및 시계 크기 슬라이더(`36px ~ 104px`) 추가.
+  - 실시간 웹 캔버스(`clockRenderer.ts`), 독립 HTML5 내보내기, 네이티브 C# `.scr` WinForms GDI+ 코드에 100% 동일 반영.
+
+---
+
+## 📌 v1.2.0 (2026-12-06)
+
+### 🔍 화면 보호기 미작동 정밀 진단 및 Windows 전원 설정 연동
+- **미작동 원인 통합 진단기 (`진단 & 전원` 탭)**:
+  - **전원 타이머 충돌 감지**: Windows 디스플레이 끄기 시간(`powercfg /query`)이 화면 보호기 대기 시간보다 짧아 화면 보호기가 작동하지 않는 충돌을 자동 탐지하고 **[원클릭 자동 교정]** 제공.
+  - **그룹 정책(GPO) 제한 검사**: `HKCU/HKLM\Software\Policies\Microsoft\Windows\Control Panel\Desktop` 차단 정책 여부 확인.
+  - **절전 방해 요청 감시**: `powercfg /requests` 기반의 활성 디스플레이/시스템 점유 프로세스 확인.
+- **전원 옵션 동기화 및 1분 단위 대기 시간 확장**:
+  - 대기 시간을 기존 5분 단위에서 `0분(즉시), 1, 2, 3, 5, 10, 15, 20, 30, 45, 60분`으로 세분화.
+  - `.bat` 내보내기 및 즉시 적용 시 `powercfg /change monitor-timeout-ac` 구문을 선택적으로 연동 가능.
+
+### ⚡ 원클릭 프로필 프리셋 & 시스템 `.scr` 자동 스캔
+- **상황별 원클릭 프로필 프리셋**:
+  - 기본 3종(`보안 업무 모드`, `OLED 번인 방지`, `발표 / 시연 모드`) 및 `localStorage` 영속 사용자 정의 프리셋 저장/삭제 지원.
+- **시스템 `.scr` 자동 스캔 및 실제 경로 선택**:
+  - `C:\Windows\System32` 및 `SysWOW64` 내 설치된 `.scr` 파일을 자동 탐색해 목록화하고, Tauri 네이티브 파일 다이얼로그로 커스텀 `.scr` 절대 경로 선택 지원.
+
+### 🎨 스튜디오 커스텀 이미지 로고 지원 & 앱 내 `.scr` 직접 빌드
+- **커스텀 이미지 & 로고 템플릿 (`image_showcase`)**:
+  - PNG, JPG, WEBP, SVG 이미지를 업로드하면 자동 리사이즈 후 Base64로 C# 소스코드에 내장하여 외부 파일 의존성 없는 단일 `.scr` 실행 파일 생성.
+  - `Float`, `Bounce`, `Pulse` 3대 모션 효과, 크기·투명도·하단 브랜드 문구 조절 및 60FPS 실시간 캔버스 지원.
+- **Tauri 내장 `csc.exe` 직접 컴파일 & 웹 전체화면 시연**:
+  - 데스크톱 앱에서는 ZIP 압축 해제 없이 스튜디오 안에서 즉시 `.scr` 실행 파일을 빌드하고 메인 목록에 자동 등록.
+  - 웹 환경에서도 HTML5 캔버스 기반 전체화면 시연 및 실시간 시뮬레이션 모드 완벽 지원.
+
+### 🧹 컴팩트 `600px` 레이아웃 정리 및 공식 문서 체계 현행화
+- 상단 헤더의 디버그성(`TEST UPDATE`)·중복 버튼 및 장식용 점 애니메이션을 제거하고, `설정 & 프리셋` · `진단 & 전원` · `배치 스크립트` 3-탭 구조로 시인성과 조작성을 대폭 개선했습니다.
+- `docs/` 문서 일괄 `v1.2.0` 동기화: `docs/GITHUB_README.md` 신설, `docs/BLOG_POST.md` 작성 모드/HTML 편집 모드 10단계 규격화 및 기능 개선 전용 전체 히스토리 정리 완료.
 
 ---
 
@@ -50,14 +177,28 @@
   - 생성되는 `.bat` 배치 파일에 `ScreensaverCore.dll`이 동일 폴더에 있을 경우 0ms로 즉각 처리하는 우선 분기 자동 탑재.
 
 ### 🚀 GitHub Releases 기반 실시간 자동 업데이트 및 배포 자동화 파이프라인 구축
-- **GitHub 계정 연동 및 자동화 스크립트 신설**:
-  - GitHub 계정: `AhBiYout`
+- **제작자 및 공식 채널 일원화**:
+  - 개발자: `AhBiYout`
   - GitHub 사용자 이름: `AhBiYout-all`
-  - 저장소 명칭: `screensavergenerator` (URL: `https://github.com/AhBiYout/screensavergenerator`)
-  - Windows 자동 푸시/태깅 스크립트(`scripts/github-push.bat`) 및 크로스플랫폼 쉘(`scripts/github-sync.sh`) 신설.
-  - `package.json`의 버전을 Single Source of Truth(단일 진실 공급원)로 삼아 `src/version.ts`, `tauri.conf.json`, `Cargo.toml`, Git Commit 및 Git Tag(`vX.Y.Z`)를 원클릭으로 일괄 동기화하는 `scripts/sync-version.js` 탑재.
+  - GitHub 공식 저장소: [https://github.com/AhBiYout-all/screensavergenerator](https://github.com/AhBiYout-all/screensavergenerator)
+  - 공식 구글 블로그: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)
+  - 소속: [https://www.cisnet.co.kr](https://www.cisnet.co.kr)
+- **GitHub Actions 워크플로우 런타임 최신화 (Node.js 20 EOL 대응)**:
+  - Node.js 20 수명 종료(2026 EOL)에 맞춰 CI/CD 워크플로우(`.github/workflows/release.yml`)를 **Node.js 22 LTS**로 업그레이드하여 경고 없이 원활한 빌드 보장.
+  - 릴리즈 에셋은 **설치 인스톨러 파일만** 첨부하도록 엄격 제한 (`release-installers/*_Installer_*.exe`).
+- **Inno Setup 폴더 풀림(Unpacked Multi-File) 개별파일 설치 인스톨러 (`installer/screensavergenerator-setup.iss`)**:
+  - 실행 파일 및 핵심 네이티브 리소스만 개별 압축 해제 배치하여 가볍고 깔끔한 프로그램 폴더 구조 구현. 불필요한 개발 문서(`.md`) 및 단독 포터블 압축본 패키징 배제.
+  - **기존 설치 감지 및 지능형 업그레이드**: 이전 설치본을 레지스트리에서 자동 감지하여, 대화형 설치 시 기존 버전 제거 후 신규 설치(권장) / 덮어쓰기 / 취소 선택 지원.
+  - **무인 설치 옵션(Silent Install) 완벽 지원**: `/SILENT`, `/VERYSILENT`, `/SUPPRESSMSGBOXES` 스위치 실행 시 대화 상자 없이 즉시 자동 덮어쓰기/업그레이드 수행.
+- **[배포/설치 단계] 시스템 방화벽 규칙 사전 조용히 등록 (Quiet Firewall Registration)**:
+  - 인스톨러 실행(`[Run]`) 시 숨김 모드로 `netsh advfirewall`을 호출하여 2가지 명칭의 인바운드/아웃바운드 규칙 자동 등록:
+    1. 기본 이름: `화면보호기설정`
+    2. 버전 정보 부착 이름: `화면보호기설정 v1.1.0`
+  - 프로그램 삭제(`[UninstallRun]`) 시 등록했던 방화벽 규칙 자동 정리.
+- **개인정보 보호 강화**:
+  - 커밋 및 메타데이터에서 개인 이메일 업로드 원천 차단 (`AhBiYout-all@users.noreply.github.com` 적용).
 - **GitHub Releases 실시간 자동 업데이트 시스템 (`UpdateModal`)**:
-  - 앱 실행 시 GitHub Releases API (`api.github.com/.../releases/latest`)를 비동기로 실시간 조회.
+  - 앱 실행 시 GitHub Releases API (`api.github.com/repos/AhBiYout-all/screensavergenerator/releases/latest`)를 비동기로 실시간 조회.
   - Semantic Versioning 기반 비교 로직(`compareSemver`)을 통해 새 버전 출시 시 **업데이트 알림 팝업 모달창이 자동 실행**.
   - 업데이트 팝업 구성:
     1. 현재 버전 vs 최신 버전 비교 배지 (예: v1.0.9 ➔ v1.1.0)
@@ -66,11 +207,6 @@
     4. [지금 업데이트] 다운로드 바로가기 버튼 및 [GitHub 저장소 열기] 링크
     5. [나중에 하기] 및 [이 버전 건너뛰기] 설정 저장
   - 상단 헤더 버전 배지 클릭 시 수동 업데이트 확인 및 사전 테스트를 위한 `TEST UPDATE` 트리거 지원.
-- **GitHub Actions 크로스 플랫폼 자동 빌드 및 릴리스 배포 파이프라인 구축**:
-  - GitHub Actions 워크플로우(`.github/workflows/release.yml`)를 통해 버전 태그(`v*.*.*`) 푸시 시 3대 플랫폼 패키지 자동 빌드 및 GitHub Releases 자산 자동 첨부:
-    1. **Windows PC**: `화면보호기설정_v1.1.0.exe` (Windows 10/11 네이티브 데스크톱 실행 파일)
-    2. **Android**: `화면보호기설정_v1.1.0.apk` (안드로이드 모바일 패키지)
-    3. **Apple iOS**: `화면보호기설정_v1.1.0.ipa` (아이폰/아이패드용 앱 번들 아카이브)
 - **저장소 불필요 파일 정리 및 .gitignore 전면 고도화**:
   - `src-tauri/target/`(수백 MB의 Rust 컴파일 캐시), 바이너리 파일(`*.exe`, `*.msi`, `*.apk`), `.vite/`, IDE 설정, OS 캐시 등 불필요한 파일이 Git에 업로드되지 않도록 `.gitignore` 규칙을 대폭 보강.
 

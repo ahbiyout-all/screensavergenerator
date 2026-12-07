@@ -1,9 +1,142 @@
 # 작업 로그 (Work Log)
 
 > **프로젝트**: Windows 10/11 화면 보호기 설정 관리자 및 배치 파일 생성기 (`screensavergenerator`)  
-> **개발자**: AhBiYout (Git: `AhBiYout-all`)  
-> **소속**: [http://www.cisnet.co.kr/](http://www.cisnet.co.kr/) | **공식 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)  
-> **GitHub 저장소**: [https://github.com/AhBiYout/screensavergenerator](https://github.com/AhBiYout/screensavergenerator)
+> **개발자**: AhBiYout (Git: `AhBiYout-all`) | **저작권**: AhBiYout  
+> **소속회사**: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr)) | **공식 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)  
+> **GitHub 저장소**: [https://github.com/AhBiYout-all](https://github.com/AhBiYout-all) ([screensavergenerator](https://github.com/AhBiYout-all/screensavergenerator))
+
+## 📅 2026-12-07: v1.4.5 자아성찰 심층 점검, 코드 오류 수정 및 문서·버전 동기화
+
+### 1. 작업 개요
+- **C# WinForms & HTML5 스튜디오 생성 엔진 수정 (`src/utils/scrGenerator.ts`, `src/components/ScrMakerModal.tsx`)**:
+  - `escapeCs` / `escapeHtml` / `JSON.stringify` 적용 및 빈 매트릭스 문자열 폴백 처리로 컴파일/런타임 오류 방지.
+  - `hasMouseBaseline` 도입으로 `(0, 0)` 좌표에서 마우스 이동 종료 미작동 수정, `/p <HWND>` `long.TryParse` 적용, `OnFormClosed`에서 GDI+ 리소스·`MemoryStream`·`renderTimer` 안전 해제.
+  - `InstallAndApplyScreensaver`에 `SPI_SETSCREENSAVETIMEOUT` 반영 및 바운스 텍스트/이미지 경계 측정·클램핑 적용.
+  - 토스트 타이머 정리, 동일 이미지 재선택을 위한 `input.value = ''` 초기화 및 `resolveLinkedPeTitle` 매니저 등록 반영.
+- **네이티브 DLL · 배치 · 업데이트 체커 · 브릿지 점검 (`ScreensaverCore.c`, `useScreensaver.ts`, `useUpdateChecker.ts`, `App.tsx`, `WebScreensaverPreview.tsx`, `DllInfoModal.tsx`, `platformBridge.ts`, `lib.rs`)**:
+  - `ApplyScreensaverSettingsRundll32`의 공백 구분자 파싱 결함 수정 및 배치 파일 `rundll32` 인자 따옴표 보호.
+  - 업데이트 배지 수동 점검 stale closure 수정 및 미사용 `simulateUpdateNotification` 제거, `WebScreensaverPreview` 리렌더 초기화 방지.
+  - 잔여 `.zip` 안내 문구 정리, `DllInfoModal` `v1.2.0` 표기 통일, `package.json` 미사용 `jszip` 제거.
+- **CI/CD · 스크립트 · `docs/` 전면 동기화**:
+  - `.github/workflows/release.yml`, `scripts/*`, `docs/` 11개 문서를 `v1.4.5` 기준으로 현행화.
+
+---
+
+## 📅 2026-12-07: v1.4.4 스튜디오 앱 전용 빌드·적용 단일화 (`.zip` · `C# Source` · `Guide` 제거)
+
+### 1. 작업 개요
+- **외부 패키지 및 소스/가이드 탭 제거 (`src/components/ScrMakerModal.tsx`, `src/utils/scrGenerator.ts`, `src/i18n.ts`)**:
+  - `원클릭 EXE 패키지 (.zip)`, `1-클릭 빌드 패키지 (.zip)` 버튼 및 `JSZip`·`generateBuildBat`·`generateOneClickExeBat`·`generateZipReadme`·`generateInstallBat` 코드를 제거했습니다.
+  - 상단 `C# Source` 탭 및 `Guide` 탭, 관련 상태/핸들러(`activeTab`, `copiedCode`, `handleCopyCode`)와 미사용 다국어 키를 정리했습니다.
+  - 웹 환경에서 `원클릭 EXE 빌드 & 적용` / `웹 전체화면 시연` 동작 시 `.zip` 내려받기 대신 데스크톱 앱 전용 기능임을 안내하도록 변경했습니다.
+  - Semantic Versioning PATCH 승격(`v1.4.3` ➔ `v1.4.4`) 및 `docs/` 문서 동기화.
+
+---
+
+## 📅 2026-12-07: v1.4.3 출력 파일명 ↔ EXE 파일 속성(파일 설명/제목) 자동 연동
+
+### 1. 작업 개요
+- **출력 파일명 연동 로직 (`src/types/screensaverMaker.ts`, `src/utils/scrGenerator.ts`)**:
+  - `DEFAULT_PE_METADATA.peTitle` 기본값을 `'MyScreensaver'`로 통일하고 `resolveLinkedPeTitle(outputName)` 헬퍼를 추가했습니다.
+  - `PE_METADATA_PRO_LOCKED` 상태에서도 `generateCSharpSource`(`[assembly: AssemblyTitle]`)와 `generateZipReadme`의 PE 제목이 사용자 입력 `outputName`과 실시간 연동되도록 개선했습니다.
+- **스튜디오 UI 실시간 동기화 (`src/components/ScrMakerModal.tsx`, `src/i18n.ts`)**:
+  - `출력 파일명` 입력 변경 시 `peTitle` 상태 및 EXE 파일 속성 접힘 요약·상세 입력란이 즉시 동기화되며 `출력 파일명 연동` 안내 라벨을 추가했습니다.
+  - Semantic Versioning PATCH 승격(`v1.4.2` ➔ `v1.4.3`) 및 `docs/` 문서 전체 동기화.
+
+---
+
+## 📅 2026-12-06: v1.4.2 워터마크 및 EXE 파일 속성 수정 잠금 (추후 Pro 예정)
+
+### 1. 작업 개요
+- **수정 잠금 플래그 및 생성기 고정 (`src/types/screensaverMaker.ts`, `src/utils/scrGenerator.ts`)**:
+  - `WATERMARK_PRO_LOCKED`, `PE_METADATA_PRO_LOCKED` 상수 추가 및 C# 소스·HTML5·ZIP README·캔버스 렌더링에서 공식 기본값 고정 적용.
+- **스튜디오 UI 잠금 및 Pro 예정 안내 (`src/components/ScrMakerModal.tsx`, `src/i18n.ts`)**:
+  - 워터마크 토글/문구/투명도 슬라이더 및 EXE 파일 속성(자세히) 7개 입력 필드를 읽기 전용(`disabled`/`readOnly`)으로 잠그고 `Pro 예정` 배지·안내 배너 추가 (펼쳐서 기본 메타데이터 확인 가능).
+  - Semantic Versioning PATCH 승격(`v1.4.1` ➔ `v1.4.2`) 및 `docs/` 문서 동기화.
+
+---
+
+## 📅 2026-12-06: v1.4.1 기본 워터마크 블로그 주소 변경 및 EXE 파일 속성(자세히) 공식 정보 동기화
+
+### 1. 작업 개요
+- **기본 워터마크 문구 변경 (`src/types/screensaverMaker.ts`, `src/components/ScrMakerModal.tsx`)**:
+  - 우측 하단 반투명 워터마크 기본 문구 및 입력 플레이스홀더를 공식 구글 블로그 주소(`https://ahbiyoutvibe.blogspot.com/`)로 변경.
+- **EXE 파일 속성(자세히) & 공식 채널 정보 동기화 (`src/version.ts`, `src/utils/scrGenerator.ts`, `src-tauri/tauri.conf.json`, `installer/screensavergenerator-setup.iss`, `src/App.tsx`)**:
+  - `COMPANY_NAME`을 `(주)청운정보시스템`으로 갱신하고 `GITHUB_PROFILE_URL` 및 `AssemblyInformationalVersion` 추가.
+  - 스튜디오 생성 `.exe`/`.scr`, Tauri 앱 `.exe`, Inno Setup 인스톨러 `.exe`(`VersionInfo*`)의 자세히 속성 탭에 `AhBiYout` / `Copyright © 2026 AhBiYout All rights reserved.` / `(주)청운정보시스템 (https://www.cisnet.co.kr)` / `https://ahbiyoutvibe.blogspot.com/` / `https://github.com/AhBiYout-all` 일괄 반영.
+  - Semantic Versioning PATCH 승격(`v1.4.0` ➔ `v1.4.1`) 및 `docs/` 문서 동기화.
+
+---
+
+## 📅 2026-12-06: v1.4.0 스튜디오 원클릭 EXE 패키지 빌드·즉시 적용, 워터마크 및 파일 속성(자세히) 구현
+
+### 1. 작업 개요
+- **이중 모드 원클릭 EXE 패키지 & Rust/Tauri 빌드 (`src-tauri/src/lib.rs`, `src/utils/scrGenerator.ts`, `src/services/platformBridge.ts`)**:
+  - `compile_one_click_exe` 명령 및 UTF-8 BOM + `/utf8output` 컴파일 파이프라인 추가.
+  - `.exe` 더블클릭/실행 시 `.scr` 자동 복사(`%LOCALAPPDATA%\AhBiYout\Screensavers`) 및 레지스트리 + `SystemParametersInfoW` 즉시 적용.
+  - 웹 ZIP 패키지에 `*_OneClick_Exe_Build.bat` 자동 빌드·적용 스크립트 포함.
+- **우측 하단 반투명 워터마크 & Windows PE 파일 속성(자세히) (`src/types/screensaverMaker.ts`, `src/components/ScrMakerModal.tsx`)**:
+  - 워터마크 토글/문구/투명도(`10~90%`) 및 실시간 캔버스·HTML5·C# GDI+ 렌더링 통합.
+  - `AssemblyTitle`, `AssemblyDescription`, `AssemblyCompany`, `AssemblyProduct`, `AssemblyVersion`/`AssemblyFileVersion`, `AssemblyCopyright`, `AssemblyTrademark` 기본값 자동 채움(개인 이메일 배제) 및 스튜디오 직접 편집 UI 구현.
+  - Semantic Versioning MINOR 승격(`v1.3.0` ➔ `v1.4.0`) 및 `docs/` 전체 문서 동기화.
+
+---
+
+## 📅 2026-12-06: v1.3.0 화면 보호기(.scr) 스튜디오 시계 & 날짜 디자인 테마 5종 추가
+
+### 1. 작업 개요
+- **시계 & 날짜 디자인 확장 (`src/types/screensaverMaker.ts`, `src/utils/clockRenderer.ts`, `src/utils/scrGenerator.ts`, `src/components/ScrMakerModal.tsx`)**:
+  - 5대 시계 디자인 테마(`flip_card`, `analog_classic`, `radial_ring`, `editorial_calendar`, `minimal`) 및 4종 날짜 표기 포맷(`full_kr`, `iso_day`, `dot_kr`, `eng_editorial`) 추가.
+  - 듀얼 컬러(텍스트 + 포인트 색상) 및 시계 크기 슬라이더(`36~104px`) 지원, C# 4.0 GDI+ / HTML5 / 웹 미리보기(`WebScreensaverPreview.tsx`) 통합 반영.
+  - Semantic Versioning MINOR 승격(`v1.2.0` ➔ `v1.3.0`) 및 `docs/` 문서 전체 동기화.
+
+---
+
+## 📅 2026-12-06: v1.2.0 통합 고도화 (미작동 진단·전원 연동, 프리셋·스캔, 이미지 스튜디오·직접 빌드, 컴팩트 UI 개편)
+
+### 1. 작업 개요
+- **컴팩트 `600px` 3-탭 레이아웃 개편 (`src/App.tsx`, `src/index.css`, `index.html`)**:
+  - 상단 헤더의 `TEST UPDATE` 디버그 버튼·중복 액션·장식용 점 애니메이션을 제거하고, `설정 & 프리셋` · `진단 & 전원` · `배치 스크립트` 세그먼트 탭 구조로 공간 효율 극대화.
+  - `Plus Jakarta Sans` + `JetBrains Mono` 및 `tabular-nums` 타이포그래피 적용.
+- **화면 보호기 미작동 진단 및 Windows 전원 연동 (`src-tauri/src/lib.rs`, `src/services/platformBridge.ts`)**:
+  - GPO 그룹 정책 키, `powercfg /query` 디스플레이 끄기 시간 충돌, `powercfg /requests` 절전 방해 요청 검사 및 원클릭 자동 교정 구현.
+  - 대기 시간을 `0, 1, 2, 3, 5, 10, 15, 20, 30, 45, 60분`으로 세분화하고 `powercfg` 배치 동기화 옵션 추가.
+- **원클릭 프로필 프리셋 & 시스템 `.scr` 자동 스캔 (`src/constants/presets.ts`, `src/hooks/useScreensaver.ts`)**:
+  - 기본 3종 프리셋 + 사용자 정의 프리셋 저장/삭제(`localStorage`) 및 Windows `System32`/`SysWOW64` `.scr` 스캐너 연동.
+- **스튜디오 커스텀 이미지 로고 & 앱 내 `.scr` 직접 빌드 (`src/components/ScrMakerModal.tsx`, `src/utils/scrGenerator.ts`, `src/components/WebScreensaverPreview.tsx`)**:
+  - 6번째 템플릿 `image_showcase` 추가(업로드 이미지 자동 최적화 및 Base64 C# 단일 바이너리 임베딩).
+  - Tauri `csc.exe` 직접 컴파일 커맨드(`compile_scr_direct`) 및 웹 브라우저용 전체화면 시연기(`WebScreensaverPreview.tsx`) 구축.
+- **`docs/` 공식 문서 일괄 현행화 (`v1.2.0`)**:
+  - `docs/GITHUB_README.md` 신설 (GitHub 저장소 공식 소개, Inno Setup/방화벽/무인설치, Node.js 22 LTS CI/CD, SemVer 문서화).
+  - `docs/BLOG_POST.md` 전면 개편: `[작성 모드]` 및 `[HTML 편집 모드]` 병행 수록, 10단계 필수 순서(제목-본문-업데이트-앱 그림-다운로드-버전정보-시스템 요구 사항-제작자 및 공식 채널 안내-전체 업데이트[기능 개선 전용]-추천 태그[한/영 16개, 149자]) 준수.
+  - `docs/README.md`, `MANUAL.md`, `VERSIONING.md`, `SCREENSAVER_SCR_MAKER_GUIDE.md`, `DLL_SPECIFICATION.md`, `PATCH_NOTES.md`, `PATCHNOTES.md` `v1.2.0` 동기화.
+
+---
+
+## 📅 2026-10-10: Inno Setup 개별파일(Unpacked) 패키징, 방화벽 사전 등록, 무인 설치 및 Node.js 22 LTS CI/CD 전환
+
+### 1. 작업 개요
+- **Inno Setup 폴더 풀림(Unpacked Multi-File) 표준 설치 스크립트 구축 (`installer/screensavergenerator-setup.iss`)**:
+  - 단일 실행 파일 및 핵심 리소스만 개별 압축 해제(`DestDir: "{app}"`)하여 깔끔한 폴더 구조 제공. 불필요한 개발용 문서(`.md`, `docs/`) 및 단독 포터블 압축본 패키징 원천 배제.
+  - **기존 설치 감지 및 지능형 업그레이드**: 이전에 설치된 버전을 레지스트리(`UninstallString`)에서 자동 감지하여, 대화형 설치 시에는 사용자에게 기존 버전 삭제 후 신규 설치(권장) / 바로 덮어쓰기 / 취소 선택 팝업 제공.
+  - **무인 자동 설치(Silent Install) 완벽 지원**: `/SILENT`, `/VERYSILENT`, `/SUPPRESSMSGBOXES` 스위치 감지 시 대화 상자 없이 자동으로 안전하게 덮어쓰기/업그레이드 수행.
+- **방화벽 사전 조용히 등록 (Quiet Pre-configured Firewall Rules)**:
+  - 설치(`[Run]`) 시 백그라운드 숨김 모드(`runhidden`)로 `netsh advfirewall`을 호출하여 2가지 명칭 규칙 자동 등록:
+    1. 기본 이름: `화면보호기설정` (Inbound & Outbound)
+    2. 버전 포함 이름: `화면보호기설정 v1.1.0` (Inbound & Outbound)
+  - 프로그램 삭제(`[UninstallRun]`) 시 등록했던 방화벽 규칙을 깔끔하게 자동 제거.
+- **GitHub Actions 워크플로우 런타임 최신화 (Node.js 20 EOL 대응)**:
+  - Node.js 20 공식 수명 종료(2026 EOL)에 맞춰 워크플로우(`release.yml`) 런타임을 안정적인 **Node.js 22 LTS**로 전면 업그레이드.
+  - 릴리즈 자산 엄격 필터링: 오직 공식 인스톨러(`화면보호기설정_Installer_v*.exe`)만 GitHub Release 자산으로 첨부.
+- **개인정보 및 보안 강화**:
+  - 개인 이메일 업로드 원천 차단 (`AhBiYout-all@users.noreply.github.com` 및 메타데이터 정비).
+  - 저장소 경로 `https://github.com/AhBiYout-all/screensavergenerator`로 완전 일원화.
+
+### 2. 세부 산출물
+1. `installer/screensavergenerator-setup.iss`: Inno Setup 6 기반 Unpacked Multi-File 인스톨러 스크립트, 방화벽 자동 등록/해제, 이전 설치 감지 및 무인 설치 대응.
+2. `.github/workflows/release.yml`: Node.js 22 LTS 기반 크로스 플랫폼 빌드 파이프라인 및 인스톨러 단독 첨부 릴리즈 워크플로우.
+3. `scripts/sync-version.js`: `package.json`, `Cargo.toml`, `version.ts`, `installer/screensavergenerator-setup.iss` 동시 버전 동기화 지원.
+4. `scripts/github-push.bat` & `push.bat`: 원클릭 자동 커밋/태깅/푸시 및 인스톨러 검증 스크립트.
 
 ---
 

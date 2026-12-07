@@ -306,23 +306,40 @@ SC_API void CALLBACK ApplyScreensaverSettingsRundll32(HWND hwnd, HINSTANCE hinst
     GetScreensaverSettingsNative(&config);
 
     if (lpszCmdLine && strlen(lpszCmdLine) > 0) {
-        /* 간단한 명령줄 파싱 (예: active=1;scr=Mystify.scr;timeout=10;secure=1) */
-        char buffer[512];
-        strncpy_s(buffer, 512, lpszCmdLine, _TRUNCATE);
+        /* 안전한 명령줄 파싱 (예: "active=1;scr=C:\My Path\Test.scr;timeout=10;secure=1") */
+        char buffer[1024];
+        strncpy_s(buffer, 1024, lpszCmdLine, _TRUNCATE);
+
+        char* pStart = buffer;
+        size_t len = strlen(pStart);
+        while (len > 0 && (pStart[len - 1] == ' ' || pStart[len - 1] == '"')) {
+            pStart[--len] = '\0';
+        }
+        while (*pStart == ' ' || *pStart == '"') {
+            pStart++;
+        }
 
         char* context = NULL;
-        char* token = strtok_s(buffer, "; ", &context);
+        char* token = strtok_s(pStart, ";", &context);
         while (token) {
+            while (*token == ' ' || *token == '"') token++;
+            size_t tlen = strlen(token);
+            while (tlen > 0 && (token[tlen - 1] == ' ' || token[tlen - 1] == '"')) {
+                token[--tlen] = '\0';
+            }
+
             if (strncmp(token, "active=", 7) == 0) {
                 config.bIsActive = (atoi(token + 7) != 0);
             } else if (strncmp(token, "scr=", 4) == 0) {
-                mbstowcs_s(NULL, config.wszScreensaverName, 260, token + 4, _TRUNCATE);
+                const char* scrVal = token + 4;
+                while (*scrVal == ' ' || *scrVal == '"') scrVal++;
+                mbstowcs_s(NULL, config.wszScreensaverName, 260, scrVal, _TRUNCATE);
             } else if (strncmp(token, "timeout=", 8) == 0) {
                 config.dwTimeoutMinutes = (DWORD)atoi(token + 8);
             } else if (strncmp(token, "secure=", 7) == 0) {
                 config.bIsSecure = (atoi(token + 7) != 0);
             }
-            token = strtok_s(NULL, "; ", &context);
+            token = strtok_s(NULL, ";", &context);
         }
     }
 

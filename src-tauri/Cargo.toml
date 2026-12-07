@@ -1,10 +1,10 @@
 [package]
 name = "screensavergenerator"
-version = "1.1.0"
+version = "1.4.5"
 description = "Windows 화면 보호기 설정 관리자 및 배치 파일 생성기"
-authors = ["AhBiYout <redmunlight@gmail.com>"]
+authors = ["AhBiYout"]
 homepage = "https://ahbiyoutvibe.blogspot.com/"
-repository = "http://www.cisnet.co.kr/"
+repository = "https://github.com/AhBiYout-all/screensavergenerator"
 edition = "2021"
 rust-version = "1.77.2"
 

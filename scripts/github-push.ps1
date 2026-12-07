@@ -48,7 +48,7 @@ if ([string]::IsNullOrWhiteSpace($appVersion)) {
 }
 
 if ([string]::IsNullOrWhiteSpace($appVersion)) {
-    $appVersion = "1.1.0"
+    $appVersion = "1.4.5"
 }
 
 $Host.UI.RawUI.WindowTitle = "AhBiYout Screensaver Generator - GitHub Push Pipeline [v$appVersion]"
@@ -70,12 +70,14 @@ if (-not (Test-Path ".git")) {
 }
 
 git config user.name "AhBiYout-all"
-git config user.email "redmunlight@gmail.com"
+git config user.email "AhBiYout-all@users.noreply.github.com"
 
-$remoteUrl = "https://github.com/AhBiYout/screensavergenerator.git"
+$remoteUrl = "https://github.com/AhBiYout-all/screensavergenerator.git"
 $existingRemote = git remote get-url origin 2>$null
 if (-not $existingRemote) {
     git remote add origin $remoteUrl
+} else {
+    git remote set-url origin $remoteUrl
 }
 
 # 4. Commit
@@ -102,7 +104,7 @@ git push origin "v$appVersion" --force
 Write-Host ""
 Write-Host "========================================================" -ForegroundColor Green
 Write-Host "  ✅ GitHub synchronization completed successfully!" -ForegroundColor Green
-Write-Host "  Repository : https://github.com/AhBiYout/screensavergenerator" -ForegroundColor White
+Write-Host "  Repository : https://github.com/AhBiYout-all/screensavergenerator" -ForegroundColor White
 Write-Host "  Release Tag: v$appVersion" -ForegroundColor White
-Write-Host "  Actions CI : https://github.com/AhBiYout/screensavergenerator/actions" -ForegroundColor White
+Write-Host "  Actions CI : https://github.com/AhBiYout-all/screensavergenerator/actions" -ForegroundColor White
 Write-Host "========================================================" -ForegroundColor Green

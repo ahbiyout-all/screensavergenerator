@@ -5,10 +5,10 @@ setlocal enabledelayedexpansion
 :: ========================================================
 ::  AhBiYout GitHub Automated Push & Release Pipeline
 :: ========================================================
-::  Account  : AhBiYout
-::  Username : AhBiYout-all
-::  Repo     : screensavergenerator
-::  Target   : Windows 10/11 Desktop Screensaver Manager
+::  Developer : AhBiYout
+::  Git User  : AhBiYout-all
+::  Repo      : screensavergenerator
+::  Remote    : https://github.com/AhBiYout-all/screensavergenerator.git
 :: ========================================================
 
 title AhBiYout GitHub Automated Push Pipeline
@@ -16,10 +16,11 @@ title AhBiYout GitHub Automated Push Pipeline
 echo ========================================================
 echo   AhBiYout GitHub Automated Push ^& Release Pipeline
 echo ========================================================
-echo   GitHub Owner : AhBiYout
-echo   Git Username : AhBiYout-all
+echo   Developer    : AhBiYout
+echo   Git User     : AhBiYout-all
 echo   Repository   : screensavergenerator
-echo   Remote URL   : https://github.com/AhBiYout/screensavergenerator.git
+echo   Remote URL   : https://github.com/AhBiYout-all/screensavergenerator.git
+echo   Official URL : https://ahbiyoutvibe.blogspot.com/
 echo ========================================================
 echo.
 
@@ -70,7 +71,7 @@ if "%APP_VER%"=="" (
 )
 
 :: Final Fallback
-if "%APP_VER%"=="" set "APP_VER=1.1.0"
+if "%APP_VER%"=="" set "APP_VER=1.4.5"
 
 :: Dynamically sync console window title with target version
 title AhBiYout Screensaver Generator - GitHub Push Pipeline [v%APP_VER%]
@@ -107,19 +108,20 @@ if not exist ".git" (
     echo [Git] Repository initialized with primary branch 'main'.
 )
 
-:: Configure user identity if not locally set
+:: Configure user identity with privacy noreply (no personal email)
 git config user.name "AhBiYout-all"
-git config user.email "redmunlight@gmail.com"
-echo [Git] User name  : AhBiYout-all
-echo [Git] User email : redmunlight@gmail.com
+git config user.email "AhBiYout-all@users.noreply.github.com"
+echo [Git] Git Committer : AhBiYout-all
+echo [Git] Privacy Email : AhBiYout-all@users.noreply.github.com
 
 :: Verify remote origin
 git remote get-url origin >nul 2>&1
 if %errorlevel% neq 0 (
-    echo [Git] Setting remote origin to: https://github.com/AhBiYout/screensavergenerator.git
-    git remote add origin https://github.com/AhBiYout/screensavergenerator.git
+    echo [Git] Setting remote origin to: https://github.com/AhBiYout-all/screensavergenerator.git
+    git remote add origin https://github.com/AhBiYout-all/screensavergenerator.git
 ) else (
-    echo [Git] Remote origin confirmed: https://github.com/AhBiYout/screensavergenerator.git
+    git remote set-url origin https://github.com/AhBiYout-all/screensavergenerator.git
+    echo [Git] Remote origin confirmed: https://github.com/AhBiYout-all/screensavergenerator.git
 )
 echo.
 
@@ -166,7 +168,7 @@ echo.
 :: [Step 6] Pushing to Remote Repository (main branch & tag)
 :: --------------------------------------------------------
 echo [6/6] Pushing commits and release tags to GitHub...
-echo Remote Target : https://github.com/AhBiYout/screensavergenerator
+echo Remote Target : https://github.com/AhBiYout-all/screensavergenerator
 echo Target Branch : main
 echo Release Tag   : v%APP_VER%
 echo.
@@ -192,11 +194,11 @@ echo.
 echo ========================================================
 echo   ✅ GitHub synchronization completed successfully!
 echo ========================================================
-echo   Repository : https://github.com/AhBiYout/screensavergenerator
+echo   Repository : https://github.com/AhBiYout-all/screensavergenerator
 echo   Branch     : main
 echo   Version    : v%APP_VER%
-echo   Actions CI : https://github.com/AhBiYout/screensavergenerator/actions
-echo   Releases   : https://github.com/AhBiYout/screensavergenerator/releases
+echo   Actions CI : https://github.com/AhBiYout-all/screensavergenerator/actions
+echo   Releases   : https://github.com/AhBiYout-all/screensavergenerator/releases
 echo ========================================================
 echo.
 pause

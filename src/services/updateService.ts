@@ -61,10 +61,13 @@ export async function checkGitHubRelease(): Promise<ReleaseInfo | null> {
     const tagName = data.tag_name || '';
     const releaseVersion = tagName.replace(/^v/, '');
 
-    // Look for Windows .exe asset in the release
+    // Look for Windows installer or executable asset in the release
     let downloadUrl = data.html_url;
     if (Array.isArray(data.assets) && data.assets.length > 0) {
-      const exeAsset = data.assets.find((asset: ReleaseAsset) => asset.name.toLowerCase().endsWith('.exe'));
+      const installerAsset = data.assets.find((asset: ReleaseAsset) =>
+        asset.name.toLowerCase().includes('installer') && asset.name.toLowerCase().endsWith('.exe')
+      );
+      const exeAsset = installerAsset || data.assets.find((asset: ReleaseAsset) => asset.name.toLowerCase().endsWith('.exe'));
       if (exeAsset) {
         downloadUrl = exeAsset.browser_download_url;
       }
