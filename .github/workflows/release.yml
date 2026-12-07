@@ -41,7 +41,7 @@ jobs:
           workspaces: './src-tauri -> target'
 
       - name: Install NPM Dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Build Web Frontend Assets
         run: npm run build
@@ -103,7 +103,7 @@ jobs:
           cache: 'npm'
 
       - name: Install NPM Dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Build Web Application
         run: npm run build
@@ -151,7 +151,7 @@ jobs:
           echo "version=${VERSION}" >> $GITHUB_OUTPUT
           echo "tag=v${VERSION}" >> $GITHUB_OUTPUT
 
-      - name: Verify Installer Assets (Strict Filter: Installers Only)
+      - name: "Verify Installer Assets (Strict Filter: Installers Only)"
         run: |
           echo "Listing assets to attach to release:"
           ls -la release-installers/ || true
