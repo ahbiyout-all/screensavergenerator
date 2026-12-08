@@ -55,6 +55,24 @@ export const BUILT_IN_PRESETS: ScreensaverPreset[] = [
     displayOffMinutes: 0,
     includePowerSync: true,
   },
+  {
+    id: 'my_pc_guardian',
+    name: {
+      ko: '내PC지킴이',
+      en: 'My PC Guardian',
+    },
+    description: {
+      ko: '3차원 텍스트(ssText3d.scr) · 10분 대기 · 로그온 화면 표시 · 모니터 끄기 0분',
+      en: '3D Text (ssText3d.scr) · 10m wait · Logon screen lock · Display off 0m',
+    },
+    isBuiltIn: true,
+    isActive: true,
+    screensaver: 'ssText3d.scr',
+    timeoutMinutes: 10,
+    isSecure: true,
+    displayOffMinutes: 0,
+    includePowerSync: true,
+  },
 ];
 
 export const GRANULAR_TIMEOUT_OPTIONS = [0, 1, 2, 3, 5, 10, 15, 20, 30, 45, 60];

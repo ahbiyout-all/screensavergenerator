@@ -5,7 +5,7 @@
 > **GitHub 저장소**: [https://github.com/AhBiYout-all](https://github.com/AhBiYout-all) ([screensavergenerator](https://github.com/AhBiYout-all/screensavergenerator))  
 > **공식 구글 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/) | **소속회사**: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr))
 
-이 문서는 **Windows 화면 보호기 설정 관리자(v1.4.16)** 애플리케이션의 세부 기능과 사용 방법에 대한 종합 안내서입니다.
+이 문서는 **Windows 화면 보호기 설정 관리자(v1.4.17)** 애플리케이션의 세부 기능과 사용 방법에 대한 종합 안내서입니다.
 
 ---
 
@@ -16,7 +16,7 @@
 ### 주요 화면 요소
 1. **상단 네비게이션 헤더**
    - **[✨ .scr 제작] 버튼**: 커스텀 `.scr` 및 원클릭 `.exe` 제작 스튜디오 모달을 오픈합니다.
-   - **버전 배지 (`v1.4.16`)**: 클릭 시 GitHub Releases 실시간 업데이트 확인 팝업을 호출합니다.
+   - **버전 배지 (`v1.4.17`)**: 클릭 시 GitHub Releases 실시간 업데이트 확인 팝업을 호출합니다.
    - **언어 토글 (`KO / EN`)**: 한국어와 영어 모드를 원클릭으로 실시간 전환합니다.
 
 2. **상단 정보 바 (현재 윈도우 설정 요약)**
@@ -27,7 +27,7 @@
 
 3. **3-탭 워크스페이스**
    - **탭 1 — `설정 & 프리셋`**:
-     - 원클릭 프로필 프리셋 (`보안 업무 모드`, `OLED 번인 방지`, `발표 / 시연 모드`, 사용자 정의 프리셋 저장/삭제)
+     - 원클릭 프로필 프리셋 (`보안 업무 모드`, `OLED 번인 방지`, `발표 / 시연 모드`, `내PC지킴이`, 사용자 정의 프리셋 저장/삭제)
      - 화면 보호기 켜기/끄기 토글, 시스템 `.scr` 스캔 목록 선택 및 Tauri 네이티브 커스텀 `.scr` 파일 선택
      - **[미리보기 테스트]** (데스크톱 실제 `.scr` 실행 / 웹 환경 HTML5 전체화면 시연)
      - **1분 단위 세밀 대기 시간 선택**: `0분(즉시), 1, 2, 3, 5, 10, 15, 20, 30, 45, 60분`
@@ -48,6 +48,7 @@
    - **보안 업무 모드**: 5분 대기 + 로그온 암호 잠금 활성화
    - **OLED 번인 방지**: 3분 대기 + 빈 화면(`scrnsave.scr`) 적용
    - **발표 / 시연 모드**: 화면 보호기 일시 비활성화
+   - **내PC지킴이**: 3차원 텍스트(`ssText3d.scr`) + 10분 대기 + 로그온 화면 표시(암호 잠금) + 모니터 끄기 0분
 2. 현재 구성한 나만의 옵션을 **[+ 현재 설정 저장]** 버튼으로 새 프리셋으로 저장해 두고 언제든 재사용할 수 있습니다.
 
 ### 2.2 화면 보호기 미작동 정밀 진단·오류 수정 및 전원 연동 (`진단 & 전원` 탭)
@@ -144,17 +145,17 @@ Windows 11에서 `desk.cpl` 폐지 및 `rundll32 user32.dll` 스택 오염 오�
 
 ## 7. 📦 공식 설치 프로그램 (Inno Setup Installer) & 무인 배포 가이드
 
-본 프로그램은 Inno Setup 6 기반의 **폴더 풀림(Unpacked Multi-File) 개별파일 표준 인스톨러**(`화면보호기설정_Installer_v1.4.16.exe`)로 배포됩니다.
+본 프로그램은 Inno Setup 6 기반의 **폴더 풀림(Unpacked Multi-File) 개별파일 표준 인스톨러**(`화면보호기설정_Installer_v1.4.17.exe`)로 배포됩니다.
 
 1. **Unpacked Multi-File 개별 파일 설치**: 실행 파일과 핵심 네이티브 리소스만 깔끔하게 배치 (불필요한 문서 및 단독 포터블 제외).
 2. **이전 버전 감지 및 지능형 업그레이드**: 기존 설치본 감지 시 `기존 버전 제거 후 새로 설치(권장)` / `덮어쓰기` / `취소` 선택 제공.
 3. **무인 설치(Silent Install) 스위치 지원**:
    ```cmd
-   화면보호기설정_Installer_v1.4.16.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+   화면보호기설정_Installer_v1.4.17.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
    ```
 4. **[배포/설치 단계] 시스템 방화벽 규칙 사전 조용히 등록 (`netsh advfirewall`)**:
    - 기본 앱 이름: `화면보호기설정` (Inbound & Outbound)
-   - 버전 포함 앱 이름: `화면보호기설정 v1.4.16` (Inbound & Outbound)
+   - 버전 포함 앱 이름: `화면보호기설정 v1.4.17` (Inbound & Outbound)
    - 제어판 언인스톨 시 등록된 방화벽 규칙 자동 정리.
 
 ---

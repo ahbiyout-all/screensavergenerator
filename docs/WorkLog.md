@@ -5,6 +5,16 @@
 > **소속회사**: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr)) | **공식 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)  
 > **GitHub 저장소**: [https://github.com/AhBiYout-all](https://github.com/AhBiYout-all) ([screensavergenerator](https://github.com/AhBiYout-all/screensavergenerator))
 
+## 📅 2026-12-08: v1.4.17 원클릭 프로필 프리셋 `내PC지킴이` 추가
+
+### 1. 작업 개요
+- **원클릭 프로필 프리셋 추가 (`src/constants/presets.ts`)**:
+  - `BUILT_IN_PRESETS`에 `my_pc_guardian`(`내PC지킴이` / `My PC Guardian`) 항목을 추가했습니다 (`screensaver: 'ssText3d.scr'`, `timeoutMinutes: 10`, `isSecure: true`, `displayOffMinutes: 0`, `includePowerSync: true`, `isActive: true`).
+- **버전 관리 및 문서 동기화 (`v1.4.17`)**:
+  - `package.json`, `package-lock.json`, `src/version.ts`, `tauri.conf.json`, `Cargo.toml`, `screensavergenerator-setup.iss`, `scripts/*` 및 `docs/` 문서를 `v1.4.17`로 동기화했습니다.
+
+---
+
 ## 📅 2026-12-08: v1.4.16 Inno Setup 인스톨러 `InitializeSetup` `{app}` 상수 런타임 오류 수정
 
 ### 1. 작업 개요
