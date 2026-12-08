@@ -8,16 +8,17 @@ Windows 환경에서 화면 보호기(Screensaver) 설정을 한눈에 확인하
 
 ---
 
-## 🌟 주요 기능 (Key Features · v1.4.8)
+## 🌟 주요 기능 (Key Features · v1.4.12)
 
 1. **컴팩트 `600px` 3-탭 레이아웃 & 실시간 레지스트리 동기화**
    - `설정 & 프리셋` · `진단 & 전원` · `배치 스크립트` 3-탭 구조로 화면을 깔끔하게 구성했습니다.
    - `HKCU\Control Panel\Desktop` 레지스트리에서 화면 보호기 활성화 여부, 종류, 대기 시간, 암호 보호 상태를 자동으로 조회하여 표시합니다.
 
-2. **🔍 화면 보호기 미작동 정밀 진단 & Windows 전원 설정 연동 (`진단 & 전원` 탭)**
-   - **전원 타이머 충돌 감지 및 원클릭 자동 교정**: Windows 디스플레이 끄기 시간(`powercfg /query`)이 화면 보호기 대기 시간보다 짧아 작동하지 않는 충돌을 자동 탐지하고 1-클릭으로 교정합니다.
-   - **그룹 정책(GPO) 제한 검사**: `HKCU/HKLM\Software\Policies\Microsoft\Windows\Control Panel\Desktop` 정책 차단 여부 점검.
-   - **절전 방해 요청 감시**: `powercfg /requests` 기반의 활성 디스플레이·시스템 점유 프로세스 확인.
+2. **🔍 화면 보호기 미작동 정밀 진단·오류 수정 & Windows 전원 설정 연동 (`진단 & 전원` 탭)**
+   - **전반적 진단 후 원클릭 오류 수정 (`v1.4.10` 고도화)**: 비활성화 상태 **`[지금 켜기]`**, 전원 타이머 충돌 **`[원클릭 자동 교정]`**, 그룹 정책 차단 **`[정책 해제 시도]`**, 절전 방해 요청 안내/해제 및 상단 **`[진단 오류 일괄 수정]`**을 지원합니다.
+   - **전원 타이머 충돌 감지**: Windows 디스플레이 끄기 시간(`powercfg /query`)이 화면 보호기 대기 시간보다 짧아 작동하지 않는 충돌을 자동 탐지하고 1-클릭으로 교정합니다.
+   - **그룹 정책(GPO) 제한 검사 및 해제 시도**: `HKCU/HKLM\Software\Policies\Microsoft\Windows\Control Panel\Desktop` 정책 차단 여부를 점검하고 `HKCU` 즉시 삭제 / `HKLM` UAC 승격 해제를 시도합니다.
+   - **절전 방해 요청 감시**: `powercfg /requests` 기반의 활성 디스플레이·시스템 점유 프로세스 확인 및 조치 안내 제공.
    - **전원 옵션 동기화**: 즉시 적용 및 `.bat` 내보내기 시 `powercfg /change monitor-timeout-ac` 동기화 구문 연동.
 
 3. **⚡ 원클릭 프로필 프리셋 & 시스템 `.scr` 자동 스캔**
@@ -28,8 +29,7 @@ Windows 환경에서 화면 보호기(Screensaver) 설정을 한눈에 확인하
 4. **💎 순수 창작 Win32 네이티브 DLL (`ScreensaverCore.dll`) 탑재**
    - 프로세스 생성(`reg.exe`, `powershell.exe`) 오버헤드 없이 **0.08ms(약 18,000배 향상)** 이내에 Win32 레지스트리 원자적 갱신.
    - `SystemParametersInfoW` 및 `WM_SETTINGCHANGE` 500ms 브로드캐스트 결합으로 **재부팅 없이 0.01초 만에 즉각 활성화**.
-   - `rundll32.exe` 호환 100% 스택 안전 `CALLBACK` 엔트리포인트 및 `LOAD_LIBRARY_SEARCH_SYSTEM32` 기반 CWE-427 하이재킹 방어.
-   - 헤더 `[💎 DLL Core]` 명세 인스펙터 모달 제공 (`docs/DLL_SPECIFICATION.md` 완비).
+   - `rundll32.exe` 호환 100% 스택 안전 `CALLBACK` 엔트리포인트 및 `LOAD_LIBRARY_SEARCH_SYSTEM32` 기반 CWE-427 하이재킹 방어 (`docs/DLL_SPECIFICATION.md` 완비).
 
 5. **🎨 Windows 화면 보호기(.scr) 만들기 스튜디오 & 원클릭 EXE 빌드 (v1.4.5)**
    - **6대 60FPS 애니메이션 프리셋**:
@@ -78,18 +78,18 @@ Windows 환경에서 화면 보호기(Screensaver) 설정을 한눈에 확인하
 - **소속회사**: `(주)청운정보시스템`
 
 ### 📌 깃허브 푸시 및 버전 태깅 자동화
-1. **클린 저장소 선별 푸시 (`.gitignore` 정비)**: 로컬 전용 푸시 스크립트(`push.bat`, `github-push.bat`, `scripts/github-push.*`, `scripts/github-sync.sh`), `.aistudio/`, `bun.lock`, 빌드 산출물 및 바이너리는 `.gitignore`에 의해 GitHub 저장소 업로드에서 자동 제외되며, 개인 이메일 노출 방지(`AhBiYout-all@users.noreply.github.com`), `scripts/sync-version.js` 일괄 동기화, Git commit 및 `v1.4.8` 태그 푸시가 자동 수행됩니다.
+1. **클린 저장소 선별 푸시 (`.gitignore` 정비)**: 로컬 전용 푸시 스크립트(`push.bat`, `github-push.bat`, `scripts/github-push.*`, `scripts/github-sync.sh`), `.aistudio/`, `bun.lock`, 빌드 산출물 및 바이너리는 `.gitignore`에 의해 GitHub 저장소 업로드에서 자동 제외되며, 개인 이메일 노출 방지(`AhBiYout-all@users.noreply.github.com`), `scripts/sync-version.js` 일괄 동기화, Git commit 및 `v1.4.12` 태그 푸시가 자동 수행됩니다.
 
 ### 🔄 실시간 자동 업데이트 시스템 (Auto Update Notification)
 - 앱 구동 시 GitHub Releases API를 비동기로 조회하여 새 버전 감지 시 **업데이트 알림 팝업창**을 자동 표시합니다.
-- 상단 헤더의 버전 배지(`v1.4.8`) 클릭으로 언제든지 수동 업데이트 확인이 가능합니다.
+- 상단 헤더의 버전 배지(`v1.4.12`) 클릭으로 언제든지 수동 업데이트 확인이 가능합니다.
 
 ### 🛡️ Inno Setup 개별 파일 설치 프로그램 및 사전 방화벽 등록
-- **폴더 풀림(Unpacked Multi-File) 개별 파일 설치**: 실행 파일과 핵심 네이티브 리소스만 깔끔하게 설치 (`화면보호기설정_Installer_v1.4.8.exe`).
+- **폴더 풀림(Unpacked Multi-File) 개별 파일 설치**: 실행 파일과 핵심 네이티브 리소스만 깔끔하게 설치 (`화면보호기설정_Installer_v1.4.12.exe`).
 - **기존 앱 인스톨 감지**: 구버전 감지 시 삭제/덮어쓰기 선택 안내 및 무인 설치(`/SILENT`, `/VERYSILENT`, `/SUPPRESSMSGBOXES`) 완벽 지원.
 - **사전 방화벽 규칙 조용히 자동 등록**:
   1. 기본 이름: `화면보호기설정` (Inbound & Outbound)
-  2. 버전 표기 이름: `화면보호기설정 v1.4.8` (Inbound & Outbound)
+  2. 버전 표기 이름: `화면보호기설정 v1.4.12` (Inbound & Outbound)
 - **Node.js 20 EOL 대응 Windows 전용 CI/CD**: GitHub Actions `.github/workflows/release.yml`에서 `node-version: 22` 환경을 적용하며(미지원 APK/iOS 제거), 릴리즈 자산에 공식 Windows 인스톨러 파일만 단독 첨부 배포.
 
 ---
@@ -145,7 +145,7 @@ npm run build:exe
 ```cmd
 build.bat
 ```
-> `build.bat` 실행 시 **포트 번호(기본값 3036)**를 입력받아 `tauri.conf.json`을 동기화한 뒤 `release/화면보호기설정_v1.4.8.exe` 및 `release/ScreensaverSetup_v1.4.8.exe`를 생성하며, Inno Setup 6 설치 시 `화면보호기설정_Installer_v1.4.8.exe`가 함께 생성됩니다.
+> `build.bat` 실행 시 **포트 번호(기본값 3036)**를 입력받아 `tauri.conf.json`을 동기화한 뒤 `release/화면보호기설정_v1.4.12.exe` 및 `release/ScreensaverSetup_v1.4.12.exe`를 생성하며, Inno Setup 6 설치 시 `화면보호기설정_Installer_v1.4.12.exe`가 함께 생성됩니다.
 
 ---
 
@@ -155,9 +155,9 @@ build.bat
 | :--- | :--- |
 | **파일 설명 (File description)** | 화면보호기설정 / 출력 파일명 자동 연동 (`MyScreensaver`) |
 | **유형 (Type)** | 응용 프로그램 (.exe) / 화면 보호기 (.scr) |
-| **파일 버전 (File version)** | 1.4.8.0 |
+| **파일 버전 (File version)** | 1.4.12.0 |
 | **제품 이름 (Product name)** | 화면보호기설정 / Screensaver Generator Studio |
-| **제품 버전 (Product version)** | 1.4.8.0 |
+| **제품 버전 (Product version)** | 1.4.12.0 |
 | **저작권 (Copyright / LegalCopyright)** | Copyright © 2026 AhBiYout All rights reserved. |
 | **게시자 / 회사 (Publisher / Company)** | (주)청운정보시스템 (https://www.cisnet.co.kr) |
 | **상표 (LegalTrademarks)** | https://github.com/AhBiYout-all · https://ahbiyoutvibe.blogspot.com/ |

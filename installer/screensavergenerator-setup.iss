@@ -11,7 +11,7 @@
 
 #define MyAppName "화면보호기설정"
 #define MyAppEnglishName "Screensaver Setup Manager"
-#define MyAppVersion "1.4.8"
+#define MyAppVersion "1.4.12"
 #define MyAppPublisher "(주)청운정보시스템 (AhBiYout)"
 #define MyAppPublisherURL "https://www.cisnet.co.kr"
 #define MyAppSupportURL "https://ahbiyoutvibe.blogspot.com/"

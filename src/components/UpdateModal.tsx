@@ -3,6 +3,14 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Sparkles, Download, ExternalLink, GitBranch, ArrowRight, Copy, Check, X, ShieldCheck } from 'lucide-react';
 import { ReleaseInfo } from '../services/updateService';
 import { Language, TRANSLATIONS } from '../i18n';
+import {
+  BLOG_URL,
+  COMPANY_NAME,
+  COMPANY_URL,
+  DEVELOPER_GIT_USER,
+  DEVELOPER_NAME,
+  GITHUB_PROFILE_URL,
+} from '../version';
 
 interface UpdateModalProps {
   isOpen: boolean;
@@ -137,6 +145,39 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
               </div>
               <div className="bg-[#1e1e1e] text-neutral-200 p-3 rounded-xl border border-neutral-700 font-mono text-[11px] leading-relaxed max-h-40 overflow-y-auto whitespace-pre-wrap selection:bg-blue-600">
                 {releaseInfo.body}
+              </div>
+            </div>
+
+            {/* Official Creator & Channels */}
+            <div className="bg-neutral-50 border border-neutral-200 rounded-xl p-2.5 text-[10.5px] text-neutral-600 space-y-1">
+              <div className="flex flex-wrap items-center justify-between gap-1">
+                <span>
+                  {t.developer}: <strong className="text-neutral-800">{DEVELOPER_NAME}</strong> ({DEVELOPER_GIT_USER}) · {t.copyrightLabel}: {DEVELOPER_NAME}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onOpenUrl(COMPANY_URL)}
+                  className="text-blue-600 hover:underline font-medium cursor-pointer"
+                >
+                  {COMPANY_NAME}
+                </button>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-[10px] text-neutral-500">
+                <button
+                  type="button"
+                  onClick={() => onOpenUrl(BLOG_URL)}
+                  className="hover:text-blue-600 hover:underline cursor-pointer"
+                >
+                  {t.blog}: {BLOG_URL}
+                </button>
+                <span>·</span>
+                <button
+                  type="button"
+                  onClick={() => onOpenUrl(GITHUB_PROFILE_URL)}
+                  className="hover:text-blue-600 hover:underline cursor-pointer"
+                >
+                  GitHub: {GITHUB_PROFILE_URL}
+                </button>
               </div>
             </div>
           </div>

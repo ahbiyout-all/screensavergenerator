@@ -3,7 +3,7 @@
 > **게시 대상 블로그**: [AhBiYout Vibe Blog (https://ahbiyoutvibe.blogspot.com/)](https://ahbiyoutvibe.blogspot.com/)  
 > **개발자**: AhBiYout (GitHub: `AhBiYout-all`) | **저작권**: AhBiYout  
 > **소속회사**: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr))  
-> **최신 버전**: v1.4.8 (2026-12-07)  
+> **최신 버전**: v1.4.12 (2026-12-08)  
 > **구성 순서**: 제목 - 본문 - 업데이트 - 앱 그림 - 다운로드 - 버전정보 - 시스템 요구 사항 - 제작자 및 공식 채널 안내 - 전체 업데이트(기능 개선 중심) - 추천 태그
 
 ---
@@ -16,9 +16,9 @@
 
 ## 1. 제목
 
-- **[추천]** [Windows 10/11] 원클릭 EXE 화면 보호기 앱 내 빌드·즉시 적용 & 시계 5종 스튜디오 무료 배포 (v1.4.8)
-- 윈도우 11 화면 보호기 설정 관리자 v1.4.8 — 앱 전용 원클릭 EXE 빌드·적용, 시계 5종 스튜디오, 자동 업데이트
-- [PC유틸] 화면 보호기 원클릭 EXE 자동 적용 & 미작동 진단 통합 유틸리티 v1.4.8 업데이트
+- **[추천]** [Windows 10/11] 원클릭 EXE 화면 보호기 앱 내 빌드·즉시 적용 & 시계 5종 스튜디오 무료 배포 (v1.4.12)
+- 윈도우 11 화면 보호기 설정 관리자 v1.4.12 — 진단 후 원클릭 오류 수정, 원클릭 EXE 빌드·적용, 시계 5종 스튜디오
+- [PC유틸] 화면 보호기 원클릭 EXE 자동 적용 & 미작동 진단·오류 수정 통합 유틸리티 v1.4.12 업데이트
 
 ---
 
@@ -28,22 +28,23 @@
 
 회사나 학교, 연구실 등 여러 대의 Windows PC를 관리할 때 **보안 규정 준수(자리 비움 시 화면 보호기 및 비밀번호 잠금)**는 필수입니다. 하지만 Windows 11로 넘어오면서 화면 보호기 설정 메뉴 접근이 번거로워졌을 뿐 아니라, 설정을 켜두어도 **디스플레이 끄기 전원 타이머 충돌, 그룹 정책(GPO) 제한, 백그라운드 절전 방해 요청** 때문에 막상 화면 보호기가 작동하지 않는 경우가 많습니다.
 
-이번에 새롭게 업그레이드된 **‘Windows 화면 보호기 설정 관리자 v1.4.8’**는 **미작동 정밀 진단기, Windows 전원 타이머 연동, 시계·날짜 5종 및 이미지 로고 스튜디오, 앱 내 원클릭 EXE 빌드·즉시 적용** 기능에 더해, **코드 전반의 심층 점검(숫자 시작 출력명 C# 컴파일 보정, 전체화면 미리보기 ESC 전역 종료, 원클릭 EXE 적용 후 상단 상태 바 즉시 동기화, Rust 백엔드 안정성 보강)**과 **Windows 전용 클린 배포 파이프라인 최적화(Tauri v2 패키지 버전 일치 고정)**, **출력 파일명 ↔ 파일 설명/제목 자동 연동**으로 한층 높은 완성도를 제공합니다.
+이번에 새롭게 업그레이드된 **‘Windows 화면 보호기 설정 관리자 v1.4.12’**은 **미작동 정밀 진단 및 진단 후 원클릭 오류 일괄 수정, Windows 전원 타이머 연동, 시계·날짜 5종 및 이미지 로고 스튜디오, 앱 내 원클릭 EXE 빌드·즉시 적용** 기능에 더해, **제작자 및 공식 채널 안내 전방위 통일**, **Windows 전용 클린 배포 파이프라인 최적화**, **출력 파일명 ↔ 파일 설명/제목 자동 연동**으로 한층 높은 완성도를 제공합니다.
 
 ### 💡 이런 분들께 추천합니다!
 - 복잡한 `.scr` 파일 수동 복사 없이 **앱 안에서 원클릭 EXE 빌드 및 화면 보호기 자동 적용**을 한 번에 끝내고 싶은 분
 - 제작한 화면 보호기 우측 하단에 **브랜드 워터마크**를 넣고, 출력 파일명에 맞춰 **속성(자세히) 파일 설명/제목**을 깔끔히 남기고 싶은 분
-- **화면 보호기를 설정했는데도 작동을 안 해서** 정확한 원인을 진단하고 바로 고치고 싶은 분
+- **화면 보호기를 설정했는데도 작동을 안 해서** 정확한 원인을 진단하고 클릭 한 번으로 바로 고치고 싶은 분
 - **내 이미지·회사 로고(PNG/JPG/SVG)**나 시계·날짜 테마가 담긴 나만의 화면 보호기를 직접 빌드하고 싶은 분
 - 듀얼/트리플 모니터 환경에서 **보조 모니터 OLED 번인(Burn-in) 방지**와 **이종 해상도 맞춤 실행**이 필요한 분
 
 ---
 
-## 3. 업데이트 (v1.4.8 주요 업데이트)
+## 3. 업데이트 (v1.4.12 주요 업데이트)
 
-### 🛡️ 1) 스튜디오 안정성 심층 점검 및 빌드 파이프라인 단일화 (v1.4.5 ~ v1.4.8)
-- **코드 심층 점검 및 빌드 안정성 강화 (v1.4.7 ~ v1.4.8)**: Tauri v2 NPM/Rust 패키지 마이너 버전 고정(`~2.11.1`)으로 CI 릴리스 빌드 호환성을 확보했으며, 숫자로 시작하는 출력 파일명의 C# 네임스페이스 컴파일 오류 수정(`Scr_` 접두사), 전체화면 시연 `ESC` 키 전역 종료 보정, 원클릭 EXE 적용 후 상단 상태 바(`현재 윈도우 설정`) 즉시 동기화, 사용자 지정 경로 프리셋 불러오기 및 Rust 백엔드(`powercfg` 파싱·`SysWOW64` 탐색·경로 처리) 안전성을 전면 보강했습니다.
-- **단순하고 깔끔한 앱 중심 워크플로우**: 외부 `.zip` 패키지(`원클릭 EXE 패키지 (.zip)`, `1-클릭 빌드 패키지 (.zip)`)와 `C# Source`, `Guide` 탭을 제거하여 화면 보호기(`.scr`/`.exe`) 제작과 시스템 적용이 Windows 데스크톱 앱 내부에서만 완결되도록 정비했습니다.
+### 🛠️ 1) 미작동 진단 후 원클릭 오류 수정 확대 & 안정화 (v1.4.5 ~ v1.4.12)
+- **진단 후 원클릭 오류 수정 전방위 확장 (v1.4.10)**: `진단 & 전원` 탭에서 화면 보호기 비활성화 시 **`[지금 켜기]`**, 전원 타이머 충돌 시 **`[원클릭 자동 교정]`**, 그룹 정책(GPO) 차단 시 **`[정책 해제 시도]`**(`HKCU` 즉시 삭제 및 `HKLM` UAC 승격 시도), 절전 방해 요청 안내·해제 및 상단 **`[진단 오류 일괄 수정]`** 버튼을 지원합니다.
+- **제작자·공식 채널 정합성 통일 및 빌드 안정화 (v1.4.7 ~ v1.4.9)**: 앱 하단 푸터·업데이트 모달·DLL 명세 모달·배치 스크립트·빌드 스크립트 전반에 개발자(`AhBiYout`), 저작권(`AhBiYout`), 소속회사(`(주)청운정보시스템`), 공식 구글 블로그(`https://ahbiyoutvibe.blogspot.com/`), GitHub 저장소(`https://github.com/AhBiYout-all`) 정보를 일원화했으며, Tauri v2 패키지 버전 고정(`~2.11.1`), 숫자 시작 출력명 `Scr_` 네임스페이스 보정, 전체화면 `ESC` 전역 종료, 원클릭 EXE 적용 후 상단 상태 바 즉시 동기화를 보강했습니다.
+- **단순하고 깔끔한 앱 중심 워크플로우**: 외부 `.zip` 패키지 및 `C# Source`, `Guide` 탭을 제거하여 화면 보호기(`.scr`/`.exe`) 제작과 시스템 적용이 Windows 데스크톱 앱 내부에서만 완결되도록 정비했습니다.
 - **이중 모드 단일 바이너리(`*_OneClick.exe`)**: 앱에서 빌드한 `.exe`를 실행하면 자동으로 `%LOCALAPPDATA%\AhBiYout\Screensavers`에 `.scr`을 설치하고 Windows 레지스트리 및 `SystemParametersInfoW`로 **재부팅 없이 즉시 화면 보호기로 적용**합니다.
 
 ### 🔗 2) 출력 파일명 ↔ EXE 파일 속성 [파일 설명/제목] 자동 연동 & Pro 잠금
@@ -55,7 +56,7 @@
 
 ### 🔍 4) 화면 보호기 미작동 정밀 진단 및 Windows 전원 설정 연동
 - **전원 타이머 충돌 자동 감지 및 교정**: Windows 디스플레이 끄기 시간(`powercfg`)이 화면 보호기 대기 시간보다 짧아 화면 보호기가 실행되기 전에 모니터가 먼저 꺼지는 문제를 자동 진단하고 **원클릭 자동 교정**을 지원합니다.
-- **그룹 정책(GPO) 및 절전 방해 프로세스 감시**: 레지스트리 정책 차단 여부와 활성 디스플레이 점유 프로그램 목록을 실시간으로 점검합니다.
+- **그룹 정책(GPO) 해제 시도 및 절전 방해 프로세스 감시**: 레지스트리 정책 차단 여부를 점검하고(`HKCU` 즉시 삭제/`HKLM` UAC 승격 시도) 활성 디스플레이 점유 프로그램 목록 및 해결 안내를 제공합니다.
 - **1분 단위 대기 시간 세분화 & 전원 동기화**: `0분(즉시), 1, 2, 3, 5, 10, 15, 20, 30, 45, 60분` 단위로 정밀 선택할 수 있으며, `.bat` 스크립트 내보내기 시 전원 옵션 동기화까지 함께 포함할 수 있습니다.
 
 ### ⚡ 5) 원클릭 프로필 프리셋 & 시스템 `.scr` 자동 스캔
@@ -76,7 +77,7 @@
 > 블로그 작성 모드에서는 아래 영역에 실제 프로그램 캡처 이미지 또는 공식 앱 로고(`Windows Screensaver Setup Generator.png`)를 업로드하여 배치해 주세요.
 
 - **[그림 1] 메인 컴팩트 화면 (3-탭 UI & 현재 Windows 상태 카드)**
-  - 상단: 프로그램 타이틀, `[화면 보호기 만들기]`, `[DLL Core]`, 버전 배지(`v1.4.8`), `KO/EN` 전환
+  - 상단: 프로그램 타이틀, `[화면 보호기 만들기]`, `[DLL Core]`, 버전 배지(`v1.4.12`), `KO/EN` 전환
   - 탭 1 (`설정 & 프리셋`): 원클릭 프리셋, 시스템 `.scr` 선택 및 미리보기 테스트, 대기 시간(1분 단위), 암호 보호 설정
   - 탭 2 (`진단 & 전원`): 미작동 원인 진단 리포트(전원 타이머 충돌·GPO·절전 방해 요청) 및 원클릭 교정
   - 탭 3 (`배치 스크립트`): CRLF + UTF-8 호환 `.bat` 실시간 코드 미리보기 및 저장/적용
@@ -91,21 +92,21 @@
 
 공식 배포본은 불필요한 문서나 압축 포터블 파일을 제외한 **Inno Setup 표준 개별파일 인스톨러**로 제공됩니다.
 
-- **공식 설치 파일**: `화면보호기설정_Installer_v1.4.8.exe`
+- **공식 설치 파일**: `화면보호기설정_Installer_v1.4.12.exe`
 - **다운로드 경로 (GitHub Releases)**: [https://github.com/AhBiYout-all/screensavergenerator/releases/latest](https://github.com/AhBiYout-all/screensavergenerator/releases/latest)
 - **배포 라이선스**: 무료 프리웨어 (개인 및 기업 모두 무료 사용 가능)
 - **설치 및 배포 편의 기능**:
   - 기존 버전이 설치되어 있으면 삭제 후 재설치 또는 덮어쓰기 선택 안내
   - 기업/전산실 무인 배포(`/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`) 완벽 지원
-  - 설치 단계에서 Windows 방화벽 규칙(`화면보호기설정`, `화면보호기설정 v1.4.8`) 사전 조용히 자동 등록 및 제거 시 자동 정리
+  - 설치 단계에서 Windows 방화벽 규칙(`화면보호기설정`, `화면보호기설정 v1.4.12`) 사전 조용히 자동 등록 및 제거 시 자동 정리
 
 ---
 
 ## 6. 버전정보
 
-- **현재 최신 버전**: `v1.4.8` (Semantic Versioning: `MAJOR.MINOR.PATCH` 중 `PATCH` 업데이트)
-- **파일 버전 / 제품 버전**: `1.4.8.0` / `1.4.8`
-- **릴리스 일자**: `2026-12-07`
+- **현재 최신 버전**: `v1.4.12` (Semantic Versioning: `MAJOR.MINOR.PATCH` 중 `PATCH` 업데이트)
+- **파일 버전 / 제품 버전**: `1.4.12.0` / `1.4.12`
+- **릴리스 일자**: `2026-12-08`
 - **내장 네이티브 엔진**: `ScreensaverCore.dll` (v1.2.0 Win32 C-ABI, 0.08ms 원자적 레지스트리 적용)
 - **실시간 업데이트**: 앱 실행 시 GitHub Releases API를 통해 새 버전을 자동 확인하고 팝업으로 안내
 
@@ -134,7 +135,19 @@
 
 ## 9. 전체 업데이트 (이전 기록 포함 · 기능 개선 중심)
 
-> 패치노트(`v1.0.0 ~ v1.4.8`)를 기준으로 실제 **기능 개선 및 신규 도입 사항**만 정리한 전체 히스토리입니다.
+> 패치노트(`v1.0.0 ~ v1.4.12`)를 기준으로 실제 **기능 개선 및 신규 도입 사항**만 정리한 전체 히스토리입니다.
+
+- **v1.4.12 (2026-12-08)**
+  - 상단 헤더 우측 `DLL` 버튼 제거로 `.scr 제작` · `KO/EN` 중심의 간결한 헤더 구성
+
+- **v1.4.11 (2026-12-08)**
+  - 메인 하단 푸터 `개발자 · 저작권` 중복 문구 정리(`개발·저작권: AhBiYout`)
+
+- **v1.4.10 (2026-12-08)**
+  - `진단 & 전원` 탭 미작동 진단 후 오류 수정 확대(꺼짐 `[지금 켜기]`, 타이머 충돌 `[원클릭 자동 교정]`, GPO `[정책 해제 시도]`, 절전 방해 안내 및 `[진단 오류 일괄 수정]`) 및 Vite 개발 서버 리버스 프록시 호스트 차단 해결
+
+- **v1.4.9 (2026-12-07)**
+  - 앱 푸터·모달·HTML 메타·배치 스크립트·빌드/푸시 파이프라인 전반의 제작자(`AhBiYout`)·저작권(`AhBiYout`)·소속회사(`(주)청운정보시스템`)·공식 구글 블로그·GitHub 저장소 안내 표기 일원화
 
 - **v1.4.8 (2026-12-07)**
   - Tauri v2 NPM/Rust 패키지 마이너 버전 일치 고정(`~2.11.1`)으로 GitHub Actions 자동 빌드 호환성 확보
@@ -214,17 +227,17 @@ Windows11, Windows10, 화면보호기, 화면보호기설정, 화면보호기만
 아래 HTML 코드를 그대로 복사하여 구글 블로그(Blogger) 글쓰기 화면 좌측 상단의 **[HTML 보기(HTML view)]**에 붙여넣으세요.
 
 ```html
-<!-- Windows 화면 보호기 설정 관리자 v1.4.8 구글 블로그 HTML 원고 -->
+<!-- Windows 화면 보호기 설정 관리자 v1.4.12 구글 블로그 HTML 원고 -->
 <!-- 1. 제목 (블로그 제목 입력란에 복사하여 입력하세요)
-[Windows 10/11] 원클릭 EXE 화면 보호기 앱 내 빌드·즉시 적용 & 시계 5종 스튜디오 무료 배포 (v1.4.8)
+[Windows 10/11] 원클릭 EXE 화면 보호기 앱 내 빌드·즉시 적용 & 시계 5종 스튜디오 무료 배포 (v1.4.12)
 -->
 
 <div style="font-family: 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif; color: #1e293b; line-height: 1.75; max-width: 820px; margin: 0 auto; font-size: 15.5px;">
 
   <!-- 1. 제목 배너 -->
   <div style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #ffffff; padding: 28px 24px; border-radius: 14px; margin-bottom: 28px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);">
-    <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #93c5fd; margin-bottom: 8px; text-transform: uppercase;">WINDOWS 10 / 11 UTILITIES &bull; v1.4.8 RELEASE</div>
-    <h2 style="margin: 0 0 10px 0; font-size: 22px; font-weight: 800; line-height: 1.35; color: #ffffff;">Windows 화면 보호기 설정 관리자 &amp; .scr/.exe 스튜디오 v1.4.8</h2>
+    <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #93c5fd; margin-bottom: 8px; text-transform: uppercase;">WINDOWS 10 / 11 UTILITIES &bull; v1.4.12 RELEASE</div>
+    <h2 style="margin: 0 0 10px 0; font-size: 22px; font-weight: 800; line-height: 1.35; color: #ffffff;">Windows 화면 보호기 설정 관리자 &amp; .scr/.exe 스튜디오 v1.4.12</h2>
     <p style="margin: 0; font-size: 14px; color: #cbd5e1;">앱 전용 원클릭 EXE 빌드·적용 · 출력 파일명/파일 속성 연동 · 안정성 심층 점검 &amp; 시계 5종</p>
   </div>
 
@@ -232,7 +245,7 @@ Windows11, Windows10, 화면보호기, 화면보호기설정, 화면보호기만
   <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; margin: 28px 0 14px 0;">본문 (소개 및 추천 대상)</h3>
   <p style="margin: 0 0 14px 0;">안녕하세요! <strong>AhBiYout</strong>입니다.</p>
   <p style="margin: 0 0 14px 0;">회사나 학교, 연구실 등 여러 대의 Windows PC를 관리할 때 <strong>보안 규정 준수(자리 비움 시 화면 보호기 작동 및 비밀번호 잠금)</strong>는 기본입니다. 하지만 Windows 11에서는 화면 보호기 메뉴를 찾기도 어렵고, 설정을 켜두더라도 <strong>디스플레이 끄기 전원 타이머 충돌, 그룹 정책(GPO) 제한, 절전 방해 프로그램</strong> 때문에 화면 보호기가 작동하지 않는 경우가 빈번합니다.</p>
-  <p style="margin: 0 0 18px 0;">이번 <strong>Windows 화면 보호기 설정 관리자 v1.4.8</strong>에서는 코드 전반의 심층 점검을 통해 <strong>숫자 시작 출력명 C# 컴파일 보정, 전체화면 미리보기 ESC 전역 종료, 원클릭 EXE 적용 후 상단 상태 바 즉시 동기화, Rust 백엔드 안정성 보강</strong>과 <strong>Tauri v2 패키지 버전 일치 고정</strong>을 완료했으며, <strong>앱 안에서 바로 만들고 적용하는 스튜디오 경험</strong>을 더욱 안정적으로 제공합니다.</p>
+  <p style="margin: 0 0 18px 0;">이번 <strong>Windows 화면 보호기 설정 관리자 v1.4.12</strong>에서는 제작자 및 공식 채널 표기 일원화와 함께 코드 전반의 심층 점검을 통해 <strong>숫자 시작 출력명 C# 컴파일 보정, 전체화면 미리보기 ESC 전역 종료, 원클릭 EXE 적용 후 상단 상태 바 즉시 동기화, Rust 백엔드 안정성 보강</strong> 및 <strong>Tauri v2 패키지 버전 일치 고정</strong>을 완료해 더욱 안정적으로 제공합니다.</p>
 
   <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 20px; margin-bottom: 26px;">
     <div style="font-weight: 700; color: #1e3a8a; margin-bottom: 10px; font-size: 15px;">💡 이런 분들께 적극 추천합니다</div>
@@ -245,12 +258,12 @@ Windows11, Windows10, 화면보호기, 화면보호기설정, 화면보호기만
   </div>
 
   <!-- 3. 업데이트 -->
-  <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; margin: 28px 0 14px 0;">업데이트 (v1.4.8 핵심 개선)</h3>
+  <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; margin: 28px 0 14px 0;">업데이트 (v1.4.12 핵심 개선)</h3>
 
   <div style="border: 1px solid #a7f3d0; background-color: #ecfdf5; border-radius: 10px; padding: 16px 18px; margin-bottom: 14px;">
-    <div style="font-weight: 700; color: #047857; font-size: 15.5px; margin-bottom: 6px;">🛡️ 심층 안정성 개선 · 앱 전용 빌드·적용 &amp; 파일 속성 연동</div>
+    <div style="font-weight: 700; color: #047857; font-size: 15.5px; margin-bottom: 6px;">🛡️ 공식 채널 정합성 통일 · 심층 안정성 개선 &amp; 파일 속성 연동</div>
     <ul style="margin: 0; padding-left: 18px; color: #1e293b; font-size: 14.5px;">
-      <li><strong>심층 오류 수정 (v1.4.7 ~ v1.4.8)</strong>: Tauri v2 NPM/Rust 패키지 마이너 버전 고정(<code>~2.11.1</code>)으로 빌드 호환성을 확보하고, 숫자 시작 출력명의 C# 네임스페이스 오류(<code>Scr_</code> 접두사) 보정, 전체화면 미리보기 <code>ESC</code> 전역 종료, 원클릭 EXE 적용 후 상단 상태 바 즉시 갱신, 커스텀 경로 프리셋 복원 및 Rust 백엔드 안전성 강화를 적용했습니다.</li>
+      <li><strong>공식 채널 일원화 및 심층 수정 (v1.4.7 ~ v1.4.12)</strong>: 앱 UI·모달·HTML·배치·빌드 스크립트 전반에 공식 개발자(<code>AhBiYout</code>)·저작권·소속회사(<code>(주)청운정보시스템</code>)·공식 블로그·GitHub 경로를 통일하고, Tauri v2 패키지 버전 고정(<code>~2.11.1</code>), 숫자 시작 출력명 <code>Scr_</code> 네임스페이스 보정, 전체화면 <code>ESC</code> 전역 종료, 원클릭 EXE 적용 후 상단 상태 바 즉시 갱신 및 Rust 백엔드 안전성 강화를 적용했습니다.</li>
       <li><strong>앱 전용 제작·적용 단일화</strong>: 외부 <code>.zip</code> 패키지 및 <code>C# Source</code>·<code>Guide</code> 탭 없이 Windows 데스크톱 앱 내부에서만 직접 빌드·적용하도록 단순화했습니다.</li>
       <li><strong>출력 파일명 실시간 연동</strong>: 스튜디오에서 출력 파일명을 수정하면 EXE 파일 속성(자세히)의 <strong>파일 설명 / 제목(<code>AssemblyTitle</code>)</strong>이 즉시 자동 동기화되어 컴파일됩니다.</li>
       <li><strong>원클릭 EXE 자동 설치·적용</strong>: <code>*_OneClick.exe</code> 실행 시 <code>%LOCALAPPDATA%\AhBiYout\Screensavers\*.scr</code> 설치 및 <code>SystemParametersInfoW</code> 즉시 활성화</li>
@@ -269,7 +282,7 @@ Windows11, Windows10, 화면보호기, 화면보호기설정, 화면보호기만
   <div style="border: 1px solid #e2e8f0; background-color: #ffffff; border-radius: 10px; padding: 16px 18px; margin-bottom: 26px;">
     <div style="font-weight: 700; color: #0f172a; font-size: 15.5px; margin-bottom: 6px;">⚡ 미작동 진단·전원 연동 &amp; 원클릭 프리셋 + 3-탭 컴팩트 UI</div>
     <ul style="margin: 0; padding-left: 18px; color: #334155; font-size: 14.5px;">
-      <li><strong>전원 타이머 충돌 자동 교정</strong>, 그룹 정책(GPO) 점검, <code>powercfg /requests</code> 절전 방해 감시 지원</li>
+      <li><strong>전원 타이머 충돌 자동 교정 &amp; 진단 오류 일괄 수정</strong>, 그룹 정책(GPO) 점검 및 해제 시도(<code>HKCU</code>/<code>HKLM</code>), <code>powercfg /requests</code> 절전 방해 감시 및 해결 안내 지원</li>
       <li><strong>보안 업무 / OLED 번인 방지 / 발표·시연 모드</strong> 프리셋 및 <code>System32</code> / <code>SysWOW64</code> <code>.scr</code> 자동 스캔</li>
     </ul>
   </div>
@@ -280,7 +293,7 @@ Windows11, Windows10, 화면보호기, 화면보호기설정, 화면보호기만
 
   <div style="background: #0f172a; color: #e2e8f0; border-radius: 12px; padding: 18px; margin-bottom: 26px; border: 1px solid #334155;">
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; padding-bottom: 10px; margin-bottom: 14px; font-size: 13px;">
-      <strong style="color: #ffffff;">🖥️ 화면 보호기 설정 관리자 v1.4.8 (600px Compact UI)</strong>
+      <strong style="color: #ffffff;">🖥️ 화면 보호기 설정 관리자 v1.4.12 (600px Compact UI)</strong>
       <span style="color: #60a5fa; font-weight: 600;">[✨ .scr/.exe 만들기] &bull; [💎 DLL Core] &bull; [KO/EN]</span>
     </div>
     <div style="background: #1e293b; border-radius: 8px; padding: 10px 14px; font-size: 12.5px; margin-bottom: 12px; color: #93c5fd;">
@@ -300,8 +313,8 @@ Windows11, Windows10, 화면보호기, 화면보호기설정, 화면보호기만
   <!-- 5. 다운로드 -->
   <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; margin: 28px 0 14px 0;">다운로드</h3>
   <div style="background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%); border: 1px solid #bfdbfe; border-radius: 12px; padding: 20px; margin-bottom: 26px;">
-    <p style="margin: 0 0 10px 0;"><strong>공식 인스톨러:</strong> <code>화면보호기설정_Installer_v1.4.8.exe</code> (Inno Setup 개별 파일 설치, 무료 프리웨어)</p>
-    <p style="margin: 0 0 14px 0; font-size: 14px; color: #334155;">• 기존 설치 감지 시 삭제/덮어쓰기 안내 · 무인 설치(<code>/VERYSILENT /SUPPRESSMSGBOXES /NORESTART</code>) 지원<br/>• 설치 단계에서 Windows 방화벽 규칙(<code>화면보호기설정</code> / <code>화면보호기설정 v1.4.8</code>) 사전 조용히 자동 등록</p>
+    <p style="margin: 0 0 10px 0;"><strong>공식 인스톨러:</strong> <code>화면보호기설정_Installer_v1.4.12.exe</code> (Inno Setup 개별 파일 설치, 무료 프리웨어)</p>
+    <p style="margin: 0 0 14px 0; font-size: 14px; color: #334155;">• 기존 설치 감지 시 삭제/덮어쓰기 안내 · 무인 설치(<code>/VERYSILENT /SUPPRESSMSGBOXES /NORESTART</code>) 지원<br/>• 설치 단계에서 Windows 방화벽 규칙(<code>화면보호기설정</code> / <code>화면보호기설정 v1.4.12</code>) 사전 조용히 자동 등록</p>
     <a href="https://github.com/AhBiYout-all/screensavergenerator/releases/latest" target="_blank" rel="noopener noreferrer" style="display: inline-block; background-color: #2563eb; color: #ffffff; text-decoration: none; font-weight: 700; padding: 11px 22px; border-radius: 8px; font-size: 14.5px;">⬇️ GitHub Releases 최신 버전 다운로드</a>
   </div>
 
@@ -311,11 +324,11 @@ Windows11, Windows10, 화면보호기, 화면보호기설정, 화면보호기만
     <tbody>
       <tr style="background-color: #f8fafc;">
         <th style="text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; width: 32%; color: #0f172a;">제품 버전 / 파일 버전</th>
-        <td style="padding: 10px 14px; border: 1px solid #e2e8f0;"><strong>v1.4.8</strong> (File Version: 1.4.8.0)</td>
+        <td style="padding: 10px 14px; border: 1px solid #e2e8f0;"><strong>v1.4.12</strong> (File Version: 1.4.12.0)</td>
       </tr>
       <tr>
         <th style="text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; color: #0f172a;">릴리스 날짜</th>
-        <td style="padding: 10px 14px; border: 1px solid #e2e8f0;">2026-12-07</td>
+        <td style="padding: 10px 14px; border: 1px solid #e2e8f0;">2026-12-08</td>
       </tr>
       <tr style="background-color: #f8fafc;">
         <th style="text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; color: #0f172a;">버전 관리 체계</th>
@@ -349,8 +362,12 @@ Windows11, Windows10, 화면보호기, 화면보호기설정, 화면보호기만
   <!-- 9. 전체 업데이트 (기능 개선 중심) -->
   <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; margin: 28px 0 14px 0;">전체 업데이트 (기능 개선 히스토리)</h3>
   <details open style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 18px; background-color: #ffffff; margin-bottom: 26px;">
-    <summary style="font-weight: 700; cursor: pointer; color: #0f172a; margin-bottom: 10px;">전체 버전 기능 개선 이력 보기 (v1.0.0 ~ v1.4.8)</summary>
+    <summary style="font-weight: 700; cursor: pointer; color: #0f172a; margin-bottom: 10px;">전체 버전 기능 개선 이력 보기 (v1.0.0 ~ v1.4.12)</summary>
     <ul style="margin: 8px 0 0 0; padding-left: 18px; color: #334155; font-size: 14px;">
+      <li style="margin-bottom: 8px;"><strong>v1.4.12 (2026-12-08)</strong>: 상단 헤더 우측 <code>DLL</code> 버튼 제거로 헤더 UI 간소화</li>
+      <li style="margin-bottom: 8px;"><strong>v1.4.11 (2026-12-08)</strong>: 메인 하단 푸터 개발자·저작권 중복 문구 간소화(<code>개발·저작권: AhBiYout</code>)</li>
+      <li style="margin-bottom: 8px;"><strong>v1.4.10 (2026-12-08)</strong>: <code>진단 &amp; 전원</code> 탭 진단 후 원클릭 오류 수정 확대(꺼짐 <code>[지금 켜기]</code>, 타이머 충돌 <code>[원클릭 자동 교정]</code>, GPO <code>[정책 해제 시도]</code>, 절전 방해 안내 및 <code>[진단 오류 일괄 수정]</code>) 및 Vite 개발 서버 호스트 차단 수정</li>
+      <li style="margin-bottom: 8px;"><strong>v1.4.9 (2026-12-07)</strong>: 앱 UI·모달·웹 메타·배치·빌드 스크립트 전반의 공식 제작자(<code>AhBiYout</code>)·저작권·소속회사(<code>(주)청운정보시스템</code>)·공식 블로그·GitHub 저장소 안내 표기 일원화</li>
       <li style="margin-bottom: 8px;"><strong>v1.4.8 (2026-12-07)</strong>: Tauri v2 NPM/Rust 패키지 마이너 버전 일치 고정(<code>~2.11.1</code>)으로 GitHub Actions 자동 빌드 호환성 확보</li>
       <li style="margin-bottom: 8px;"><strong>v1.4.7 (2026-12-07)</strong>: 숫자 시작 출력명 C# 네임스페이스 오류 수정, 전체화면 미리보기 <code>ESC</code> 전역 종료 보정, 원클릭 EXE 적용 후 상단 상태 바 즉시 동기화, 커스텀 경로 프리셋 복원 및 Rust 백엔드 안정성 강화</li>
       <li style="margin-bottom: 8px;"><strong>v1.4.6 (2026-12-07)</strong>: GitHub 저장소 클린 유지(<code>.gitignore</code> 전면 개편 및 푸시 스크립트 업로드 제외) 및 Windows 전용 인스톨러 CI/CD 릴리스 파이프라인 최적화</li>

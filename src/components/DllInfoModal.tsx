@@ -1,7 +1,15 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Cpu, X, ShieldCheck, Zap, Terminal, Code2, AlertCircle, CheckCircle2, Layers } from 'lucide-react';
+import { Cpu, X, ShieldCheck, Zap, Terminal, Code2, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { Language } from '../i18n';
+import {
+  BLOG_URL,
+  COMPANY_NAME,
+  COMPANY_URL,
+  DEVELOPER_GIT_USER,
+  DEVELOPER_NAME,
+  GITHUB_PROFILE_URL,
+} from '../version';
 
 interface DllInfoModalProps {
   isOpen: boolean;
@@ -123,10 +131,18 @@ export const DllInfoModal: React.FC<DllInfoModalProps> = ({ isOpen, onClose, lan
           </div>
 
           {/* Footer */}
-          <div className="p-3 bg-neutral-50 border-t border-neutral-200 flex justify-end shrink-0">
+          <div className="px-4 py-3 bg-neutral-50 border-t border-neutral-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div className="text-[10.5px] text-neutral-500 leading-snug">
+              <div>
+                {isEn ? 'Developer & Copyright' : '개발자 · 저작권'}: <strong className="text-neutral-700">{DEVELOPER_NAME}</strong> ({DEVELOPER_GIT_USER}) · {COMPANY_NAME}
+              </div>
+              <div className="truncate font-mono text-[10px] text-neutral-400">
+                {COMPANY_URL} · {BLOG_URL} · {GITHUB_PROFILE_URL}
+              </div>
+            </div>
             <button
               onClick={onClose}
-              className="px-4 py-2 bg-neutral-900 hover:bg-neutral-800 text-white rounded-lg font-medium text-xs transition-colors"
+              className="px-4 py-2 bg-neutral-900 hover:bg-neutral-800 text-white rounded-lg font-medium text-xs transition-colors shrink-0 cursor-pointer"
             >
               {isEn ? 'Close' : '닫기'}
             </button>

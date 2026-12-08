@@ -189,6 +189,15 @@ export async function setDisplayOffTimeoutBridge(
     : `웹 시뮬레이션: 디스플레이 끄기 시간이 ${minutes}분으로 동기화되었습니다.`;
 }
 
+export async function clearGpoPolicyBridge(): Promise<string> {
+  if (isTauriEnvironment()) {
+    const { invoke } = await import('@tauri-apps/api/core');
+    return await invoke<string>('clear_gpo_policy');
+  }
+
+  return '웹 시뮬레이션: 그룹 정책(GPO) 차단 시뮬레이션이 해제되었습니다.';
+}
+
 export async function compileScrDirectBridge(
   csSource: string,
   outputName: string,

@@ -5,6 +5,49 @@
 > **소속회사**: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr)) | **공식 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)  
 > **GitHub 저장소**: [https://github.com/AhBiYout-all](https://github.com/AhBiYout-all) ([screensavergenerator](https://github.com/AhBiYout-all/screensavergenerator))
 
+## 📅 2026-12-08: v1.4.12 상단 헤더 `DLL` 버튼 제거 및 UI 정리
+
+### 1. 작업 개요
+- **상단 헤더 버튼 제거 (`src/App.tsx`)**:
+  - 상단 헤더 우측 액션 영역(`header > div:nth-of-type(2) > button:nth-of-type(1)`)의 `DLL` 버튼 및 연결된 `showDllModal` 상태·`DllInfoModal`·`Cpu` 임포트를 제거했습니다.
+- **버전 관리 및 문서 동기화 (`v1.4.12`)**:
+  - `package.json`, `package-lock.json`, `src/version.ts`, `tauri.conf.json`, `Cargo.toml`, `screensavergenerator-setup.iss`, `scripts/*` 및 `docs/` 문서를 `v1.4.12`로 동기화했습니다.
+
+---
+
+## 📅 2026-12-08: v1.4.11 하단 푸터 개발자·저작권 중복 문구 정리
+
+### 1. 작업 개요
+- **메인 하단 푸터 문구 정리 (`src/App.tsx`, `src/i18n.ts`)**:
+  - 하단 푸터에서 `AhBiYout` 및 `(AhBiYout-all)`이 중복 노출되던 `개발자: AhBiYout (AhBiYout-all) · 저작권: AhBiYout` 표기를 `개발·저작권: AhBiYout`(`Dev & Copyright: AhBiYout`)으로 통합 정리하고 미사용 `DEVELOPER_GIT_USER` 임포트를 제거했습니다.
+- **버전 관리 및 문서 동기화 (`v1.4.11`)**:
+  - `package.json`, `package-lock.json`, `src/version.ts`, `tauri.conf.json`, `Cargo.toml`, `screensavergenerator-setup.iss`, `scripts/*` 및 `docs/` 문서를 `v1.4.11`로 동기화했습니다.
+
+---
+
+## 📅 2026-12-08: v1.4.10 미작동 진단 후 오류 수정 확대 및 개발 서버 호스트 차단 해결
+
+### 1. 작업 개요
+- **미작동 진단 후 자동 오류 수정 기능 고도화 (`src-tauri/src/lib.rs`, `src/services/platformBridge.ts`, `src/hooks/useScreensaver.ts`, `src/App.tsx`, `src/i18n.ts`)**:
+  - Rust 백엔드에 `clear_gpo_policy` 커맨드를 신설해 `HKCU` 정책 제한 키를 즉시 제거하고, `HKLM` 정책이 남아 있을 때 UAC 승격으로 해제를 시도한 뒤 결과를 반환하도록 구현했습니다(미사용 변수 `ps_cmd` 제거 포함).
+  - 프론트엔드에 `autoFixEnableScreensaver`, `autoFixGpoPolicy`, `autoFixWakeLocks`, `autoFixAllIssues`를 추가하고, `진단 & 전원` 탭에서 화면 보호기 꺼짐(`!isActive`), 전원 타이머 충돌, GPO 정책 차단, 절전 방해 요청 각각에 수정/안내 버튼과 상단 `[진단 오류 일괄 수정]` 버튼을 배치했습니다.
+- **Vite 개발 서버 미기동/프록시 차단 수정 (`vite.config.ts`)**:
+  - `server.host: '0.0.0.0'` 및 `server.allowedHosts: true`를 설정해 리버스 프록시 도메인 요청 시 Vite 6.2가 `403 Forbidden`을 반환하던 문제를 수정했습니다.
+- **버전 관리 및 문서 동기화 (`v1.4.10`)**:
+  - `package.json`, `package-lock.json`, `src/version.ts`, `tauri.conf.json`, `Cargo.toml`, `screensavergenerator-setup.iss`, `scripts/*` 및 `docs/` 전체 문서를 `v1.4.10`으로 동기화했습니다.
+
+---
+
+## 📅 2026-12-07: v1.4.9 제작자 및 공식 채널 안내 전방위 정합성 통일
+
+### 1. 작업 개요
+- **UI·모달·웹 메타 정합성 통일 (`src/App.tsx`, `src/i18n.ts`, `src/components/DllInfoModal.tsx`, `src/components/UpdateModal.tsx`, `index.html`, `src/utils/scrGenerator.ts`)**:
+  - 앱 하단 푸터, 업데이트 알림 모달, DLL 기술 명세 모달, `index.html` 및 HTML5 내보내기 메타 태그에 개발자(`AhBiYout` / `AhBiYout-all`), 저작권(`AhBiYout`), 소속회사(`(주)청운정보시스템` / `https://www.cisnet.co.kr`), 공식 구글 블로그(`https://ahbiyoutvibe.blogspot.com/`), GitHub 저장소(`https://github.com/AhBiYout-all`)를 빠짐없이 일원화했습니다.
+- **배치·빌드·푸시 스크립트 및 문서 동기화 (`src/hooks/useScreensaver.ts`, `scripts/*`, `native/ScreensaverCore/build_dll.bat`, `docs/*`)**:
+  - 생성 `.bat` 스크립트 출력 문구와 `build.bat`, `build_dll.bat`, GitHub 푸시 스크립트 배너를 공식 채널 정보로 정비하고 `package.json` `1.4.9` 기준 전체 버전 및 `docs/` 문서를 동기화했습니다.
+
+---
+
 ## 📅 2026-12-07: v1.4.8 GitHub Actions Tauri v2 NPM/Rust 마이너 버전 불일치 오류 수정
 
 ### 1. 작업 개요

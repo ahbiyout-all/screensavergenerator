@@ -7,6 +7,7 @@ import {
   SystemDiagnosticsReport,
 } from '../types/system';
 import {
+  clearGpoPolicyBridge,
   diagnoseSystemBridge,
   fetchSystemSettings,
   getSimulatedDisplayOffMinutes,
@@ -87,14 +88,19 @@ export function useScreensaver(language: Language = 'ko') {
   }, []);
 
   const refreshDiagnostics = useCallback(
-    async (overrideActive?: boolean, overrideTimeout?: number) => {
+    async (
+      overrideActive?: boolean,
+      overrideTimeout?: number,
+      overrideSimGpo?: boolean,
+      overrideSimWake?: boolean,
+    ) => {
       setIsDiagnosing(true);
       try {
         const report = await diagnoseSystemBridge({
           isActive: overrideActive ?? isActive,
           timeoutMinutes: overrideTimeout ?? timeoutMinutes,
-          simGpoBlocked,
-          simWakeLock,
+          simGpoBlocked: overrideSimGpo ?? simGpoBlocked,
+          simWakeLock: overrideSimWake ?? simWakeLock,
         });
         setDiagnostics(report);
         setDisplayOffMinutes(report.displayOffMinutes);
@@ -350,7 +356,8 @@ export function useScreensaver(language: Language = 'ko') {
       script += `)\r\n\r\n`;
       script += `echo Done! Screensaver settings have been applied immediately.\r\n\r\n`;
       script += `echo Automatically closing in 10 seconds... (Close this window to exit now)\r\n\r\n`;
-      script += `echo AhBiYout ^& Cisnet.co.kr \r\n\r\n`;
+      script += `echo Developer: AhBiYout / Copyright: AhBiYout / Company: (주)청운정보시스템 (https://www.cisnet.co.kr)\r\n`;
+      script += `echo Official Blog: https://ahbiyoutvibe.blogspot.com/ / GitHub: https://github.com/AhBiYout-all\r\n\r\n`;
       script += `timeout /t 10 >nul 2>&1 || ping 127.0.0.1 -n 11 >nul 2>&1\r\n\r\n`;
       script += `exit /b 0\r\n\r\n`;
     } else {
@@ -411,7 +418,8 @@ export function useScreensaver(language: Language = 'ko') {
       script += `)\r\n\r\n`;
       script += `echo 완료되었습니다. 설정이 즉시 적용되었습니다.\r\n\r\n`;
       script += `echo 10초후 자동으로 종료 됩니다. (종료하려면 창을 닫으세요)\r\n\r\n`;
-      script += `echo AhBiYout ^& Cisnet.co.kr \r\n\r\n`;
+      script += `echo 개발자: AhBiYout / 저작권: AhBiYout / 소속회사: (주)청운정보시스템 (https://www.cisnet.co.kr)\r\n`;
+      script += `echo 공식 구글 블로그: https://ahbiyoutvibe.blogspot.com/ / GitHub 저장소: https://github.com/AhBiYout-all\r\n\r\n`;
       script += `timeout /t 10 >nul 2>&1 || ping 127.0.0.1 -n 11 >nul 2>&1\r\n\r\n`;
       script += `exit /b 0\r\n\r\n`;
     }
@@ -633,6 +641,151 @@ export function useScreensaver(language: Language = 'ko') {
     }
   };
 
+  const autoFixGpoPolicy = async () => {
+    try {
+      const msg = await clearGpoPolicyBridge();
+      if (!isTauriEnvironment()) {
+        setSimGpoBlocked(false);
+        await refreshDiagnostics(isActive, timeoutMinutes, false, simWakeLock);
+      } else {
+        await refreshDiagnostics(isActive, timeoutMinutes);
+      }
+      showToast(msg);
+    } catch (err) {
+      showToast(String(err));
+    }
+  };
+
+  const autoFixEnableScreensaver = async () => {
+    const nextTimeout = timeoutMinutes > 0 ? timeoutMinutes : 10;
+    const targetScr = getEffectiveScreensaverTarget();
+    setIsActive(true);
+    if (timeoutMinutes === 0) {
+      setTimeoutMinutes(nextTimeout);
+    }
+    if (isTauriEnvironment()) {
+      try {
+        const { invoke } = await import('@tauri-apps/api/core');
+        const activeScript = [
+          '@echo off',
+          'chcp 65001 >nul',
+          'reg add "HKCU\\Control Panel\\Desktop" /v ScreenSaveActive /t REG_SZ /d 1 /f >nul',
+          targetScr !== 'scrnsave.scr'
+            ? `reg add "HKCU\\Control Panel\\Desktop" /v SCRNSAVE.EXE /t REG_SZ /d "${targetScr}" /f >nul`
+            : 'reg delete "HKCU\\Control Panel\\Desktop" /v SCRNSAVE.EXE /f >nul 2>&1',
+          `reg add "HKCU\\Control Panel\\Desktop" /v ScreenSaveTimeOut /t REG_SZ /d ${nextTimeout * 60} /f >nul`,
+          `reg add "HKCU\\Control Panel\\Desktop" /v ScreenSaverIsSecure /t REG_SZ /d ${isSecure ? '1' : '0'} /f >nul`,
+          'if exist "%~dp0ScreensaverCore.dll" (',
+          `  rundll32.exe "%~dp0ScreensaverCore.dll",ApplyScreensaverSettingsRundll32 "active=1;scr=${targetScr};timeout=${nextTimeout};secure=${isSecure ? '1' : '0'}"`,
+          '  exit /b 0',
+          ')',
+          'rundll32.exe user32.dll,UpdatePerUserSystemParameters',
+          'exit /b 0',
+        ].join('\r\n');
+        await invoke('apply_settings', { script: activeScript });
+        const settings = await invoke<NativeSystemSettings>('get_current_settings');
+        setSystemSettings(settings);
+        await refreshDiagnostics(true, nextTimeout);
+        showToast(
+          language === 'en'
+            ? 'Screensaver enabled and applied.'
+            : '화면 보호기를 켜고 시스템에 즉시 반영했습니다.',
+        );
+      } catch (err) {
+        showToast(String(err));
+      }
+    } else {
+      const nextSim: NativeSystemSettings = {
+        is_active: true,
+        screensaver: targetScr,
+        screensaver_path: targetScr,
+        timeout_minutes: nextTimeout,
+        is_secure: isSecure,
+      };
+      saveSimulatedSystemSettings(nextSim);
+      setSystemSettings(nextSim);
+      await refreshDiagnostics(true, nextTimeout);
+      showToast(
+        language === 'en'
+          ? 'Web simulation: Screensaver enabled.'
+          : '웹 시뮬레이션: 화면 보호기가 활성화되었습니다.',
+      );
+    }
+  };
+
+  const autoFixWakeLocks = async () => {
+    if (!isTauriEnvironment()) {
+      setSimWakeLock(false);
+      await refreshDiagnostics(isActive, timeoutMinutes, simGpoBlocked, false);
+      showToast(
+        language === 'en'
+          ? 'Cleared simulated wake lock.'
+          : '웹 시뮬레이션 절전 방해 요청을 해제했습니다.',
+      );
+      return;
+    }
+    await refreshDiagnostics(isActive, timeoutMinutes);
+    showToast(
+      language === 'en'
+        ? 'Close active media/browser/presentation apps holding wake locks, then re-run diagnostics.'
+        : '절전 방해 프로세스(동영상·브라우저·발표 모드 등)를 종료한 뒤 진단을 다시 실행하세요.',
+    );
+  };
+
+  const autoFixAllIssues = async () => {
+    const actions: string[] = [];
+    let nextActive = isActive;
+    const nextTimeout = isActive ? timeoutMinutes : timeoutMinutes > 0 ? timeoutMinutes : 10;
+    let nextSimGpo = simGpoBlocked;
+    let nextSimWake = simWakeLock;
+
+    if (!isActive) {
+      await autoFixEnableScreensaver();
+      nextActive = true;
+      actions.push(language === 'en' ? 'Enabled screensaver' : '화면 보호기 켜기');
+    }
+
+    if (diagnostics?.hasTimeoutConflict || (displayOffMinutes > 0 && nextTimeout > 0 && displayOffMinutes <= nextTimeout)) {
+      const recommended = Math.max(nextTimeout + 5, 10);
+      try {
+        await setDisplayOffTimeoutBridge(recommended);
+        setDisplayOffMinutes(recommended);
+        setIncludePowerSync(true);
+        actions.push(language === 'en' ? `Display-off -> ${recommended}m` : `모니터 끄기 ${recommended}분`);
+      } catch (err) {
+        showToast(String(err));
+      }
+    }
+
+    if (diagnostics?.gpoBlocked) {
+      try {
+        await clearGpoPolicyBridge();
+        if (!isTauriEnvironment()) {
+          setSimGpoBlocked(false);
+          nextSimGpo = false;
+        }
+        actions.push(language === 'en' ? 'Cleared GPO policy' : 'GPO 제한 해제');
+      } catch (err) {
+        showToast(String(err));
+      }
+    }
+
+    if (!isTauriEnvironment() && (diagnostics?.wakeLocks.length || simWakeLock)) {
+      setSimWakeLock(false);
+      nextSimWake = false;
+      actions.push(language === 'en' ? 'Cleared wake lock' : '절전 방해 해제');
+    }
+
+    await refreshDiagnostics(nextActive, nextTimeout, nextSimGpo, nextSimWake);
+    if (actions.length > 0) {
+      showToast(
+        language === 'en'
+          ? `Fixed: ${actions.join(', ')}`
+          : `일괄 수정 완료: ${actions.join(', ')}`,
+      );
+    }
+  };
+
   const handleDisplayOffChange = async (minutes: number, applyNow = false) => {
     setDisplayOffMinutes(minutes);
     if (applyNow) {
@@ -671,6 +824,10 @@ export function useScreensaver(language: Language = 'ko') {
     isDiagnosing,
     refreshDiagnostics,
     autoFixTimeoutConflict,
+    autoFixGpoPolicy,
+    autoFixEnableScreensaver,
+    autoFixWakeLocks,
+    autoFixAllIssues,
     simGpoBlocked,
     setSimGpoBlocked,
     simWakeLock,

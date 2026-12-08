@@ -1,7 +1,49 @@
 # Windows 화면 보호기 설정 관리자 - 패치노트 (Patch Notes)
 
-> **Copyright © AhBiYout All rights reserved.**  
-> 개발자: AhBiYout | 소속회사: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr)) | 구글 블로그: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)
+> **Copyright © 2026 AhBiYout All rights reserved.**  
+> **개발자**: AhBiYout (GitHub: `AhBiYout-all`) | **저작권**: AhBiYout  
+> **GitHub 저장소**: [https://github.com/AhBiYout-all](https://github.com/AhBiYout-all) ([screensavergenerator](https://github.com/AhBiYout-all/screensavergenerator))  
+> **공식 구글 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/) | **소속회사**: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr))
+
+---
+
+## 📌 v1.4.12 (2026-12-08)
+
+### 🧹 상단 헤더 `DLL` 버튼 제거 및 UI 간소화
+- **상단 헤더 UI 정리 (`src/App.tsx`)**:
+  - 상단 헤더 우측 액션 영역의 `DLL` 버튼(`DllInfoModal` 호출 버튼)을 제거하여 헤더를 `.scr 제작` 및 `KO/EN` 언어 전환 중심으로 더욱 깔끔하게 정리했습니다. (`ScreensaverCore.dll` 네이티브 엔진 및 배치 스크립트 고속 분기는 내부적으로 변함없이 유지됩니다.)
+
+---
+
+## 📌 v1.4.11 (2026-12-08)
+
+### ✨ 하단 푸터 저작권 · 개발자 표기 중복 문구 정리
+- **메인 하단 푸터 문구 간소화 (`src/App.tsx`, `src/i18n.ts`)**:
+  - 기존 `개발자: AhBiYout (AhBiYout-all) · 저작권: AhBiYout`로 중복 표기되던 문구를 **`개발·저작권: AhBiYout`**(`EN: Dev & Copyright: AhBiYout`)으로 간결하게 통합 정리했습니다.
+  - 소속회사(`(주)청운정보시스템`), 공식 구글 블로그, GitHub 저장소(`AhBiYout-all/screensavergenerator`) 공식 채널 정보와 `Copyright © 2026 AhBiYout All rights reserved.` 툴팁은 그대로 유지됩니다.
+
+---
+
+## 📌 v1.4.10 (2026-12-08)
+
+### 🛠️ 미작동 진단 후 원클릭 오류 수정 확대 및 개발 서버 호스트 차단(`403`) 수정
+- **`진단 & 전원` 탭 진단 후 자동 오류 수정 전방위 확장 (`src-tauri/src/lib.rs`, `src/hooks/useScreensaver.ts`, `src/services/platformBridge.ts`, `src/App.tsx`, `src/i18n.ts`)**:
+  - **화면 보호기 비활성화 즉시 켜기 (`autoFixEnableScreensaver`)**: 진단 항목에 `화면 보호기 활성화 상태`를 추가하고, 꺼져 있을 경우 **`[지금 켜기]`** 버튼으로 즉시 활성화할 수 있습니다.
+  - **전원 타이머 충돌 자동 교정 (`autoFixTimeoutConflict`)**: 디스플레이 끄기 시간이 대기 시간보다 짧을 때 **`[원클릭 자동 교정]`**으로 `powercfg` 대기 시간을 자동 보정합니다.
+  - **그룹 정책(GPO) 차단 자동 해제 시도 (`clear_gpo_policy` / `autoFixGpoPolicy`)**: `HKCU\Software\Policies\Microsoft\Windows\Control Panel\Desktop` 제한 키를 즉시 제거하고, `HKLM` 정책이 남아 있을 경우 UAC 관리자 권한 승격을 시도해 **`[정책 해제 시도]`**를 수행합니다(권한 거절 시 조치 안내 표시).
+  - **절전 방해 요청 대응 (`autoFixWakeLocks`) & 일괄 수정 (`autoFixAllIssues`)**: 웹 시뮬레이션에서는 **`[시뮬레이션 해제]`**, 실제 Windows에서는 점유 프로세스 종료를 안내하는 **`[해결 방법 안내]`**를 제공하며, 수정 가능한 항목이 있을 때 상단 **`[진단 오류 일괄 수정]`** 버튼으로 한 번에 교정할 수 있습니다. 또한 `refreshDiagnostics`의 상태 오버라이드 인자 지원으로 웹 시뮬레이션 수정 시 stale closure를 제거했습니다.
+- **Vite 개발 서버 리버스 프록시 호스트 차단 수정 (`vite.config.ts`)**:
+  - Vite 6.2 `server` 설정에 `host: '0.0.0.0'` 및 `allowedHosts: true`를 명시하여 Cloud Run / 리버스 프록시 도메인 접속 시 발생하던 `HTTP 403 Forbidden` 개발 서버 기동·접속 차단 오류를 해결했습니다.
+
+---
+
+## 📌 v1.4.9 (2026-12-07)
+
+### 🏷️ 제작자 및 공식 채널 안내 전방위 정합성 통일
+- **앱 UI 및 모달 공식 채널 표기 일괄 정렬 (`src/App.tsx`, `src/i18n.ts`, `src/components/DllInfoModal.tsx`, `src/components/UpdateModal.tsx`, `index.html`)**:
+  - 메인 푸터, 업데이트 알림 모달(`UpdateModal`), 네이티브 DLL 상세 모달(`DllInfoModal`) 및 `index.html` 메타(`author`, `copyright`, `canonical`) 전반에 공식 제작자(`AhBiYout` / `AhBiYout-all`), 저작권(`AhBiYout`), 소속회사(`(주)청운정보시스템` · `https://www.cisnet.co.kr`), 공식 구글 블로그(`https://ahbiyoutvibe.blogspot.com/`), GitHub 저장소(`https://github.com/AhBiYout-all`) 정보를 일관되게 반영했습니다.
+- **배치 스크립트 · HTML5 내보내기 · 빌드/푸시 파이프라인 정합성 보강 (`src/hooks/useScreensaver.ts`, `src/utils/scrGenerator.ts`, `scripts/*`, `native/ScreensaverCore/build_dll.bat`)**:
+  - 생성되는 `.bat` 배치 스크립트 하단 안내, HTML5 화면 보호기 메타 태그, `build.bat`, `build_dll.bat`, 로컬 GitHub 푸시 스크립트 배너를 공식 제작자·소속회사·블로그·GitHub 정보로 일원화하고 `v1.4.9`로 버전을 동기화했습니다.
 
 ---
 

@@ -1,8 +1,9 @@
 # ScreensaverCore.dll - 순수 창작 네이티브 DLL 상세 명세서 (DLL Specification)
 
 > **Copyright © 2026 AhBiYout All rights reserved.**  
-> **개발자**: AhBiYout (Git: `AhBiYout-all`)  
-> **소속**: [https://www.cisnet.co.kr](https://www.cisnet.co.kr) | **공식 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)  
+> **개발자**: AhBiYout (GitHub: `AhBiYout-all`) | **저작권**: AhBiYout  
+> **GitHub 저장소**: [https://github.com/AhBiYout-all](https://github.com/AhBiYout-all) ([screensavergenerator](https://github.com/AhBiYout-all/screensavergenerator))  
+> **소속회사**: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr)) | **공식 구글 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)  
 > **프로젝트**: Windows 10/11 화면 보호기 설정 관리자 (`screensavergenerator`)  
 > **문서 버전**: v1.2.0 (2026-12-07)
 

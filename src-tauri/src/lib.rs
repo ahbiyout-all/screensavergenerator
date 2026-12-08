@@ -397,6 +397,73 @@ fn set_display_off_timeout(minutes: u32) -> Result<String, String> {
 }
 
 #[tauri::command]
+fn clear_gpo_policy() -> Result<String, String> {
+    #[cfg(target_os = "windows")]
+    {
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        let hkcu_key = "HKCU\\Software\\Policies\\Microsoft\\Windows\\Control Panel\\Desktop";
+        let hklm_key = "HKLM\\Software\\Policies\\Microsoft\\Windows\\Control Panel\\Desktop";
+        let values = ["ScreenSaveActive", "SCRNSAVE.EXE", "ScreenSaveTimeOut"];
+
+        let mut removed_hkcu = 0usize;
+        for val in values {
+            if query_desktop_reg(hkcu_key, val).is_some() {
+                let out = Command::new("reg")
+                    .args(["delete", hkcu_key, "/v", val, "/f"])
+                    .creation_flags(CREATE_NO_WINDOW)
+                    .output();
+                if let Ok(o) = out {
+                    if o.status.success() {
+                        removed_hkcu += 1;
+                    }
+                }
+            }
+        }
+
+        let mut hklm_remaining = Vec::new();
+        for val in values {
+            if query_desktop_reg(hklm_key, val).is_some() {
+                hklm_remaining.push(val);
+            }
+        }
+
+        if !hklm_remaining.is_empty() {
+            // Attempt UAC-elevated cleanup for HKLM policy keys
+            let elevated = Command::new("powershell")
+                .args([
+                    "-NoProfile",
+                    "-ExecutionPolicy",
+                    "Bypass",
+                    "-Command",
+                    "Start-Process -FilePath 'cmd.exe' -ArgumentList '/c reg delete \"HKLM\\Software\\Policies\\Microsoft\\Windows\\Control Panel\\Desktop\" /v ScreenSaveActive /f & reg delete \"HKLM\\Software\\Policies\\Microsoft\\Windows\\Control Panel\\Desktop\" /v SCRNSAVE.EXE /f & reg delete \"HKLM\\Software\\Policies\\Microsoft\\Windows\\Control Panel\\Desktop\" /v ScreenSaveTimeOut /f' -Verb RunAs -WindowStyle Hidden -Wait",
+                ])
+                .creation_flags(CREATE_NO_WINDOW)
+                .output();
+
+            let still_blocked = values.iter().any(|val| query_desktop_reg(hklm_key, val).is_some());
+            if still_blocked {
+                return Err(format!(
+                    "HKLM 시스템 그룹 정책({}) 해제를 위해 관리자 권한 승인이 필요합니다. 관리자 권한 CMD 또는 gpedit.msc에서 정책을 해제해 주세요.",
+                    hklm_remaining.join(", ")
+                ));
+            }
+            let _ = elevated;
+            return Ok("HKCU 및 HKLM 그룹 정책(GPO) 제한이 해제되었습니다.".to_string());
+        }
+
+        if removed_hkcu > 0 {
+            Ok(format!("사용자 그룹 정책(HKCU GPO) {}개 제한 항목을 해제했습니다.", removed_hkcu))
+        } else {
+            Ok("현재 차단된 그룹 정책(GPO) 항목이 없습니다.".to_string())
+        }
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        Err("Windows PC에서만 실제 그룹 정책(GPO)을 수정할 수 있습니다.".to_string())
+    }
+}
+
+#[tauri::command]
 fn compile_scr_direct(cs_source: String, output_name: String) -> Result<CompileScrResult, String> {
     #[cfg(target_os = "windows")]
     {
@@ -815,6 +882,7 @@ pub fn run() {
             pick_scr_file,
             diagnose_system,
             set_display_off_timeout,
+            clear_gpo_policy,
             compile_scr_direct,
             compile_one_click_exe
         ])

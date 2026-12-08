@@ -1,7 +1,38 @@
 # Windows 화면 보호기 설정 관리자 - 패치노트 (Patch Notes)
 
-> **Copyright © AhBiYout All rights reserved.**  
-> 개발자: AhBiYout | 소속회사: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr)) | 구글 블로그: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)
+> **Copyright © 2026 AhBiYout All rights reserved.**  
+> **개발자**: AhBiYout (GitHub: `AhBiYout-all`) | **저작권**: AhBiYout  
+> **GitHub 저장소**: [https://github.com/AhBiYout-all](https://github.com/AhBiYout-all) ([screensavergenerator](https://github.com/AhBiYout-all/screensavergenerator))  
+> **공식 구글 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/) | **소속회사**: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr))
+
+---
+
+## 📌 v1.4.12 (2026-12-08)
+
+### 🧹 상단 헤더 `DLL` 버튼 제거 및 UI 간소화
+- **헤더 액션 영역 정리 (`src/App.tsx`)**: 상단 헤더 우측의 `DLL` 버튼을 제거하여 `.scr 제작` · `KO/EN` 토글 중심으로 헤더를 단순화하고 `v1.4.12`로 버전을 동기화했습니다. (`ScreensaverCore.dll` 엔진 동작에는 영향 없음)
+
+---
+
+## 📌 v1.4.11 (2026-12-08)
+
+### ✨ 하단 푸터 개발자·저작권 중복 문구 정리
+- **푸터 문구 간소화 (`src/App.tsx`, `src/i18n.ts`)**: 하단 푸터에 중복 표기되던 `개발자: AhBiYout (AhBiYout-all) · 저작권: AhBiYout`을 **`개발·저작권: AhBiYout`**(`Dev & Copyright: AhBiYout`)으로 깔끔하게 통합 정리하고 `v1.4.11`로 버전을 동기화했습니다.
+
+---
+
+## 📌 v1.4.10 (2026-12-08)
+
+### 🛠️ 미작동 진단 후 원클릭 오류 수정 확대 및 개발 서버 호스트 차단 수정
+- **`진단 & 전원` 탭 자동 수정 확대**: 화면 보호기 활성화 상태 진단 + **`[지금 켜기]`**, 전원 타이머 충돌 **`[원클릭 자동 교정]`**, 그룹 정책(GPO) 차단 **`[정책 해제 시도]`**(`clear_gpo_policy` — `HKCU` 즉시 삭제 및 `HKLM` UAC 승격 시도), 절전 방해 요청 안내·해제(`autoFixWakeLocks`), 및 상단 **`[진단 오류 일괄 수정]`**(`autoFixAllIssues`)을 구현했습니다.
+- **개발 서버 프록시 호스트 허용 (`vite.config.ts`)**: `host: '0.0.0.0'` 및 `allowedHosts: true`를 추가해 리버스 프록시(`*.run.app`) 환경의 Vite 6.2 `403 Forbidden` 차단을 해결하고 `v1.4.10`으로 버전을 동기화했습니다.
+
+---
+
+## 📌 v1.4.9 (2026-12-07)
+
+### 🏷️ 제작자 및 공식 채널 안내 전방위 정합성 통일
+- **앱 UI · 모달 · 메타데이터 및 스크립트 일괄 정렬**: 메인 푸터, `UpdateModal`, `DllInfoModal`, `index.html`, HTML5 내보내기, 생성 `.bat` 하단 문구 및 `build.bat`/`build_dll.bat`/GitHub 푸시 스크립트 배너 전반에 공식 개발자(`AhBiYout`), 저작권(`AhBiYout`), 소속회사(`(주)청운정보시스템` / `https://www.cisnet.co.kr`), 공식 구글 블로그(`https://ahbiyoutvibe.blogspot.com/`), GitHub 저장소(`https://github.com/AhBiYout-all`) 정보를 일괄 통일하고 `v1.4.9`로 동기화했습니다.
 
 ---
 

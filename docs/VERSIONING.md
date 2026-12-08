@@ -1,7 +1,9 @@
 # 소프트웨어 버전 관리 규정 (Semantic Versioning Guide)
 
 > **Copyright © 2026 AhBiYout All rights reserved.**  
-> 개발자: AhBiYout (GitHub: `AhBiYout-all`) | 소속: [https://www.cisnet.co.kr](https://www.cisnet.co.kr) | 구글 블로그: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)
+> **개발자**: AhBiYout (GitHub: `AhBiYout-all`) | **저작권**: AhBiYout  
+> **GitHub 저장소**: [https://github.com/AhBiYout-all](https://github.com/AhBiYout-all) ([screensavergenerator](https://github.com/AhBiYout-all/screensavergenerator))  
+> **공식 구글 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/) | **소속회사**: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr))
 
 본 프로젝트는 **유의적 버전(Semantic Versioning 2.0.0, MAJOR.MINOR.PATCH)** 표준 명세를 준수하여 코드 변경 규모에 따라 버전을 3단계로 명확히 분리하여 관리합니다.
 

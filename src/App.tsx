@@ -2,14 +2,13 @@ import React, { useState } from 'react';
 import {
   Monitor, Download, Copy, Check, Shield, Clock, FileCode2, Upload,
   Trash2, Loader2, Info, AlertTriangle, ExternalLink, Sparkles,
-  RefreshCw, Play, Cpu, Activity, CheckCircle2, ShieldAlert,
+  RefreshCw, Play, Activity, CheckCircle2, ShieldAlert,
   BookmarkPlus, FolderOpen, Zap
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Toggle } from './components/Toggle';
 import { LanguageSwitch } from './components/LanguageSwitch';
 import { UpdateModal } from './components/UpdateModal';
-import { DllInfoModal } from './components/DllInfoModal';
 import { ScrMakerModal } from './components/ScrMakerModal';
 import { WebScreensaverPreview } from './components/WebScreensaverPreview';
 import { useScreensaver } from './hooks/useScreensaver';
@@ -20,8 +19,10 @@ import {
   BLOG_URL,
   COMPANY_NAME,
   COMPANY_URL,
+  COPYRIGHT_TEXT,
   DEVELOPER_NAME,
   GITHUB_OWNER,
+  GITHUB_PROFILE_URL,
   GITHUB_REPO,
   GITHUB_REPO_URL,
 } from './version';
@@ -33,7 +34,6 @@ type WorkspaceTab = 'settings' | 'diagnostics' | 'script';
 export default function App() {
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('settings');
   const [showConfirm, setShowConfirm] = useState(false);
-  const [showDllModal, setShowDllModal] = useState(false);
   const [showScrMakerModal, setShowScrMakerModal] = useState(false);
   const [showPresetForm, setShowPresetForm] = useState(false);
   const [newPresetName, setNewPresetName] = useState('');
@@ -91,6 +91,10 @@ export default function App() {
     isDiagnosing,
     refreshDiagnostics,
     autoFixTimeoutConflict,
+    autoFixGpoPolicy,
+    autoFixEnableScreensaver,
+    autoFixWakeLocks,
+    autoFixAllIssues,
     simGpoBlocked,
     setSimGpoBlocked,
     simWakeLock,
@@ -239,9 +243,17 @@ export default function App() {
   };
 
   const hasDiagnosticAlert = Boolean(
-    diagnostics?.hasTimeoutConflict ||
+    !isActive ||
+      diagnostics?.hasTimeoutConflict ||
       diagnostics?.gpoBlocked ||
       (diagnostics && diagnostics.wakeLocks.length > 0),
+  );
+
+  const hasAutoFixableIssue = Boolean(
+    !isActive ||
+      diagnostics?.hasTimeoutConflict ||
+      diagnostics?.gpoBlocked ||
+      (diagnostics?.isSimulated && (diagnostics?.wakeLocks.length ?? 0) > 0),
   );
 
   return (
@@ -287,16 +299,6 @@ export default function App() {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => setShowDllModal(true)}
-            title={t.dllSpecModalTitle}
-            className="text-xs text-neutral-600 hover:text-neutral-900 font-medium px-2 py-1 rounded-md hover:bg-neutral-200/60 flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <Cpu className="w-3.5 h-3.5 text-neutral-500" />
-            <span>DLL</span>
-          </button>
-
           <button
             type="button"
             onClick={() => setShowScrMakerModal(true)}
@@ -643,8 +645,8 @@ export default function App() {
           <>
             {/* System Diagnostics Panel */}
             <div className="bg-white rounded-xl border border-neutral-200 p-3.5 space-y-3 shrink-0">
-              <div className="flex items-start justify-between gap-3">
-                <div>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
                   <h2 className="text-sm font-semibold text-neutral-900">{t.diagTitle}</h2>
                   <p className="text-[11px] text-neutral-500 mt-0.5">
                     {diagnostics
@@ -652,19 +654,65 @@ export default function App() {
                       : t.diagSubtitle}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => refreshDiagnostics()}
-                  disabled={isDiagnosing}
-                  className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-neutral-900 hover:bg-neutral-800 text-white flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${isDiagnosing ? 'animate-spin' : ''}`} />
-                  <span>{isDiagnosing ? t.diagnosing : t.runDiagBtn}</span>
-                </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {hasAutoFixableIssue && (
+                    <button
+                      type="button"
+                      onClick={autoFixAllIssues}
+                      className="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      <Zap className="w-3.5 h-3.5" />
+                      <span>{t.autoFixAll}</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => refreshDiagnostics()}
+                    disabled={isDiagnosing}
+                    className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-neutral-900 hover:bg-neutral-800 text-white flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${isDiagnosing ? 'animate-spin' : ''}`} />
+                    <span>{isDiagnosing ? t.diagnosing : t.runDiagBtn}</span>
+                  </button>
+                </div>
               </div>
 
               {diagnostics && (
                 <div className="divide-y divide-neutral-100 border-t border-neutral-100 pt-1 text-xs">
+                  {/* Check 0: Screensaver active state */}
+                  <div className="py-2.5 flex items-center justify-between gap-2">
+                    <div className="flex items-start gap-2 min-w-0">
+                      {!isActive ? (
+                        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                      ) : (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      )}
+                      <div className="min-w-0">
+                        <div className="font-semibold text-neutral-900">
+                          {lang === 'ko' ? '화면 보호기 활성화 상태' : 'Screensaver Activation'}
+                        </div>
+                        <div className="text-[11px] text-neutral-500">
+                          {!isActive
+                            ? lang === 'ko'
+                              ? '비활성화됨: 현재 화면 보호기가 꺼져 있어 작동하지 않습니다.'
+                              : 'Disabled: Screensaver is currently turned off.'
+                            : lang === 'ko'
+                              ? `정상: 활성화됨 (${timeoutMinutes === 0 ? t.immediate : `${timeoutMinutes}${t.minutes}`})`
+                              : `Healthy: Active (${timeoutMinutes === 0 ? t.immediate : `${timeoutMinutes}m`})`}
+                        </div>
+                      </div>
+                    </div>
+                    {!isActive && (
+                      <button
+                        type="button"
+                        onClick={autoFixEnableScreensaver}
+                        className="px-2.5 py-1 text-[11px] font-semibold bg-blue-100 hover:bg-blue-200 text-blue-900 rounded-md cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        {t.autoFixEnableScr}
+                      </button>
+                    )}
+                  </div>
+
                   {/* Check 1: Display-off conflict */}
                   <div className="py-2.5 flex items-center justify-between gap-2">
                     <div className="flex items-start gap-2 min-w-0">
@@ -718,6 +766,15 @@ export default function App() {
                         </div>
                       </div>
                     </div>
+                    {diagnostics.gpoBlocked && (
+                      <button
+                        type="button"
+                        onClick={autoFixGpoPolicy}
+                        className="px-2.5 py-1 text-[11px] font-semibold bg-red-100 hover:bg-red-200 text-red-900 rounded-md cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        {t.autoFixGpo}
+                      </button>
+                    )}
                   </div>
 
                   {/* Check 3: Wake locks & Native DLL */}
@@ -741,6 +798,15 @@ export default function App() {
                         </div>
                       </div>
                     </div>
+                    {diagnostics.wakeLocks.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={autoFixWakeLocks}
+                        className="px-2.5 py-1 text-[11px] font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-md cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        {diagnostics.isSimulated ? t.autoFixWakeLock : t.wakeLockHelpBtn}
+                      </button>
+                    )}
                   </div>
                 </div>
               )}
@@ -865,41 +931,47 @@ export default function App() {
         </button>
       </div>
 
-      {/* Clean Footer */}
-      <footer className="mt-2.5 shrink-0 text-center text-[11px] text-neutral-500 flex flex-col items-center gap-0.5">
+      {/* Clean Footer with Complete Official Attribution */}
+      <footer className="mt-2.5 shrink-0 text-center text-[10.5px] leading-tight text-neutral-500 flex flex-col items-center gap-1">
         <p className="flex items-center justify-center gap-1.5 flex-wrap">
-          <span>© 2026 {DEVELOPER_NAME}</span>
-          <span>·</span>
+          <span title={COPYRIGHT_TEXT}>
+            {t.devAndCopyright}: <strong className="font-semibold text-neutral-700">{DEVELOPER_NAME}</strong>
+          </span>
+          <span className="text-neutral-300">·</span>
           <a
             href={COMPANY_URL}
             onClick={(e) => handleOpenExternalUrl(e, COMPANY_URL)}
             target="_blank"
             rel="noopener noreferrer"
+            title={`${t.company}: ${COMPANY_NAME} (${COMPANY_URL})`}
             className="hover:text-blue-600 transition-colors inline-flex items-center gap-0.5"
           >
             <span>{COMPANY_NAME}</span>
             <ExternalLink className="w-2.5 h-2.5 opacity-60" />
           </a>
-          <span>·</span>
+        </p>
+        <p className="flex items-center justify-center gap-1.5 flex-wrap">
           <a
             href={BLOG_URL}
             onClick={(e) => handleOpenExternalUrl(e, BLOG_URL)}
             target="_blank"
             rel="noopener noreferrer"
+            title={BLOG_URL}
             className="hover:text-blue-600 transition-colors inline-flex items-center gap-0.5"
           >
             <span>{t.blog}</span>
             <ExternalLink className="w-2.5 h-2.5 opacity-60" />
           </a>
-          <span>·</span>
+          <span className="text-neutral-300">·</span>
           <a
             href={GITHUB_REPO_URL}
             onClick={(e) => handleOpenExternalUrl(e, GITHUB_REPO_URL)}
             target="_blank"
             rel="noopener noreferrer"
+            title={`${t.githubRepoLabel}: ${GITHUB_PROFILE_URL}`}
             className="hover:text-blue-600 transition-colors inline-flex items-center gap-0.5"
           >
-            <span>{GITHUB_OWNER}/{GITHUB_REPO}</span>
+            <span>{t.githubRepoLabel}: {GITHUB_OWNER}/{GITHUB_REPO}</span>
             <ExternalLink className="w-2.5 h-2.5 opacity-60" />
           </a>
         </p>
@@ -915,12 +987,6 @@ export default function App() {
           handleOpenExternalUrl({ preventDefault: () => {} } as React.MouseEvent, url)
         }
         onSkipVersion={(neverShowAgain) => dismissUpdate(neverShowAgain)}
-      />
-
-      <DllInfoModal
-        isOpen={showDllModal}
-        onClose={() => setShowDllModal(false)}
-        lang={lang}
       />
 
       <ScrMakerModal

@@ -5,8 +5,11 @@ setlocal enabledelayedexpansion
 echo ========================================================
 echo   ScreensaverCore.dll - Native DLL Build Script
 echo ========================================================
-echo   Target: Windows x64 / x86 Pure C Native DLL
-echo   Developer: AhBiYout (AhBiYout-all)
+echo   Target   : Windows x64 / x86 Pure C Native DLL
+echo   Developer: AhBiYout (AhBiYout-all) / Copyright: AhBiYout
+echo   Company  : (주)청운정보시스템 (https://www.cisnet.co.kr)
+echo   Blog     : https://ahbiyoutvibe.blogspot.com/
+echo   GitHub   : https://github.com/AhBiYout-all
 echo ========================================================
 echo.
 

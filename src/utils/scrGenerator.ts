@@ -928,6 +928,8 @@ export function generateHtmlSource(config: ScrMakerConfig): string {
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
+  <meta name="author" content="${escapeHtml(DEVELOPER_NAME)} · ${escapeHtml(COMPANY_NAME)} (${escapeHtml(COMPANY_URL)})">
+  <meta name="copyright" content="${escapeHtml(COPYRIGHT_TEXT)}">
   <title>${escapeHtml(resolvedTitle)} - Screensaver Preview</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }

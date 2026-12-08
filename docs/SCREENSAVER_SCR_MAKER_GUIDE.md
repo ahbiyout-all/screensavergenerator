@@ -1,5 +1,5 @@
 # Windows 화면 보호기(.scr) 제작 스튜디오 개발 및 동작 원리 가이드
-> **문서 버전:** 1.4.8 (2026-12-07)  
+> **문서 버전:** 1.4.12 (2026-12-08)  
 > **대상 플랫폼:** Windows 10, Windows 11 (Win32 / .NET Framework 4.0+)  
 > **저작권 및 제작:** AhBiYout · (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr)) | [공식 블로그](https://ahbiyoutvibe.blogspot.com/)
 
