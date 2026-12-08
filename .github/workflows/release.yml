@@ -124,12 +124,15 @@ jobs:
           if-no-files-found: error
 
   # ---------------------------------------------------------------------------
-  # 2. Publish GitHub Release (Windows Installers Only, Tags or Manual Run)
+  # 2. Publish GitHub Release (Windows Installers Only)
   # ---------------------------------------------------------------------------
   publish-release:
     name: Publish Official GitHub Release (Installers Only)
     needs: build-and-package-windows
-    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    concurrency:
+      group: github-release-publish
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -156,18 +159,32 @@ jobs:
           echo "version=${VERSION}" >> $GITHUB_OUTPUT
           echo "tag=v${VERSION}" >> $GITHUB_OUTPUT
 
-      - name: "Verify Installer Assets (Strict Filter: Installers Only)"
+      - name: "Verify & Normalize Installer Asset (ASCII-safe for GitHub Releases)"
+        id: prepare_asset
         run: |
-          echo "Listing installer assets to attach to release:"
+          TAG="${{ steps.release_meta.outputs.tag }}"
+          echo "Listing downloaded installer assets:"
           ls -la release-installers/
-          COUNT=$(find release-installers -maxdepth 1 -type f -name '*_Installer_*.exe' | wc -l)
-          if [ "$COUNT" -eq 0 ]; then
+
+          INSTALLER_FILE=$(find release-installers -type f -name '*_Installer_*.exe' | head -n 1)
+          if [ -z "$INSTALLER_FILE" ]; then
             echo "Error: No Windows installer file matching *_Installer_*.exe found."
             exit 1
           fi
-          # 릴리즈에는 공식 Windows 인스톨러(*_Installer_*.exe)만 포함 (문서, 일반 실행파일, 포터블 zip 제외)
 
-      - name: Create GitHub Release with Attached Installers
+          # GitHub Releases API strips/corrupts non-ASCII filenames; normalize to clean ASCII asset name
+          ASCII_ASSET="release-installers/ScreensaverSetup_Installer_${TAG}.exe"
+          if [ "$INSTALLER_FILE" != "$ASCII_ASSET" ]; then
+            mv -f "$INSTALLER_FILE" "$ASCII_ASSET"
+          fi
+          rm -f release-installers/화면보호기설정_Installer_*.exe 2>/dev/null || true
+
+          echo "Final installer asset to upload:"
+          ls -la "$ASCII_ASSET"
+          echo "asset_path=${ASCII_ASSET}" >> $GITHUB_OUTPUT
+          echo "asset_name=$(basename "$ASCII_ASSET")" >> $GITHUB_OUTPUT
+
+      - name: Create GitHub Release with Attached Installer
         uses: softprops/action-gh-release@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -180,7 +197,7 @@ jobs:
             Windows 10 / 11 전용 화면 보호기 원클릭 설정, .scr/.exe 제작 스튜디오 및 자동 배치 파일(.bat) 생성기 공식 배포본입니다.
 
             ### 📦 공식 배포 인스톨러 (Installers Only)
-            - **Windows 공식 설치 프로그램**: `화면보호기설정_Installer_${{ steps.release_meta.outputs.tag }}.exe`
+            - **Windows 공식 설치 프로그램**: `${{ steps.prepare_asset.outputs.asset_name }}`
               - 폴더 풀림(Unpacked Multi-File) 개별 파일 표준 설치 (문서 및 포터블 파일 제외)
               - 이전 버전 설치 감지 시 대화형 삭제/덮어쓰기 선택 지원
               - 무인 자동 설치 스위치 지원 (`/SILENT`, `/VERYSILENT`, `/SUPPRESSMSGBOXES`)
@@ -202,6 +219,21 @@ jobs:
             * **공식 구글 블로그**: https://ahbiyoutvibe.blogspot.com/
             * **소속회사**: (주)청운정보시스템 (https://www.cisnet.co.kr)
           files: |
-            release-installers/*_Installer_*.exe
+            ${{ steps.prepare_asset.outputs.asset_path }}
+          fail_on_unmatched_files: true
           draft: false
           prerelease: false
+
+      - name: Verify Uploaded Release Asset Exists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.release_meta.outputs.tag }}"
+          ASSETS_JSON=$(gh release view "$TAG" --repo "${{ github.repository }}" --json assets)
+          echo "Release assets: $ASSETS_JSON"
+          ASSET_COUNT=$(echo "$ASSETS_JSON" | node -e "const d = JSON.parse(require('fs').readFileSync(0, 'utf8')); console.log((d.assets || []).filter(a => a.name.endsWith('.exe')).length);")
+          if [ "$ASSET_COUNT" -eq 0 ]; then
+            echo "Error: Release $TAG was created without any .exe asset!"
+            exit 1
+          fi
+          echo "Verified $ASSET_COUNT .exe asset(s) attached to Release $TAG."

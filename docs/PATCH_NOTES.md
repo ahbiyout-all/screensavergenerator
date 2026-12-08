@@ -7,6 +7,18 @@
 
 ---
 
+## 📌 v1.4.15 (2026-12-08)
+
+### 🚀 GitHub Actions 릴리즈 자동 발행 조건 확대 및 인스톨러 자산 첨부 누락 수정
+- **원인 (`.github/workflows/release.yml`)**:
+  - `publish-release` 작업이 `refs/tags/v*` 또는 `workflow_dispatch`일 때만 실행되도록 제한되어 있어, `main` 브랜치 푸시로 빌드가 완료되더라도 릴리즈 발행 단계가 건너뛰어져 GitHub Releases에 파일이 생성되지 않았습니다.
+  - 또한 GitHub Releases API는 비ASCII 한글 파일명(`화면보호기설정_Installer_v*.exe`) 업로드 시 파일명을 절단하거나 변형할 수 있으며, `fail_on_unmatched_files`가 꺼져 있어 자산 미첨부 상태에서도 성공 처리될 위험이 있었습니다.
+- **해결 (`.github/workflows/release.yml`)**:
+  - `publish-release`가 `main` 브랜치 푸시·`v*.*.*` 태그 푸시·`workflow_dispatch` 모두에서 실행되도록 확장하고, `concurrency` 그룹(`github-release-publish`)으로 동시 태그/브랜치 푸시 경합을 방지했습니다.
+  - 업로드 직전 인스톨러 자산을 영문 ASCII 안전 파일명(`ScreensaverSetup_Installer_v{VERSION}.exe`)으로 정규화하고, `fail_on_unmatched_files: true` 및 사후 검증(`gh release view --json assets`)을 추가해 `.exe` 자산이 실제로 첨부되지 않으면 즉시 감지하도록 보강했습니다.
+
+---
+
 ## 📌 v1.4.14 (2026-12-08)
 
 ### 🖼️ Windows 리소스 컴파일러 `RC2176` (`icon.ico` 손상) 빌드 오류 수정

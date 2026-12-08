@@ -7,6 +7,13 @@
 
 ---
 
+## 📌 v1.4.15 (2026-12-08)
+
+### 🚀 GitHub Actions 릴리즈 자동 발행 및 인스톨러 자산 첨부 누락 수정
+- **릴리즈 파이프라인 보강 (`.github/workflows/release.yml`)**: `main` 브랜치 푸시 시 `publish-release`가 건너뛰어지던 조건을 해제하여 `main`·태그·수동 실행 모두에서 자동 릴리즈가 발행되도록 수정하고, `concurrency` 직렬화·영문 ASCII 파일명(`ScreensaverSetup_Installer_v1.4.15.exe`) 정규화·`fail_on_unmatched_files: true`·`gh release view` 업로드 자산 검증을 적용해 `v1.4.15`로 동기화했습니다.
+
+---
+
 ## 📌 v1.4.14 (2026-12-08)
 
 ### 🖼️ Windows 리소스 컴파일러 `RC2176` (`icon.ico` 손상) 빌드 오류 수정

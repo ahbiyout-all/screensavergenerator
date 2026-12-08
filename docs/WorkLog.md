@@ -5,6 +5,19 @@
 > **소속회사**: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr)) | **공식 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)  
 > **GitHub 저장소**: [https://github.com/AhBiYout-all](https://github.com/AhBiYout-all) ([screensavergenerator](https://github.com/AhBiYout-all/screensavergenerator))
 
+## 📅 2026-12-08: v1.4.15 GitHub Actions 릴리즈 자산 미생성 원인 수정 및 검증 강화
+
+### 1. 작업 개요
+- **원인 분석 (`.github/workflows/release.yml`)**:
+  - `main` 푸시 워크플로우가 `build-and-package-windows` 완료 후 `publish-release` 조건(`startsWith(github.ref, 'refs/tags/v') || workflow_dispatch`) 때문에 건너뛰어져 릴리즈와 파일이 생성되지 않는 구조 및 비ASCII 한글 인스톨러 파일명 업로드 위험을 확인했습니다.
+- **수정 사항 (`.github/workflows/release.yml`)**:
+  - `publish-release` 실행 조건에 `github.ref == 'refs/heads/main'`을 포함하고 `concurrency: github-release-publish`를 추가했습니다.
+  - 아티팩트를 ASCII 안전 파일명(`ScreensaverSetup_Installer_v1.4.15.exe`)으로 정규화한 뒤 `fail_on_unmatched_files: true`로 업로드하고 `gh release view`로 `.exe` 첨부 여부를 사후 검증하도록 수정했습니다.
+- **버전 관리 및 문서 동기화 (`v1.4.15`)**:
+  - `package.json`, `package-lock.json`, `src/version.ts`, `tauri.conf.json`, `Cargo.toml`, `screensavergenerator-setup.iss`, `scripts/*` 및 `docs/` 문서를 `v1.4.15`로 동기화했습니다.
+
+---
+
 ## 📅 2026-12-08: v1.4.14 Windows `RC2176` (`icon.ico` 손상) 빌드 오류 수정 및 아이콘 재생성
 
 ### 1. 작업 개요
