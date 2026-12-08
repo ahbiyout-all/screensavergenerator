@@ -11,7 +11,7 @@
 
 #define MyAppName "화면보호기설정"
 #define MyAppEnglishName "Screensaver Setup Manager"
-#define MyAppVersion "1.4.15"
+#define MyAppVersion "1.4.16"
 #define MyAppPublisher "(주)청운정보시스템 (AhBiYout)"
 #define MyAppPublisherURL "https://www.cisnet.co.kr"
 #define MyAppSupportURL "https://ahbiyoutvibe.blogspot.com/"
@@ -147,9 +147,48 @@ begin
   Result := '';
 end;
 
-function IsAppAlreadyInstalled(): Boolean;
+function GetPreviousInstallPath(): String;
+var
+  sInstallPath: String;
+  sRegSubkey: String;
 begin
-  Result := (GetUninstallString() <> '') or FileExists(ExpandConstant('{app}\{#MyAppExeName}'));
+  Result := '';
+  sRegSubkey := 'Software\{#MyAppPublisher}\{#MyAppName}';
+
+  if RegQueryStringValue(HKCU, sRegSubkey, 'InstallPath', sInstallPath) and (sInstallPath <> '') then
+  begin
+    Result := sInstallPath;
+    Exit;
+  end;
+
+  if RegQueryStringValue(HKLM, sRegSubkey, 'InstallPath', sInstallPath) and (sInstallPath <> '') then
+  begin
+    Result := sInstallPath;
+    Exit;
+  end;
+end;
+
+function IsAppAlreadyInstalled(): Boolean;
+var
+  sPrevInstallDir: String;
+begin
+  if GetUninstallString() <> '' then
+  begin
+    Result := True;
+    Exit;
+  end;
+
+  sPrevInstallDir := GetPreviousInstallPath();
+  if (sPrevInstallDir <> '') and FileExists(AddBackslash(sPrevInstallDir) + '{#MyAppExeName}') then
+  begin
+    Result := True;
+    Exit;
+  end;
+
+  // NOTE: InitializeSetup() runs before {app} is initialized, so never expand {app} here.
+  Result :=
+    FileExists(ExpandConstant('{localappdata}\Programs\{#MyAppName}\{#MyAppExeName}')) or
+    FileExists(ExpandConstant('{commonpf}\{#MyAppName}\{#MyAppExeName}'));
 end;
 
 function InitializeSetup(): Boolean;
@@ -160,7 +199,7 @@ var
   iUserChoice: Integer;
 begin
   Result := True;
-  sPrevUninstall := GetUninstallString();
+  sPrevUninstall := RemoveQuotes(GetUninstallString());
 
   // 기존 앱이 인스톨 되어 있는 경우
   if IsAppAlreadyInstalled() then
@@ -185,9 +224,8 @@ begin
     if iUserChoice = IDYES then
     begin
       // 기존 언인스톨러 조용히 실행 후 계속
-      if sPrevUninstall <> '' then
+      if (sPrevUninstall <> '') and FileExists(sPrevUninstall) then
       begin
-        sPrevUninstall := RemoveQuotes(sPrevUninstall);
         Exec(sPrevUninstall, '/SILENT /NORESTART /SUPPRESSMSGBOXES', '', SW_HIDE, ewWaitUntilTerminated, iResultCode);
       end;
       Result := True;

@@ -1,6 +1,6 @@
 [package]
 name = "screensavergenerator"
-version = "1.4.15"
+version = "1.4.16"
 description = "Windows 화면 보호기 설정 관리자 및 배치 파일 생성기"
 authors = ["AhBiYout"]
 homepage = "https://ahbiyoutvibe.blogspot.com/"

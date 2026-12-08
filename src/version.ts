@@ -2,7 +2,7 @@
  * Single Source of Truth for App Version & Metadata
  * Managed and synchronized via scripts/sync-version.js
  */
-export const APP_VERSION = '1.4.15';
+export const APP_VERSION = '1.4.16';
 export const APP_NAME = 'screensavergenerator';
 export const APP_DISPLAY_NAME = '화면보호기설정';
 export const GITHUB_OWNER = 'AhBiYout-all';

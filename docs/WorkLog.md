@@ -5,6 +5,18 @@
 > **소속회사**: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr)) | **공식 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)  
 > **GitHub 저장소**: [https://github.com/AhBiYout-all](https://github.com/AhBiYout-all) ([screensavergenerator](https://github.com/AhBiYout-all/screensavergenerator))
 
+## 📅 2026-12-08: v1.4.16 Inno Setup 인스톨러 `InitializeSetup` `{app}` 상수 런타임 오류 수정
+
+### 1. 작업 개요
+- **원인 분석 (`installer/screensavergenerator-setup.iss`)**:
+  - 인스톨러 실행 직후 `InitializeSetup()`이 `{app}` 경로 상수가 초기화되기 전에 `ExpandConstant('{app}\{#MyAppExeName}')`를 호출하여 `Runtime error: An attempt was made to expand the "app" constant before it was initialized.` 오류가 발생함을 확인했습니다.
+- **수정 사항 (`installer/screensavergenerator-setup.iss`)**:
+  - `GetPreviousInstallPath()` 헬퍼를 추가해 `HKCU`/`HKLM` `InstallPath` 레지스트리와 `{localappdata}\Programs`, `{commonpf}` 경로만 검사하도록 수정하고, `Exec` 호출 전 `FileExists` 검증을 보강했습니다.
+- **버전 관리 및 문서 동기화 (`v1.4.16`)**:
+  - `package.json`, `package-lock.json`, `src/version.ts`, `tauri.conf.json`, `Cargo.toml`, `screensavergenerator-setup.iss`, `scripts/*` 및 `docs/` 문서를 `v1.4.16`으로 동기화했습니다.
+
+---
+
 ## 📅 2026-12-08: v1.4.15 GitHub Actions 릴리즈 자산 미생성 원인 수정 및 검증 강화
 
 ### 1. 작업 개요

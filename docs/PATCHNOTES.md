@@ -7,6 +7,13 @@
 
 ---
 
+## 📌 v1.4.16 (2026-12-08)
+
+### 🔧 인스톨러 실행 시 `{app}` 상수 초기화 전 확장 런타임 오류 수정
+- **Inno Setup `[Code]` 수정 (`installer/screensavergenerator-setup.iss`)**: `InitializeSetup()`에서 호출되던 `IsAppAlreadyInstalled()`가 미초기화 상수 `{app}`을 확장해 발생하던 `An attempt was made to expand the "app" constant before it was initialized` 오류를 레지스트리 `InstallPath`(`HKCU`/`HKLM`) 및 `{localappdata}`/`{commonpf}` 검사 방식으로 대체 해결하고 `v1.4.16`으로 동기화했습니다.
+
+---
+
 ## 📌 v1.4.15 (2026-12-08)
 
 ### 🚀 GitHub Actions 릴리즈 자동 발행 및 인스톨러 자산 첨부 누락 수정

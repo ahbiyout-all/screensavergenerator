@@ -7,6 +7,17 @@
 
 ---
 
+## 📌 v1.4.16 (2026-12-08)
+
+### 🔧 인스톨러 실행 시 Inno Setup `InitializeSetup` `{app}` 상수 초기화 전 참조 오류 수정
+- **원인 (`installer/screensavergenerator-setup.iss`)**:
+  - 기존 설치 여부를 검사하는 `IsAppAlreadyInstalled()` 함수가 마법사 초기화 이전 단계인 `InitializeSetup()` 내부에서 호출되면서, 아직 초기화되지 않은 `{app}` 상수(`ExpandConstant('{app}\{#MyAppExeName}')`)를 참조해 실행 즉시 `Runtime error: An attempt was made to expand the "app" constant before it was initialized.` 치명적 오류가 발생했습니다.
+- **해결 (`installer/screensavergenerator-setup.iss`)**:
+  - `InitializeSetup()` 단계에서는 `{app}` 상수를 전혀 참조하지 않도록 수정하고, 대신 레지스트리 언인스톨 정보(`GetUninstallString`), 이전 설치 경로(`GetPreviousInstallPath`: `HKCU`/`HKLM` `InstallPath`), 그리고 시스템 기본 설치 폴더(`{localappdata}\Programs\...`, `{commonpf}\...`) 존재 여부로 기존 설치를 안전하게 감지하도록 변경했습니다.
+  - 기존 언인스톨러 실행 전 `FileExists` 검사를 추가해 레지스트리 잔여 항목으로 인한 실행 실패를 방지했습니다.
+
+---
+
 ## 📌 v1.4.15 (2026-12-08)
 
 ### 🚀 GitHub Actions 릴리즈 자동 발행 조건 확대 및 인스톨러 자산 첨부 누락 수정
