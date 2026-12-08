@@ -7,6 +7,13 @@
 
 ---
 
+## 📌 v1.4.14 (2026-12-08)
+
+### 🖼️ Windows 리소스 컴파일러 `RC2176` (`icon.ico` 손상) 빌드 오류 수정
+- **아이콘 바이너리 전면 재생성 (`src-tauri/icons/*`, `scripts/prepare-icon.js`)**: UTF-8 치환 바이트(`efbfbd`) 혼입으로 손상되어 `rc.exe` `error RC2176 : old DIB` 패닉을 유발하던 `src-tauri/icons/icon.ico` 및 PNG/ICNS 리소스 전체를 정상 원본(`Windows Screensaver Setup Generator.png`) 기반 `npx tauri icon`으로 재생성하고, 불필요한 `ios`/`android` 아이콘 폴더를 정리한 뒤 `v1.4.14`로 버전을 동기화했습니다.
+
+---
+
 ## 📌 v1.4.13 (2026-12-08)
 
 ### 🔧 GitHub Actions Rust `tauri` 크레이트 및 `windows` SDK 버전 충돌 빌드 오류 수정

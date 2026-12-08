@@ -5,6 +5,19 @@
 > **소속회사**: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr)) | **공식 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)  
 > **GitHub 저장소**: [https://github.com/AhBiYout-all](https://github.com/AhBiYout-all) ([screensavergenerator](https://github.com/AhBiYout-all/screensavergenerator))
 
+## 📅 2026-12-08: v1.4.14 Windows `RC2176` (`icon.ico` 손상) 빌드 오류 수정 및 아이콘 재생성
+
+### 1. 작업 개요
+- **원인 분석 (`src-tauri/icons/*`)**:
+  - GitHub Actions `npx tauri build --no-bundle` 중 `tauri-winres`의 `RC.EXE`가 `error RC2176 : old DIB in src-tauri\icons\icon.ico`로 실패한 원인을 바이너리 덤프로 점검한 결과, `src-tauri/icons/` 내 `icon.ico`와 PNG/ICNS 파일 전반에 UTF-8 손상 바이트(`0xEF 0xBF 0xBD`)가 혼입된 것을 확인했습니다.
+- **수정 사항 (`src-tauri/icons/*`, `scripts/prepare-icon.js`)**:
+  - 무손상 원본 `Windows Screensaver Setup Generator.png`(1024×1024)를 사용해 `npx tauri icon`으로 `icon.ico` (6종 크기 포함) 및 모든 PNG/ICNS 리소스를 새로 생성하고 바이너리 무결성(`efbfbd=0`)을 검증했습니다.
+  - 함께 생성된 `src-tauri/icons/ios`, `src-tauri/icons/android` 폴더를 삭제하고 `scripts/prepare-icon.js`에도 자동 제거 로직을 추가했습니다.
+- **버전 관리 및 문서 동기화 (`v1.4.14`)**:
+  - `package.json`, `package-lock.json`, `src/version.ts`, `tauri.conf.json`, `Cargo.toml`, `screensavergenerator-setup.iss`, `scripts/*` 및 `docs/` 문서를 `v1.4.14`로 동기화했습니다.
+
+---
+
 ## 📅 2026-12-08: v1.4.13 GitHub Actions Tauri Rust 크레이트 충돌(`E0308`/`E0599`) 빌드 오류 수정
 
 ### 1. 작업 개요

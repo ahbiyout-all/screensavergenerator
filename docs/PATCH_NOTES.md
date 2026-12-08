@@ -7,6 +7,17 @@
 
 ---
 
+## 📌 v1.4.14 (2026-12-08)
+
+### 🖼️ Windows 리소스 컴파일러 `RC2176` (`icon.ico` 손상) 빌드 오류 수정
+- **원인 (`src-tauri/icons/*`)**:
+  - 저장소 내 기존 `src-tauri/icons/icon.ico` 및 PNG/ICNS 아이콘 바이너리 파일들이 UTF-8 텍스트 변환 손상(`0xEF 0xBF 0xBD` 치환 바이트 혼입)으로 인해 헤더와 내부 이미지 데이터가 훼손되어, Windows GitHub Actions 빌드(`tauri-winres`) 시 `rc.exe`가 `error RC2176 : old DIB in src-tauri\icons\icon.ico; pass it through SDKPAINT` 오류와 함께 중단되었습니다.
+- **해결 (`src-tauri/icons/*`, `scripts/prepare-icon.js`)**:
+  - 정상 원본 이미지(`Windows Screensaver Setup Generator.png`, 1024×1024 RGBA)로부터 `npx tauri icon`을 실행해 Windows용 `icon.ico` (16·24·32·48·64·256px), `32x32.png`, `64x64.png`, `128x128.png`, `128x128@2x.png`, `icon.png`, `icon.icns`, Appx 로고 전체를 손상 바이트(`efbfbd`) 없는 정상 바이너리로 재생성했습니다.
+  - 미지원 모바일 아이콘 폴더(`src-tauri/icons/ios`, `src-tauri/icons/android`)를 제거하고 `scripts/prepare-icon.js`에서도 아이콘 생성 후 자동 정리되도록 보완했습니다.
+
+---
+
 ## 📌 v1.4.13 (2026-12-08)
 
 ### 🔧 GitHub Actions Rust `tauri 2.11.6` vs `tauri-runtime 2.12.4` / `windows 0.62` 빌드 오류 수정
