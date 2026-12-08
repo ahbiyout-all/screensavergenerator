@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 
-let pkgVersion = '1.4.12';
+let pkgVersion = '1.4.13';
 try {
   const pkg = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf8'));
   if (pkg.version) pkgVersion = pkg.version;

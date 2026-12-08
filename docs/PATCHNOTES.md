@@ -7,6 +7,13 @@
 
 ---
 
+## 📌 v1.4.13 (2026-12-08)
+
+### 🔧 GitHub Actions Rust `tauri` 크레이트 및 `windows` SDK 버전 충돌 빌드 오류 수정
+- **Tauri v2.13.0 일괄 통일 (`src-tauri/Cargo.toml`, `package.json`, `package-lock.json`)**: `tauri = "~2.11.1"`과 최신 `tauri-runtime 2.12+`/`tauri-macros`/`windows 0.62`/`webview2-com 0.39` 간 크레이트 충돌(27건 컴파일 오류)을 해결하기 위해 Rust(`tauri ~2.13.0`, `tauri-build ~2.8.0`, `tauri-plugin-dialog ~2.9.0`, `tauri-plugin-fs ~2.8.0`, `tauri-plugin-log ~2.10.0`, `rust-version = "1.92"`) 및 NPM(`@tauri-apps/api ~2.13.0`, `@tauri-apps/cli ~2.13.0`, `@tauri-apps/plugin-dialog ~2.9.0`, `@tauri-apps/plugin-fs ~2.8.0`) 버전을 동일 세대로 정렬하고 `v1.4.13`으로 동기화했습니다.
+
+---
+
 ## 📌 v1.4.12 (2026-12-08)
 
 ### 🧹 상단 헤더 `DLL` 버튼 제거 및 UI 간소화

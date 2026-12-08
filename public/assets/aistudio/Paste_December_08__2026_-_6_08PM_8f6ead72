@@ -1,0 +1,590 @@
+   Compiling windows-sys v0.60.2
+error[E0308]: `match` arms have incompatible types
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\app.rs:873:50
+     |
+ 803 |   macro_rules! shared_app_impl {
+...
+ 871 |           Ok(match self.runtime() {
+     |  ____________-
+ 872 | |           RuntimeOrDispatch::Runtime(h) => h.primary_monitor().map(Into::into),
+     | |                                            ----------------------------------- this is found to be of type `std::option::Option<window::Monitor>`
+ 873 | |           RuntimeOrDispatch::RuntimeHandle(h) => h.primary_monitor().map(Into::into),
+     | |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<Monitor>`, found `Result<_, Error>`
+ 874 | |           _ => unreachable!(),
+ 875 | |         })
+     | |_________- `match` arms have incompatible types
+...
+1230 |   shared_app_impl!(App<R>);
+     |   ------------------------ in this macro invocation
+     |
+     = note: expected enum `std::option::Option<window::Monitor>`
+                found enum `std::result::Result<_, tauri_runtime::Error>`
+help: use the `?` operator to extract the `std::result::Result<_, tauri_runtime::Error>` value, propagating a `Result::Err` value to the caller
+     |
+ 873 |           RuntimeOrDispatch::RuntimeHandle(h) => h.primary_monitor().map(Into::into)?,
+     |                                                                                     +
+
+error[E0308]: `match` arms have incompatible types
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\app.rs:882:50
+     |
+ 803 |   macro_rules! shared_app_impl {
+...
+ 880 |           Ok(match self.runtime() {
+     |  ____________-
+ 881 | |           RuntimeOrDispatch::Runtime(h) => h.monitor_from_point(x, y).map(Into::into),
+     | |                                            ------------------------------------------ this is found to be of type `std::option::Option<window::Monitor>`
+ 882 | |           RuntimeOrDispatch::RuntimeHandle(h) => h.monitor_from_point(x, y).map(Into::into),
+     | |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<Monitor>`, found `Result<_, Error>`
+ 883 | |           _ => unreachable!(),
+ 884 | |         })
+     | |_________- `match` arms have incompatible types
+...
+1230 |   shared_app_impl!(App<R>);
+     |   ------------------------ in this macro invocation
+     |
+     = note: expected enum `std::option::Option<window::Monitor>`
+                found enum `std::result::Result<_, tauri_runtime::Error>`
+help: use the `?` operator to extract the `std::result::Result<_, tauri_runtime::Error>` value, propagating a `Result::Err` value to the caller
+     |
+ 882 |           RuntimeOrDispatch::RuntimeHandle(h) => h.monitor_from_point(x, y).map(Into::into)?,
+     |                                                                                            +
+
+error[E0277]: the trait bound `window::Monitor: From<Vec<tauri_runtime::monitor::Monitor>>` is not satisfied
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\app.rs:894:13
+     |
+ 803 | macro_rules! shared_app_impl {
+...
+ 894 |             h.available_monitors().into_iter().map(Into::into).collect()
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+...
+1230 | shared_app_impl!(App<R>);
+     | ------------------------ in this macro invocation
+     |
+help: the trait `From<Vec<Monitor>>` is not implemented for `window::Monitor`
+      but trait `From<Monitor>` is implemented for it
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\window\mod.rs:66:1
+     |
+  66 | impl From<RuntimeMonitor> for Monitor {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     = help: for that trait implementation, expected `tauri_runtime::monitor::Monitor`, found `Vec<tauri_runtime::monitor::Monitor>`
+     = note: required for `Vec<tauri_runtime::monitor::Monitor>` to implement `Into<window::Monitor>`
+
+error[E0277]: the trait bound `window::Monitor: From<Vec<tauri_runtime::monitor::Monitor>>` is not satisfied
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\app.rs:894:13
+     |
+ 803 | macro_rules! shared_app_impl {
+...
+ 894 |             h.available_monitors().into_iter().map(Into::into).collect()
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+...
+1230 | shared_app_impl!(App<R>);
+     | ------------------------ in this macro invocation
+     |
+help: the trait `From<Vec<Monitor>>` is not implemented for `window::Monitor`
+      but trait `From<Monitor>` is implemented for it
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\window\mod.rs:66:1
+     |
+  66 | impl From<RuntimeMonitor> for Monitor {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     = help: for that trait implementation, expected `tauri_runtime::monitor::Monitor`, found `Vec<tauri_runtime::monitor::Monitor>`
+     = note: required for `Vec<tauri_runtime::monitor::Monitor>` to implement `Into<window::Monitor>`
+
+error[E0277]: the trait bound `window::Monitor: From<Vec<tauri_runtime::monitor::Monitor>>` is not satisfied
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\app.rs:894:52
+     |
+ 803 | macro_rules! shared_app_impl {
+...
+ 894 |             h.available_monitors().into_iter().map(Into::into).collect()
+     |                                                    ^^^^^^^^^^ unsatisfied trait bound
+...
+1230 | shared_app_impl!(App<R>);
+     | ------------------------ in this macro invocation
+     |
+help: the trait `From<Vec<Monitor>>` is not implemented for `window::Monitor`
+      but trait `From<Monitor>` is implemented for it
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\window\mod.rs:66:1
+     |
+  66 | impl From<RuntimeMonitor> for Monitor {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     = help: for that trait implementation, expected `tauri_runtime::monitor::Monitor`, found `Vec<tauri_runtime::monitor::Monitor>`
+     = note: required for `Vec<tauri_runtime::monitor::Monitor>` to implement `Into<window::Monitor>`
+
+error[E0308]: `match` arms have incompatible types
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\app.rs:873:50
+     |
+ 803 |   macro_rules! shared_app_impl {
+...
+ 871 |           Ok(match self.runtime() {
+     |  ____________-
+ 872 | |           RuntimeOrDispatch::Runtime(h) => h.primary_monitor().map(Into::into),
+     | |                                            ----------------------------------- this is found to be of type `std::option::Option<window::Monitor>`
+ 873 | |           RuntimeOrDispatch::RuntimeHandle(h) => h.primary_monitor().map(Into::into),
+     | |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<Monitor>`, found `Result<_, Error>`
+ 874 | |           _ => unreachable!(),
+ 875 | |         })
+     | |_________- `match` arms have incompatible types
+...
+1231 |   shared_app_impl!(AppHandle<R>);
+     |   ------------------------------ in this macro invocation
+     |
+     = note: expected enum `std::option::Option<window::Monitor>`
+                found enum `std::result::Result<_, tauri_runtime::Error>`
+help: use the `?` operator to extract the `std::result::Result<_, tauri_runtime::Error>` value, propagating a `Result::Err` value to the caller
+     |
+ 873 |           RuntimeOrDispatch::RuntimeHandle(h) => h.primary_monitor().map(Into::into)?,
+     |                                                                                     +
+
+error[E0308]: `match` arms have incompatible types
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\app.rs:882:50
+     |
+ 803 |   macro_rules! shared_app_impl {
+...
+ 880 |           Ok(match self.runtime() {
+     |  ____________-
+ 881 | |           RuntimeOrDispatch::Runtime(h) => h.monitor_from_point(x, y).map(Into::into),
+     | |                                            ------------------------------------------ this is found to be of type `std::option::Option<window::Monitor>`
+ 882 | |           RuntimeOrDispatch::RuntimeHandle(h) => h.monitor_from_point(x, y).map(Into::into),
+     | |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<Monitor>`, found `Result<_, Error>`
+ 883 | |           _ => unreachable!(),
+ 884 | |         })
+     | |_________- `match` arms have incompatible types
+...
+1231 |   shared_app_impl!(AppHandle<R>);
+     |   ------------------------------ in this macro invocation
+     |
+     = note: expected enum `std::option::Option<window::Monitor>`
+                found enum `std::result::Result<_, tauri_runtime::Error>`
+help: use the `?` operator to extract the `std::result::Result<_, tauri_runtime::Error>` value, propagating a `Result::Err` value to the caller
+     |
+ 882 |           RuntimeOrDispatch::RuntimeHandle(h) => h.monitor_from_point(x, y).map(Into::into)?,
+     |                                                                                            +
+
+error[E0277]: the trait bound `window::Monitor: From<Vec<tauri_runtime::monitor::Monitor>>` is not satisfied
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\app.rs:894:13
+     |
+ 803 | macro_rules! shared_app_impl {
+...
+ 894 |             h.available_monitors().into_iter().map(Into::into).collect()
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+...
+1231 | shared_app_impl!(AppHandle<R>);
+     | ------------------------------ in this macro invocation
+     |
+help: the trait `From<Vec<Monitor>>` is not implemented for `window::Monitor`
+      but trait `From<Monitor>` is implemented for it
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\window\mod.rs:66:1
+     |
+  66 | impl From<RuntimeMonitor> for Monitor {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     = help: for that trait implementation, expected `tauri_runtime::monitor::Monitor`, found `Vec<tauri_runtime::monitor::Monitor>`
+     = note: required for `Vec<tauri_runtime::monitor::Monitor>` to implement `Into<window::Monitor>`
+
+error[E0277]: the trait bound `window::Monitor: From<Vec<tauri_runtime::monitor::Monitor>>` is not satisfied
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\app.rs:894:13
+     |
+ 803 | macro_rules! shared_app_impl {
+...
+ 894 |             h.available_monitors().into_iter().map(Into::into).collect()
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+...
+1231 | shared_app_impl!(AppHandle<R>);
+     | ------------------------------ in this macro invocation
+     |
+help: the trait `From<Vec<Monitor>>` is not implemented for `window::Monitor`
+      but trait `From<Monitor>` is implemented for it
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\window\mod.rs:66:1
+     |
+  66 | impl From<RuntimeMonitor> for Monitor {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     = help: for that trait implementation, expected `tauri_runtime::monitor::Monitor`, found `Vec<tauri_runtime::monitor::Monitor>`
+     = note: required for `Vec<tauri_runtime::monitor::Monitor>` to implement `Into<window::Monitor>`
+
+error[E0277]: the trait bound `window::Monitor: From<Vec<tauri_runtime::monitor::Monitor>>` is not satisfied
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\app.rs:894:52
+     |
+ 803 | macro_rules! shared_app_impl {
+...
+ 894 |             h.available_monitors().into_iter().map(Into::into).collect()
+     |                                                    ^^^^^^^^^^ unsatisfied trait bound
+...
+1231 | shared_app_impl!(AppHandle<R>);
+     | ------------------------------ in this macro invocation
+     |
+help: the trait `From<Vec<Monitor>>` is not implemented for `window::Monitor`
+      but trait `From<Monitor>` is implemented for it
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\window\mod.rs:66:1
+     |
+  66 | impl From<RuntimeMonitor> for Monitor {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     = help: for that trait implementation, expected `tauri_runtime::monitor::Monitor`, found `Vec<tauri_runtime::monitor::Monitor>`
+     = note: required for `Vec<tauri_runtime::monitor::Monitor>` to implement `Into<window::Monitor>`
+
+error[E0308]: mismatched types
+     --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\webview\webview_window.rs:1382:27
+      |
+ 1382 |         .with_environment(features.opener().environment.clone());
+      |          ---------------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `ICoreWebView2Environment`, found a different `ICoreWebView2Environment`
+      |          |
+      |          arguments to this method are incorrect
+      |
+note: there are multiple different versions of crate `webview2_com_sys` in the dependency graph
+     --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-core-0.61.2\src\imp\mod.rs:62:9
+      |
+   62 |           pub struct $name(::windows_core::IUnknown);
+      |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this is the expected type
+      |
+     ::: C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-core-0.62.2\src\imp\mod.rs:64:9
+      |
+   64 |           pub struct $name(::windows_core::IUnknown);
+      |           ------------------------------------------- this is the found type
+      |
+     ::: C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\webview2-com-sys-0.38.2\src\bindings.rs:13995:1
+      |
+13995 | / windows_core::imp::define_interface!(
+13996 | |     ICoreWebView2Environment,
+13997 | |     ICoreWebView2Environment_Vtbl,
+13998 | |     0xb96d755e_0319_4e92_a296_23436f46a1fc
+13999 | | );
+      | |_- in this macro invocation
+      = help: you can use `cargo tree` to explore your dependency tree
+note: method defined here
+     --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\webview\mod.rs:1256:10
+      |
+ 1256 |   pub fn with_environment(
+      |          ^^^^^^^^^^^^^^^^
+ 1257 |     mut self,
+ 1258 |     environment: webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2Environment,
+      |     ------------------------------------------------------------------------------------
+      = note: this error originates in the macro `windows_core::imp::define_interface` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0308]: mismatched types
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\webview\mod.rs:183:5
+     |
+ 182 |   ) -> webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2Controller {
+     |        ---------------------------------------------------------------------- expected `ICoreWebView2Controller` because of return type
+ 183 |     self.0.controller.clone()
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^ expected `ICoreWebView2Controller`, found a different `ICoreWebView2Controller`
+     |
+note: there are multiple different versions of crate `webview2_com_sys` in the dependency graph
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-core-0.61.2\src\imp\mod.rs:62:9
+     |
+  62 |           pub struct $name(::windows_core::IUnknown);
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this is the expected type
+     |
+    ::: C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-core-0.62.2\src\imp\mod.rs:64:9
+     |
+  64 |           pub struct $name(::windows_core::IUnknown);
+     |           ------------------------------------------- this is the found type
+     |
+    ::: C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\webview2-com-sys-0.38.2\src\bindings.rs:8914:1
+     |
+8914 | / windows_core::imp::define_interface!(
+8915 | |     ICoreWebView2Controller,
+8916 | |     ICoreWebView2Controller_Vtbl,
+8917 | |     0x4d00c0d1_9434_4eb6_8078_8697a560334f
+8918 | | );
+     | |_- in this macro invocation
+     = help: you can use `cargo tree` to explore your dependency tree
+     = note: this error originates in the macro `windows_core::imp::define_interface` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0308]: mismatched types
+     --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\webview\mod.rs:192:5
+      |
+  191 |   ) -> webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2Environment {
+      |        ----------------------------------------------------------------------- expected `ICoreWebView2Environment` because of return type
+  192 |     self.0.environment.clone()
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `ICoreWebView2Environment`, found a different `ICoreWebView2Environment`
+      |
+note: there are multiple different versions of crate `webview2_com_sys` in the dependency graph
+     --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-core-0.61.2\src\imp\mod.rs:62:9
+      |
+   62 |           pub struct $name(::windows_core::IUnknown);
+      |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this is the expected type
+      |
+     ::: C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-core-0.62.2\src\imp\mod.rs:64:9
+      |
+   64 |           pub struct $name(::windows_core::IUnknown);
+      |           ------------------------------------------- this is the found type
+      |
+     ::: C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\webview2-com-sys-0.38.2\src\bindings.rs:13995:1
+      |
+13995 | / windows_core::imp::define_interface!(
+13996 | |     ICoreWebView2Environment,
+13997 | |     ICoreWebView2Environment_Vtbl,
+13998 | |     0xb96d755e_0319_4e92_a296_23436f46a1fc
+13999 | | );
+      | |_- in this macro invocation
+      = help: you can use `cargo tree` to explore your dependency tree
+      = note: this error originates in the macro `windows_core::imp::define_interface` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0308]: mismatched types
+     --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\webview\mod.rs:1260:49
+      |
+ 1260 |     self.webview_attributes.environment.replace(environment);
+      |                                         ------- ^^^^^^^^^^^ expected `ICoreWebView2Environment`, found a different `ICoreWebView2Environment`
+      |                                         |
+      |                                         arguments to this method are incorrect
+      |
+note: there are multiple different versions of crate `webview2_com_sys` in the dependency graph
+     --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-core-0.62.2\src\imp\mod.rs:64:9
+      |
+   64 |           pub struct $name(::windows_core::IUnknown);
+      |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this is the expected type
+      |
+     ::: C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-core-0.61.2\src\imp\mod.rs:62:9
+      |
+   62 |           pub struct $name(::windows_core::IUnknown);
+      |           ------------------------------------------- this is the found type
+      |
+     ::: C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\webview2-com-sys-0.39.1\src\bindings.rs:14414:1
+      |
+14414 | / windows_core::imp::define_interface!(
+14415 | |     ICoreWebView2Environment,
+14416 | |     ICoreWebView2Environment_Vtbl,
+14417 | |     0xb96d755e_0319_4e92_a296_23436f46a1fc
+14418 | | );
+      | |_- in this macro invocation
+      = help: you can use `cargo tree` to explore your dependency tree
+help: the return type of this call is `ICoreWebView2Environment` due to the type of the argument passed
+     --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\webview\mod.rs:1260:5
+      |
+ 1260 |     self.webview_attributes.environment.replace(environment);
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^-----------^
+      |                                                 |
+      |                                                 this argument influences the return type of `replace`
+note: method defined here
+     --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core\src\option.rs:1962:17
+      = note: this error originates in the macro `windows_core::imp::define_interface` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0308]: `?` operator has incompatible types
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\window\mod.rs:643:55
+     |
+ 643 |       self.window_builder = self.window_builder.owner(parent.hwnd()?);
+     |                                                       ^^^^^^^^^^^^^^ expected `windows::Win32::Foundation::HWND`, found `HWND`
+     |
+     = note: `?` operator cannot convert from `HWND` to `windows::Win32::Foundation::HWND`
+note: there are multiple different versions of crate `windows` in the dependency graph
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.62.2\src\Windows\Win32\Foundation\mod.rs:5670:1
+     |
+5670 | pub struct HWND(pub *mut core::ffi::c_void);
+     | ^^^^^^^^^^^^^^^ this is the expected type
+     |
+    ::: C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.61.3\src\Windows\Win32\Foundation\mod.rs:5670:1
+     |
+5670 | pub struct HWND(pub *mut core::ffi::c_void);
+     | --------------- this is the found type
+     = help: you can use `cargo tree` to explore your dependency tree
+
+error[E0308]: `?` operator has incompatible types
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\window\mod.rs:675:53
+     |
+ 675 |     self.window_builder = self.window_builder.owner(owner.hwnd()?);
+     |                                                     ^^^^^^^^^^^^^ expected `windows::Win32::Foundation::HWND`, found `HWND`
+     |
+     = note: `?` operator cannot convert from `HWND` to `windows::Win32::Foundation::HWND`
+note: there are multiple different versions of crate `windows` in the dependency graph
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.62.2\src\Windows\Win32\Foundation\mod.rs:5670:1
+     |
+5670 | pub struct HWND(pub *mut core::ffi::c_void);
+     | ^^^^^^^^^^^^^^^ this is the expected type
+     |
+    ::: C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.61.3\src\Windows\Win32\Foundation\mod.rs:5670:1
+     |
+5670 | pub struct HWND(pub *mut core::ffi::c_void);
+     | --------------- this is the found type
+     = help: you can use `cargo tree` to explore your dependency tree
+
+error[E0308]: mismatched types
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\window\mod.rs:692:53
+     |
+ 692 |     self.window_builder = self.window_builder.owner(owner);
+     |                                               ----- ^^^^^ expected `windows::Win32::Foundation::HWND`, found `HWND`
+     |                                               |
+     |                                               arguments to this method are incorrect
+     |
+note: there are multiple different versions of crate `windows` in the dependency graph
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.62.2\src\Windows\Win32\Foundation\mod.rs:5670:1
+     |
+5670 | pub struct HWND(pub *mut core::ffi::c_void);
+     | ^^^^^^^^^^^^^^^ this is the expected type
+     |
+    ::: C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.61.3\src\Windows\Win32\Foundation\mod.rs:5670:1
+     |
+5670 | pub struct HWND(pub *mut core::ffi::c_void);
+     | --------------- this is the found type
+     = help: you can use `cargo tree` to explore your dependency tree
+note: method defined here
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-runtime-2.12.4\src\window.rs:427:6
+     |
+ 427 |   fn owner(self, owner: HWND) -> Self;
+     |      ^^^^^
+
+error[E0308]: mismatched types
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\window\mod.rs:706:54
+     |
+ 706 |     self.window_builder = self.window_builder.parent(parent);
+     |                                               ------ ^^^^^^ expected `windows::Win32::Foundation::HWND`, found `HWND`
+     |                                               |
+     |                                               arguments to this method are incorrect
+     |
+note: there are multiple different versions of crate `windows` in the dependency graph
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.62.2\src\Windows\Win32\Foundation\mod.rs:5670:1
+     |
+5670 | pub struct HWND(pub *mut core::ffi::c_void);
+     | ^^^^^^^^^^^^^^^ this is the expected type
+     |
+    ::: C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.61.3\src\Windows\Win32\Foundation\mod.rs:5670:1
+     |
+5670 | pub struct HWND(pub *mut core::ffi::c_void);
+     | --------------- this is the found type
+     = help: you can use `cargo tree` to explore your dependency tree
+note: method defined here
+    --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-runtime-2.12.4\src\window.rs:436:6
+     |
+ 436 |   fn parent(self, parent: HWND) -> Self;
+     |      ^^^^^^
+
+error[E0599]: no variant, associated function, or constant named `UnexpectedMenuKind` found for enum `error::Error` in the current scope
+   --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\menu\plugin.rs:335:9
+    |
+335 |         do_menu_item!(resources_table, rid, kind, |i| f(&*i))
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ variant, associated function, or constant not found in `error::Error`
+    |
+   ::: C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\error.rs:33:1
+    |
+ 33 | pub enum Error {
+    | -------------- variant, associated function, or constant `UnexpectedMenuKind` not found for this enum
+    |
+    = note: this error originates in the macro `do_menu_item` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: no variant, associated function, or constant named `UnexpectedMenuKind` found for enum `error::Error` in the current scope
+   --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\menu\plugin.rs:565:7
+    |
+565 |       do_menu_item!(resources_table, item_rid, item_kind, |i| menu.remove(&*i))?;
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ variant, associated function, or constant not found in `error::Error`
+    |
+   ::: C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\error.rs:33:1
+    |
+ 33 | pub enum Error {
+    | -------------- variant, associated function, or constant `UnexpectedMenuKind` not found for this enum
+    |
+    = note: this error originates in the macro `do_menu_item` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: no variant, associated function, or constant named `UnexpectedMenuKind` found for enum `error::Error` in the current scope
+   --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\menu\plugin.rs:569:7
+    |
+569 | /       do_menu_item!(resources_table, item_rid, item_kind, |i| submenu
+570 | |         .remove(&*i))?;
+    | |_____________________^ variant, associated function, or constant not found in `error::Error`
+    |
+   ::: C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\error.rs:33:1
+    |
+ 33 |   pub enum Error {
+    |   -------------- variant, associated function, or constant `UnexpectedMenuKind` not found for this enum
+    |
+    = note: this error originates in the macro `do_menu_item` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: no variant, associated function, or constant named `UnexpectedMenuKind` found for enum `error::Error` in the current scope
+   --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\menu\plugin.rs:751:3
+    |
+751 |   do_menu_item!(resources_table, rid, kind, |i| i.text())
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ variant, associated function, or constant not found in `error::Error`
+    |
+   ::: C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\error.rs:33:1
+    |
+ 33 | pub enum Error {
+    | -------------- variant, associated function, or constant `UnexpectedMenuKind` not found for this enum
+    |
+    = note: this error originates in the macro `do_menu_item` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: no variant, associated function, or constant named `UnexpectedMenuKind` found for enum `error::Error` in the current scope
+   --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\menu\plugin.rs:762:3
+    |
+762 |   do_menu_item!(resources_table, rid, kind, |i| i.set_text(text))
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ variant, associated function, or constant not found in `error::Error`
+    |
+   ::: C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\error.rs:33:1
+    |
+ 33 | pub enum Error {
+    | -------------- variant, associated function, or constant `UnexpectedMenuKind` not found for this enum
+    |
+    = note: this error originates in the macro `do_menu_item` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: no variant, associated function, or constant named `UnexpectedMenuKind` found for enum `error::Error` in the current scope
+   --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\menu\plugin.rs:772:3
+    |
+772 |   do_menu_item!(resources_table, rid, kind, |i| i.is_enabled(), !Predefined)
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ variant, associated function, or constant not found in `error::Error`
+    |
+   ::: C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\error.rs:33:1
+    |
+ 33 | pub enum Error {
+    | -------------- variant, associated function, or constant `UnexpectedMenuKind` not found for this enum
+    |
+    = note: this error originates in the macro `do_menu_item` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: no variant, associated function, or constant named `UnexpectedMenuKind` found for enum `error::Error` in the current scope
+   --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\menu\plugin.rs:783:3
+    |
+783 | /   do_menu_item!(
+784 | |     resources_table,
+785 | |     rid,
+786 | |     kind,
+787 | |     |i| i.set_enabled(enabled),
+788 | |     !Predefined
+789 | |   )
+    | |___^ variant, associated function, or constant not found in `error::Error`
+    |
+   ::: C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\error.rs:33:1
+    |
+ 33 |   pub enum Error {
+    |   -------------- variant, associated function, or constant `UnexpectedMenuKind` not found for this enum
+    |
+    = note: this error originates in the macro `do_menu_item` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: no variant, associated function, or constant named `UnexpectedMenuKind` found for enum `error::Error` in the current scope
+   --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\menu\plugin.rs:800:3
+    |
+800 | /   do_menu_item!(
+801 | |     resources_table,
+802 | |     rid,
+803 | |     kind,
+804 | |     |i| i.set_accelerator(accelerator),
+805 | |     !Predefined | !Submenu
+806 | |   )
+    | |___^ variant, associated function, or constant not found in `error::Error`
+    |
+   ::: C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\error.rs:33:1
+    |
+ 33 |   pub enum Error {
+    |   -------------- variant, associated function, or constant `UnexpectedMenuKind` not found for this enum
+    |
+    = note: this error originates in the macro `do_menu_item` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+   Compiling rfd v0.15.4
+error[E0599]: no variant, associated function, or constant named `UnexpectedMenuKind` found for enum `error::Error` in the current scope
+   --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\menu\plugin.rs:870:3
+    |
+870 | /   do_menu_item!(
+871 | |     resources_table,
+872 | |     rid,
+873 | |     kind,
+...   |
+885 | |     Icon | Submenu
+886 | |   )
+    | |___^ variant, associated function, or constant not found in `error::Error`
+    |
+   ::: C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.11.6\src\error.rs:33:1
+    |
+ 33 |   pub enum Error {
+    |   -------------- variant, associated function, or constant `UnexpectedMenuKind` not found for this enum
+    |
+    = note: this error originates in the macro `do_menu_item` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0277, E0308, E0599.
+For more information about an error, try `rustc --explain E0277`.
+error: could not compile `tauri` (lib) due to 27 previous errors
+warning: build failed, waiting for other jobs to finish...
+failed to build app: failed to build app
+       Error failed to build app: failed to build app
+Error: Process completed with exit code 1.

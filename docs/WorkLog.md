@@ -5,6 +5,18 @@
 > **소속회사**: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr)) | **공식 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)  
 > **GitHub 저장소**: [https://github.com/AhBiYout-all](https://github.com/AhBiYout-all) ([screensavergenerator](https://github.com/AhBiYout-all/screensavergenerator))
 
+## 📅 2026-12-08: v1.4.13 GitHub Actions Tauri Rust 크레이트 충돌(`E0308`/`E0599`) 빌드 오류 수정
+
+### 1. 작업 개요
+- **원인 분석**:
+  - `src-tauri/Cargo.toml`의 `tauri = "~2.11.1"` 고정이 `tauri-runtime 2.12.4`, `tauri-macros 2.7+`, `windows 0.62`, `webview2-com-sys 0.39`와 혼재되어 `tauri 2.11.6` 컴파일 실패(27 errors: `UnexpectedMenuKind`, `primary_monitor` Result/Option 불일치, `HWND`/`ICoreWebView2Environment` 이중 버전 충돌)가 발생했습니다.
+- **수정 사항 (`src-tauri/Cargo.toml`, `package.json`, `package-lock.json`)**:
+  - `tauri ~2.13.0`, `tauri-build ~2.8.0`, `tauri-plugin-dialog ~2.9.0`, `tauri-plugin-fs ~2.8.0`, `tauri-plugin-log ~2.10.0`, `rust-version = "1.92"` 및 `@tauri-apps/api ~2.13.0`, `@tauri-apps/cli ~2.13.0`, `@tauri-apps/plugin-dialog ~2.9.0`, `@tauri-apps/plugin-fs ~2.8.0`로 일괄 통일했습니다.
+- **버전 관리 및 문서 동기화 (`v1.4.13`)**:
+  - `package.json`, `package-lock.json`, `src/version.ts`, `tauri.conf.json`, `Cargo.toml`, `screensavergenerator-setup.iss`, `scripts/*` 및 `docs/` 문서를 `v1.4.13`으로 동기화했습니다.
+
+---
+
 ## 📅 2026-12-08: v1.4.12 상단 헤더 `DLL` 버튼 제거 및 UI 정리
 
 ### 1. 작업 개요

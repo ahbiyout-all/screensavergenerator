@@ -48,9 +48,9 @@ if %errorlevel% neq 0 (
 echo.
 
 echo [3/6] Extracting version from package.json...
-for /f "tokens=*" %%A in ('node -p "try { require('./package.json').version } catch(e) { '1.4.12' }"') do set "APP_VERSION=%%A"
+for /f "tokens=*" %%A in ('node -p "try { require('./package.json').version } catch(e) { '1.4.13' }"') do set "APP_VERSION=%%A"
 
-if "%APP_VERSION%"=="" set "APP_VERSION=1.4.12"
+if "%APP_VERSION%"=="" set "APP_VERSION=1.4.13"
 
 echo Identified Target Version: v%APP_VERSION%
 echo.
