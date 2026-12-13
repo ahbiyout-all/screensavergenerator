@@ -1,6 +1,6 @@
 # Windows 화면 보호기 설정 관리자 (Windows Screensaver Manager)
 
-[![Version](https://img.shields.io/badge/Version-v1.4.17-2563eb?style=flat-square)](https://github.com/AhBiYout-all/screensavergenerator/releases/latest)
+[![Version](https://img.shields.io/badge/Version-v1.4.18-2563eb?style=flat-square)](https://github.com/AhBiYout-all/screensavergenerator/releases/latest)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D6?style=flat-square&logo=windows)](https://github.com/AhBiYout-all/screensavergenerator)
 [![Stack](https://img.shields.io/badge/Built%20With-Tauri%20v2%20%7C%20React%2019%20%7C%20Rust-0f172a?style=flat-square)](https://github.com/AhBiYout-all/screensavergenerator)
 [![CI/CD](https://img.shields.io/badge/GitHub%20Actions-Node.js%2022%20LTS-16a34a?style=flat-square&logo=githubactions)](https://github.com/AhBiYout-all/screensavergenerator/actions)
@@ -19,7 +19,7 @@
 ## 📌 목차 (Table of Contents)
 
 1. [프로젝트 소개](#-프로젝트-소개)
-2. [v1.4.17 핵심 기능](#-v1417-핵심-기능)
+2. [v1.4.18 핵심 기능](#-v1418-핵심-기능)
 3. [지원 화면 보호기 & 스튜디오 템플릿](#-지원-화면-보호기--스튜디오-템플릿)
 4. [공식 설치 프로그램 (Inno Setup) 및 방화벽·무인 설치](#-공식-설치-프로그램-inno-setup-및-방화벽무인-설치)
 5. [실시간 자동 업데이트 및 GitHub CI/CD 파이프라인](#-실시간-자동-업데이트-및-github-cicd-파이프라인)
@@ -37,7 +37,7 @@ Windows 11에서 구형 제어판(`desk.cpl`) 접근이 번거로워지고, 디�
 
 ---
 
-## ✨ v1.4.17 핵심 기능
+## ✨ v1.4.18 핵심 기능
 
 ### 1. 컴팩트 `600px` 3-탭 워크스페이스 & 실시간 상태 동기화
 - **3-탭 구조**: `설정 & 프리셋` · `진단 & 전원` · `배치 스크립트`로 핵심 기능을 직관적으로 분리
@@ -57,6 +57,7 @@ Windows 11에서 구형 제어판(`desk.cpl`) 접근이 번거로워지고, 디�
 - **시스템 `.scr` 스캐너**: `C:\Windows\System32` 및 `SysWOW64` 내 설치된 `.scr` 파일을 자동 탐색하고 네이티브 파일 선택창(`rfd`)으로 절대 경로 등록
 
 ### 4. 앱 내 원클릭 빌드 패키지 `.exe`, 출력 파일명 ↔ 파일 제목 연동 & 안정화 (v1.4.5)
+- **스튜디오 `.scr` 목록 원클릭 빌드·영구 등록·제거 & 미리보기 (`v1.4.18`)**: `[현재 화면 보호기 목록에 추가]` 클릭 즉시 `%LOCALAPPDATA%\AhBiYout\Screensavers\`에 실제 `.scr`을 빌드·등록(관리자 권한 시 `System32` 동시 복사)하고 `localStorage` 영속화, 드롭다운 하단 칩 제거(`×`), 스튜디오/시스템 경로 우선 미리보기 테스트 및 `.bat` CP949/`REM` 호환성 보강을 적용했습니다.
 - **앱 전용 원클릭 EXE 빌드 & 즉시 적용 (`*_OneClick.exe`)**: Windows 데스크톱 앱 스튜디오에서 `[원클릭 EXE 빌드 & 적용]` 클릭 시 독립 실행형 `.exe`를 빌드해 `%LOCALAPPDATA%\AhBiYout\Screensavers\`에 자동 설치하고 레지스트리·Win32 API(`SPI_SETSCREENSAVETIMEOUT` 포함)로 Windows 기본 화면 보호기 즉시 적용 (`*_OneClick.exe` 단독 더블클릭 배포 지원)
 - **단순화된 앱 전용 워크플로우 & 안정화**: `.zip` 패키지 내보내기, `C# Source` 및 `Guide` 탭 없이 데스크톱 앱 내부에서만 완결되며, C# GDI+ 리소스·`MemoryStream` 해제, 문자열 이스케이프(`escapeCs`) 및 `(0, 0)` 마우스 좌표 기준점 처리가 보강되었습니다(웹 브라우저에서는 실시간 캔버스 전체화면 시연 및 HTML5 미리보기 제공).
 - **출력 파일명 ↔ EXE 파일 설명/제목 자동 연동 (v1.4.3)**: 스튜디오에서 **출력 파일명**을 변경하면 Windows 파일 속성(자세히)의 **파일 설명 / 제목 (`AssemblyTitle`)**이 실시간으로 자동 동기화되어 컴파일됩니다.
@@ -83,17 +84,17 @@ Windows 11에서 구형 제어판(`desk.cpl`) 접근이 번거로워지고, 디�
 
 ## 📦 공식 설치 프로그램 (Inno Setup) 및 방화벽·무인 설치
 
-GitHub Releases에서 배포되는 공식 설치 파일은 **`화면보호기설정_Installer_v1.4.17.exe`**입니다.
+GitHub Releases에서 배포되는 공식 설치 파일은 **`화면보호기설정_Installer_v1.4.18.exe`**입니다.
 
 - **폴더 풀림(Unpacked Multi-File) 개별 파일 설치**: 불필요한 문서나 단독 포터블 압축본을 배제하고 실행에 필요한 바이너리와 리소스만 깔끔하게 개별 배치
 - **지능형 기존 설치 감지**: 구버전이 설치된 경우 사용자에게 `기존 버전 제거 후 새로 설치(권장)` / `덮어쓰기` / `취소` 선택 제공
 - **무인(Silent) 일괄 배포 스위치 지원**:
   ```cmd
-  화면보호기설정_Installer_v1.4.17.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+  화면보호기설정_Installer_v1.4.18.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
   ```
 - **설치 단계 방화벽 규칙 사전 조용히 등록 (`netsh advfirewall`)**:
   - 기본 앱 이름: `화면보호기설정` (Inbound & Outbound)
-  - 버전 포함 앱 이름: `화면보호기설정 v1.4.17` (Inbound & Outbound)
+  - 버전 포함 앱 이름: `화면보호기설정 v1.4.18` (Inbound & Outbound)
   - 제어판 언인스톨 시 등록된 방화벽 규칙 자동 정리
 
 ---
@@ -112,7 +113,7 @@ GitHub Releases에서 배포되는 공식 설치 파일은 **`화면보호기설
 - 로컬 푸시 자동화 스크립트(GitHub 저장소 업로드에서는 `.gitignore`로 제외됨) 실행 시:
   1. `package.json` 기준 버전 동기화 (`scripts/sync-version.js` → `src/version.ts`, `tauri.conf.json`, `Cargo.toml`, `screensavergenerator-setup.iss`)
   2. 개인 이메일 노출 차단 (`AhBiYout-all@users.noreply.github.com` 적용) 및 `.gitignore` 기반 핵심 파일만 선별(푸시 스크립트·캐시·바이너리 자동 제외)
-  3. Git Commit 및 `v1.4.17` 태그 생성 후 `origin main` 자동 푸시
+  3. Git Commit 및 `v1.4.18` 태그 생성 후 `origin main` 자동 푸시
 
 ---
 
@@ -165,7 +166,7 @@ build.bat
     ├── BLOG_POST.md                     # 공식 구글 블로그용 원고 (작성 모드 / HTML 모드)
     ├── README.md                        # 프로젝트 기능 개요서
     ├── MANUAL.md                        # 상세 사용자 매뉴얼
-    ├── PATCH_NOTES.md / PATCHNOTES.md   # 버전별 전체 패치노트 (v1.0.0 ~ v1.4.17)
+    ├── PATCH_NOTES.md / PATCHNOTES.md   # 버전별 전체 패치노트 (v1.0.0 ~ v1.4.18)
     ├── VERSIONING.md                    # Semantic Versioning 3단계 버전 관리 규정
     ├── DLL_SPECIFICATION.md             # ScreensaverCore.dll 기술 명세서
     ├── SCREENSAVER_SCR_MAKER_GUIDE.md   # 커스텀 .scr 및 다중 모니터 개발 가이드

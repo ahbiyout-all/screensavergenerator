@@ -87,12 +87,12 @@ fn get_current_settings() -> Result<ScreensaverSettings, String> {
         let screensaver_path =
             query_desktop_reg("HKCU\\Control Panel\\Desktop", "SCRNSAVE.EXE").unwrap_or_default();
         let screensaver = if screensaver_path.is_empty() {
-            "Mystify.scr".to_string()
+            "scrnsave.scr".to_string()
         } else {
             std::path::Path::new(&screensaver_path)
                 .file_name()
                 .and_then(|n| n.to_str())
-                .unwrap_or("Mystify.scr")
+                .unwrap_or("scrnsave.scr")
                 .to_string()
         };
 
@@ -135,7 +135,10 @@ fn scan_system_screensavers() -> Result<Vec<ScannedScreensaver>, String> {
         use std::fs;
 
         let sys_root = std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".to_string());
+        let local_app_data = std::env::var("LOCALAPPDATA").unwrap_or_default();
+        let studio_dir = format!("{}\\AhBiYout\\Screensavers", local_app_data);
         let dirs = [
+            ("studio", studio_dir),
             ("system32", format!("{}\\System32", sys_root)),
             ("syswow64", format!("{}\\SysWOW64", sys_root)),
         ];
@@ -666,6 +669,225 @@ fn compile_one_click_exe(
     }
 }
 
+#[cfg(target_os = "windows")]
+fn encode_bat_bytes_for_windows(script: &str) -> Vec<u8> {
+    let normalized = script.replace("\r\n", "\n");
+    let filtered_lines: Vec<&str> = normalized
+        .lines()
+        .filter(|line| line.trim().to_ascii_lowercase() != "chcp 65001 >nul")
+        .collect();
+    let acp_candidate = filtered_lines.join("\r\n") + "\r\n";
+
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn MultiByteToWideChar(
+            code_page: u32,
+            dw_flags: u32,
+            lp_multi_byte_str: *const u8,
+            cb_multi_byte: i32,
+            lp_wide_char_str: *mut u16,
+            cch_wide_char: i32,
+        ) -> i32;
+        fn WideCharToMultiByte(
+            code_page: u32,
+            dw_flags: u32,
+            lp_wide_char_str: *const u16,
+            cch_wide_char: i32,
+            lp_multi_byte_str: *mut u8,
+            cb_multi_byte: i32,
+            lp_default_char: *const u8,
+            lp_used_default_char: *mut i32,
+        ) -> i32;
+    }
+
+    const CP_UTF8: u32 = 65001;
+    const CP_ACP: u32 = 0;
+
+    unsafe {
+        let utf8_bytes = acp_candidate.as_bytes();
+        if utf8_bytes.is_empty() {
+            return Vec::new();
+        }
+        let wlen = MultiByteToWideChar(
+            CP_UTF8,
+            0,
+            utf8_bytes.as_ptr(),
+            utf8_bytes.len() as i32,
+            std::ptr::null_mut(),
+            0,
+        );
+        if wlen <= 0 {
+            return normalized.replace("\n", "\r\n").into_bytes();
+        }
+        let mut wide = vec![0u16; wlen as usize];
+        MultiByteToWideChar(
+            CP_UTF8,
+            0,
+            utf8_bytes.as_ptr(),
+            utf8_bytes.len() as i32,
+            wide.as_mut_ptr(),
+            wlen,
+        );
+
+        let mut used_default: i32 = 0;
+        let alen = WideCharToMultiByte(
+            CP_ACP,
+            0,
+            wide.as_ptr(),
+            wlen,
+            std::ptr::null_mut(),
+            0,
+            std::ptr::null(),
+            &mut used_default,
+        );
+        if alen <= 0 || used_default != 0 {
+            return normalized.replace("\n", "\r\n").into_bytes();
+        }
+        let mut acp = vec![0u8; alen as usize];
+        WideCharToMultiByte(
+            CP_ACP,
+            0,
+            wide.as_ptr(),
+            wlen,
+            acp.as_mut_ptr(),
+            alen,
+            std::ptr::null(),
+            std::ptr::null_mut(),
+        );
+        acp
+    }
+}
+
+#[tauri::command]
+fn install_studio_scr_to_manager(
+    cs_source: String,
+    output_name: String,
+) -> Result<CompileScrResult, String> {
+    #[cfg(target_os = "windows")]
+    {
+        use std::env;
+        use std::fs;
+        use std::path::Path;
+
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+
+        let safe_name: String = output_name
+            .chars()
+            .filter(|c| c.is_ascii_alphanumeric() || *c == '_')
+            .collect();
+        let safe_name = if safe_name.is_empty() {
+            "MyScreensaver".to_string()
+        } else {
+            safe_name
+        };
+
+        let win_dir = env::var("windir").unwrap_or_else(|_| "C:\\Windows".to_string());
+        let candidates = [
+            format!("{}\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe", win_dir),
+            format!("{}\\Microsoft.NET\\Framework\\v4.0.30319\\csc.exe", win_dir),
+        ];
+
+        let csc_path = candidates
+            .iter()
+            .find(|p| Path::new(p).exists())
+            .ok_or_else(|| "Windows 내장 C# 컴파일러(csc.exe)를 찾을 수 없습니다. .NET Framework 4.x가 필요합니다.".to_string())?;
+
+        let local_app_data = env::var("LOCALAPPDATA").unwrap_or_default();
+        let studio_dir = format!("{}\\AhBiYout\\Screensavers", local_app_data);
+        fs::create_dir_all(&studio_dir)
+            .map_err(|e| format!("스튜디오 저장 폴더 생성 실패: {}", e))?;
+
+        let file_name = format!("{}.scr", safe_name);
+        let dest_path = Path::new(&studio_dir).join(&file_name);
+
+        let mut temp_cs = env::temp_dir();
+        temp_cs.push(format!("{}_manager_build.cs", safe_name));
+
+        let mut bom_bytes = vec![0xEF, 0xBB, 0xBF];
+        bom_bytes.extend_from_slice(cs_source.as_bytes());
+        fs::write(&temp_cs, &bom_bytes)
+            .map_err(|e| format!("임시 소스 파일 생성 실패: {}", e))?;
+
+        let out_arg = format!("/out:{}", dest_path.to_string_lossy());
+        let output = Command::new(csc_path)
+            .args([
+                "/utf8output",
+                "/target:winexe",
+                "/optimize+",
+                "/platform:anycpu",
+                &out_arg,
+                "/reference:System.Windows.Forms.dll,System.Drawing.dll",
+                &temp_cs.to_string_lossy(),
+            ])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output();
+
+        let _ = fs::remove_file(&temp_cs);
+
+        match output {
+            Ok(out) if out.status.success() => {
+                // Best-effort copy to System32 so Windows Desk.cpl lists it when running elevated
+                let sys32_dest = Path::new(&win_dir).join("System32").join(&file_name);
+                let _ = fs::copy(&dest_path, &sys32_dest);
+
+                Ok(CompileScrResult {
+                    success: true,
+                    file_path: dest_path.to_string_lossy().to_string(),
+                    file_name,
+                    message: "화면 보호기 빌드 및 목록 등록이 완료되었습니다.".to_string(),
+                })
+            }
+            Ok(out) => {
+                let stderr = String::from_utf8_lossy(&out.stderr);
+                let stdout = String::from_utf8_lossy(&out.stdout);
+                Err(format!("컴파일 오류: {} {}", stderr.trim(), stdout.trim()))
+            }
+            Err(e) => Err(format!("csc.exe 실행 실패: {}", e)),
+        }
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = (cs_source, output_name);
+        Err("네이티브 .scr 목록 자동 빌드는 Windows 데스크톱 앱 전용 기능입니다.".to_string())
+    }
+}
+
+#[tauri::command]
+fn remove_studio_scr_file(target_path: String) -> Result<bool, String> {
+    #[cfg(target_os = "windows")]
+    {
+        use std::env;
+        use std::fs;
+        use std::path::Path;
+
+        let local_app_data = env::var("LOCALAPPDATA").unwrap_or_default();
+        if local_app_data.is_empty() {
+            return Ok(false);
+        }
+        let studio_dir = Path::new(&local_app_data).join("AhBiYout").join("Screensavers");
+        let file_name = Path::new(&target_path)
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or_default();
+
+        if file_name.is_empty() || !file_name.to_ascii_lowercase().ends_with(".scr") {
+            return Ok(false);
+        }
+
+        let candidate = studio_dir.join(file_name);
+        if candidate.exists() && candidate.is_file() {
+            fs::remove_file(&candidate).map_err(|e| format!("스튜디오 .scr 삭제 실패: {}", e))?;
+            return Ok(true);
+        }
+        Ok(false)
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = target_path;
+        Ok(false)
+    }
+}
+
 #[tauri::command]
 fn apply_settings(script: String) -> Result<String, String> {
     #[cfg(target_os = "windows")]
@@ -676,10 +898,9 @@ fn apply_settings(script: String) -> Result<String, String> {
         let mut temp_path = env::temp_dir();
         temp_path.push("apply_screensaver.bat");
 
-        let normalized_script = script.replace("\r\n", "\n").replace("\n", "\r\n");
-        let content = normalized_script.as_bytes();
+        let content = encode_bat_bytes_for_windows(&script);
 
-        if let Err(e) = fs::write(&temp_path, content) {
+        if let Err(e) = fs::write(&temp_path, &content) {
             return Err(format!("Failed to write script: {}", e));
         }
 
@@ -742,10 +963,12 @@ fn save_bat_with_dialog(_app_handle: tauri::AppHandle, content: String) -> Resul
         .save_file();
 
     if let Some(path) = path {
-        let normalized_content = content.replace("\r\n", "\n").replace("\n", "\r\n");
-        let data = normalized_content.as_bytes();
+        #[cfg(target_os = "windows")]
+        let data = encode_bat_bytes_for_windows(&content);
+        #[cfg(not(target_os = "windows"))]
+        let data = content.replace("\r\n", "\n").replace("\n", "\r\n").into_bytes();
 
-        fs::write(&path, data).map_err(|e| format!("파일 저장 실패: {}", e))?;
+        fs::write(&path, &data).map_err(|e| format!("파일 저장 실패: {}", e))?;
         Ok(format!("파일이 성공적으로 저장되었습니다: {:?}", path))
     } else {
         Err("저장이 취소되었습니다.".to_string())
@@ -794,19 +1017,40 @@ fn preview_screensaver(screensaver: String) -> Result<String, String> {
     #[cfg(target_os = "windows")]
     {
         let sys_root = std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".to_string());
-        let scr_path = if screensaver.contains('\\') || screensaver.contains('/') {
+        let local_app_data = std::env::var("LOCALAPPDATA").unwrap_or_default();
+        let app_scr_dir = format!("{}\\AhBiYout\\Screensavers", local_app_data);
+
+        let base_name = std::path::Path::new(&screensaver)
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or(&screensaver)
+            .to_string();
+
+        let scr_path = if (screensaver.contains('\\') || screensaver.contains('/'))
+            && std::path::Path::new(&screensaver).exists()
+        {
             screensaver
         } else {
-            let sys32 = format!("{}\\System32\\{}", sys_root, screensaver);
-            let syswow = format!("{}\\SysWOW64\\{}", sys_root, screensaver);
-            if std::path::Path::new(&sys32).exists() {
+            let app_dir_scr = format!("{}\\{}", app_scr_dir, base_name);
+            let sys32 = format!("{}\\System32\\{}", sys_root, base_name);
+            let syswow = format!("{}\\SysWOW64\\{}", sys_root, base_name);
+            if std::path::Path::new(&app_dir_scr).exists() {
+                app_dir_scr
+            } else if std::path::Path::new(&sys32).exists() {
                 sys32
             } else if std::path::Path::new(&syswow).exists() {
                 syswow
             } else {
-                sys32
+                screensaver
             }
         };
+
+        if !std::path::Path::new(&scr_path).exists() {
+            return Err(format!(
+                "화면 보호기 파일을 찾을 수 없습니다: {} (스튜디오에서 빌드하거나 .scr 파일 경로를 확인해 주세요)",
+                scr_path
+            ));
+        }
 
         let output = Command::new(&scr_path).arg("/s").spawn();
 
@@ -884,7 +1128,9 @@ pub fn run() {
             set_display_off_timeout,
             clear_gpo_policy,
             compile_scr_direct,
-            compile_one_click_exe
+            compile_one_click_exe,
+            install_studio_scr_to_manager,
+            remove_studio_scr_file
         ])
         .setup(|app| {
             if cfg!(debug_assertions) {

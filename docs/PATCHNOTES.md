@@ -7,6 +7,14 @@
 
 ---
 
+## 📌 v1.4.18 (2026-12-13)
+
+### 🔧 스튜디오 `.scr` 목록 등록·제거·미리보기 & `.bat` CP949/구문 오류 수정
+- **스튜디오 목록 원클릭 빌드/등록·제거 및 미리보기 해결**: `[현재 화면 보호기 목록에 추가]` 클릭 시 `%LOCALAPPDATA%\AhBiYout\Screensavers\`에 실제 `.scr`을 컴파일·등록(`install_studio_scr_to_manager`)하고 `localStorage` 영속화, 중복 제거, `×` 원클릭 제거(`remove_studio_scr_file`), `preview_screensaver` 경로 탐색을 보완했습니다.
+- **`.bat` `'으로'`/`'분으로'` 명령 오류 및 `scrnsave.scr` 조회 교정**: `::` 주석을 `REM`으로 교체하고 Tauri `apply_settings`/`save_bat_with_dialog`에 Win32 `CP_ACP`(CP949) 자동 인코딩 변환을 적용했으며, `get_current_settings`의 빈 화면 기본값을 `scrnsave.scr`로 수정했습니다.
+
+---
+
 ## 📌 v1.4.17 (2026-12-08)
 
 ### 🛡️ 원클릭 프로필 프리셋 `내PC지킴이` 추가

@@ -5,7 +5,7 @@
 > **GitHub 저장소**: [https://github.com/AhBiYout-all](https://github.com/AhBiYout-all) ([screensavergenerator](https://github.com/AhBiYout-all/screensavergenerator))  
 > **공식 구글 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/) | **소속회사**: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr))
 
-이 문서는 **Windows 화면 보호기 설정 관리자(v1.4.17)** 애플리케이션의 세부 기능과 사용 방법에 대한 종합 안내서입니다.
+이 문서는 **Windows 화면 보호기 설정 관리자(v1.4.18)** 애플리케이션의 세부 기능과 사용 방법에 대한 종합 안내서입니다.
 
 ---
 
@@ -16,7 +16,7 @@
 ### 주요 화면 요소
 1. **상단 네비게이션 헤더**
    - **[✨ .scr 제작] 버튼**: 커스텀 `.scr` 및 원클릭 `.exe` 제작 스튜디오 모달을 오픈합니다.
-   - **버전 배지 (`v1.4.17`)**: 클릭 시 GitHub Releases 실시간 업데이트 확인 팝업을 호출합니다.
+   - **버전 배지 (`v1.4.18`)**: 클릭 시 GitHub Releases 실시간 업데이트 확인 팝업을 호출합니다.
    - **언어 토글 (`KO / EN`)**: 한국어와 영어 모드를 원클릭으로 실시간 전환합니다.
 
 2. **상단 정보 바 (현재 윈도우 설정 요약)**
@@ -61,9 +61,10 @@
    - **절전 방해 프로세스(`powercfg /requests`)**: 동영상 플레이어·게임·화상회의 앱 점유 목록을 확인하고 **`[해결 방법 안내]`**(웹 시뮬레이션은 `[시뮬레이션 해제]`)로 조치합니다.
 3. 하단의 **전원 옵션 동기화** 옵션을 켜두면 **[설정 적용]** 및 **[.bat 다운로드]** 시 `powercfg /change monitor-timeout-ac` 구문이 자동 포함됩니다.
 
-### 2.3 시스템 `.scr` 스캔, 커스텀 `.scr` 등록 및 미리보기
-1. 드롭다운에서 Windows `System32` / `SysWOW64`에서 자동 스캔된 기본/설치 `.scr` 파일을 고르거나, **[사용자 지정 (.scr 파일)]**을 선택해 로컬 `.scr` 절대 경로를 지정합니다.
-2. 옆의 **[미리보기 테스트]** 버튼을 누르면 데스크톱에서는 실제 `.scr /s`가 즉시 실행되고, 웹 환경에서는 전체화면 HTML5 캔버스 시뮬레이션이 실행됩니다.
+### 2.3 시스템 `.scr` 스캔, 커스텀 `.scr` 등록·제거 및 미리보기
+1. 드롭다운에서 Windows `System32` / `SysWOW64` / 스튜디오(`%LOCALAPPDATA%\AhBiYout\Screensavers`)에서 자동 스캔된 `.scr` 파일을 고르거나, **[사용자 지정 (.scr 파일)]**을 선택해 로컬 `.scr` 절대 경로를 지정한 뒤 **[목록 추가]** 버튼으로 등록할 수 있습니다.
+2. 드롭다운 아래에 표시되는 등록된 커스텀 `.scr` 칩을 클릭해 즉시 선택하거나, `×` 버튼으로 목록 및 스튜디오 폴더의 `.scr` 파일을 바로 제거할 수 있습니다.
+3. 옆의 **[미리보기 테스트]** 버튼을 누르면 데스크톱에서는 스튜디오/시스템 경로를 탐색해 실제 `.scr /s`가 즉시 실행되고, 웹 환경에서는 전체화면 HTML5 캔버스 시뮬레이션이 실행됩니다.
 
 ### 2.4 `.bat` 배치 파일 생성 및 내보내기
 1. `배치 스크립트` 탭(또는 하단 바)에서 **[.bat 다운로드]** 버튼을 누릅니다.
@@ -101,12 +102,12 @@
    - **자세한 설명, 회사/제작자, 제품 이름, 버전(`X.Y.Z.W`), 저작권, 상표** 항목은 `(주)청운정보시스템` · `https://www.cisnet.co.kr` · `AhBiYout` · `https://ahbiyoutvibe.blogspot.com/` · `https://github.com/AhBiYout-all` 기본값으로 자동 채움 및 잠금(`Pro 예정`) 처리되어 있으며, 스튜디오에서 펼쳐서 내용을 열람할 수 있습니다.
    - 빌드된 `.exe` 또는 `.scr` 파일을 우클릭 ➔ **[속성] ➔ [자세히]** 탭에서 메타데이터를 즉시 확인할 수 있습니다.
 
-### 3.4 앱 내 원클릭 EXE 빌드 & 적용 · .scr 직접 빌드 (v1.4.4)
+### 3.4 앱 내 원클릭 EXE 빌드 & 적용 · .scr 직접 빌드 및 목록 등록 (v1.4.18)
 1. **원클릭 EXE 빌드 & 적용 (Windows 데스크톱 앱 전용)**:
-   - 하단의 **[원클릭 EXE 빌드 & 적용]** 버튼을 누르면 PE 메타데이터와 워터마크가 반영된 `*_OneClick.exe`를 컴파일하고, 즉시 `%LOCALAPPDATA%\AhBiYout\Screensavers\*.scr` 설치 및 Windows 화면 보호기 활성화를 한 번에 완료합니다.
+   - 하단의 **[원클릭 EXE 빌드 & 적용]** 버튼을 누르면 PE 메타데이터와 워터마크가 반영된 `*_OneClick.exe`를 컴파일하고, 즉시 `%LOCALAPPDATA%\AhBiYout\Screensavers\*.scr` 설치(관리자 권한 실행 시 Windows 제어판 `Desk.cpl` 표시용 `System32` 동시 복사) 및 Windows 화면 보호기 활성화를 한 번에 완료합니다.
    - 생성된 `*_OneClick.exe` 파일을 다른 PC로 복사해 더블클릭해도 동일한 자동 설치·즉시 적용이 실행됩니다.
-2. **앱 내 즉시 .scr 빌드 (`compile_scr_direct`)**:
-   - 순수 `.scr` 파일만 원하는 위치에 컴파일해 메인 목록에 등록할 수 있습니다. (웹 브라우저 모드에서는 전체화면 시연만 제공하며 실제 빌드는 데스크톱 앱에서 수행합니다.)
+2. **현재 화면 보호기 목록에 원클릭 추가 (`install_studio_scr_to_manager`) & 직접 .scr 빌드**:
+   - 스튜디오 상단/하단의 **[현재 화면 보호기 목록에 추가]** 클릭 시 `%LOCALAPPDATA%\AhBiYout\Screensavers\<이름>.scr`에 즉시 컴파일·저장하고 메인 목록과 제어판(`System32`, 관리자 권한 시)에 자동 등록합니다. 별도 저장 경로를 지정하려면 **[앱 내 즉시 .scr 빌드]**를 사용하세요. (웹 브라우저 모드에서는 전체화면 시연만 제공하며 실제 빌드는 데스크톱 앱에서 수행합니다.)
 
 ---
 
@@ -125,8 +126,8 @@ Windows 11에서 `desk.cpl` 폐지 및 `rundll32 user32.dll` 스택 오염 오�
 ## 5. 스크립트 인코딩 및 호환성 사양
 
 - **줄바꿈 (Line Ending)**: `CRLF (\r\n)`
-- **문자 인코딩 (Encoding)**: `UTF-8` (BOM 없음)
-- **코드페이지 전환**: `@chcp 65001 >nul` 삽입으로 CMD 한글 출력 완벽 호환
+- **문자 인코딩 (Encoding)**: Windows 데스크톱 앱 적용·저장 시 로컬 시스템 코드페이지(`CP_ACP`, 한국어 Windows **CP949/ANSI**)로 자동 변환 저장(UTF-8 강제 환경 시 `chcp 65001 >nul` + UTF-8 폴백)
+- **CMD 안정성**: 모든 주석 `REM` 표준 구문 사용 및 에러 메시지 ASCII 정규화로 `cmd.exe` 한글 멀티바이트 오프셋 오류 원천 차단
 
 ---
 
@@ -145,17 +146,17 @@ Windows 11에서 `desk.cpl` 폐지 및 `rundll32 user32.dll` 스택 오염 오�
 
 ## 7. 📦 공식 설치 프로그램 (Inno Setup Installer) & 무인 배포 가이드
 
-본 프로그램은 Inno Setup 6 기반의 **폴더 풀림(Unpacked Multi-File) 개별파일 표준 인스톨러**(`화면보호기설정_Installer_v1.4.17.exe`)로 배포됩니다.
+본 프로그램은 Inno Setup 6 기반의 **폴더 풀림(Unpacked Multi-File) 개별파일 표준 인스톨러**(`화면보호기설정_Installer_v1.4.18.exe`)로 배포됩니다.
 
 1. **Unpacked Multi-File 개별 파일 설치**: 실행 파일과 핵심 네이티브 리소스만 깔끔하게 배치 (불필요한 문서 및 단독 포터블 제외).
 2. **이전 버전 감지 및 지능형 업그레이드**: 기존 설치본 감지 시 `기존 버전 제거 후 새로 설치(권장)` / `덮어쓰기` / `취소` 선택 제공.
 3. **무인 설치(Silent Install) 스위치 지원**:
    ```cmd
-   화면보호기설정_Installer_v1.4.17.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+   화면보호기설정_Installer_v1.4.18.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
    ```
 4. **[배포/설치 단계] 시스템 방화벽 규칙 사전 조용히 등록 (`netsh advfirewall`)**:
    - 기본 앱 이름: `화면보호기설정` (Inbound & Outbound)
-   - 버전 포함 앱 이름: `화면보호기설정 v1.4.17` (Inbound & Outbound)
+   - 버전 포함 앱 이름: `화면보호기설정 v1.4.18` (Inbound & Outbound)
    - 제어판 언인스톨 시 등록된 방화벽 규칙 자동 정리.
 
 ---

@@ -5,6 +5,19 @@
 > **소속회사**: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr)) | **공식 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)  
 > **GitHub 저장소**: [https://github.com/AhBiYout-all](https://github.com/AhBiYout-all) ([screensavergenerator](https://github.com/AhBiYout-all/screensavergenerator))
 
+## 📅 2026-12-13: v1.4.18 심층 감사 — 스튜디오 목록 등록·제거·미리보기 및 `.bat` 실행 오류 수정
+
+### 1. 작업 개요
+- **원인 분석 및 버그 수정**:
+  - **`.bat` 실행 시 `'으로'` / `'분으로'` 인식 오류**: Windows `cmd.exe`의 `chcp 65001` UTF-8 다중바이트 파일 포인터 오프셋 버그와 `::` 의사 주석으로 발생함을 확인하고, `useScreensaver.ts`에서 `::` → `REM` 및 ASCII 에러 메시지로 교체하고 `src-tauri/src/lib.rs`에 Win32 `WideCharToMultiByte(CP_ACP)` 기반 `encode_bat_bytes_for_windows`를 도입해 `apply_settings` 및 `save_bat_with_dialog`가 로컬 CP949로 안전 저장·실행되도록 수정했습니다.
+  - **스튜디오 목록 추가·제거·미리보기 실패**: `install_studio_scr_to_manager`, `remove_studio_scr_file` Tauri 커맨드를 추가해 `[현재 화면 보호기 목록에 추가]` 클릭 즉시 실제 `.scr`을 `%LOCALAPPDATA%\AhBiYout\Screensavers\`에 빌드·등록하고, `scan_system_screensavers`와 `preview_screensaver`가 스튜디오 경로를 우선 탐색하도록 수정했습니다.
+  - **목록 영속화 및 `refreshSystemSettings` 덮어쓰기 방지**: `useScreensaver.ts`에서 `extraScreensavers`를 `localStorage`로 영속화하고 `refreshSystemSettings`/`initLoad`가 스튜디오 등록 항목을 `custom`으로 되돌리지 않도록 수정했으며, `App.tsx`에 등록된 `.scr` 칩 선택·제거(`×`) 및 파일 선택 후 `[목록 추가]` UI를 구현했습니다.
+  - **`get_current_settings` 빈 화면 기본값 오류**: `SCRNSAVE.EXE`가 비어 있을 때 `"Mystify.scr"` 대신 `"scrnsave.scr"`를 반환하도록 수정했습니다.
+- **버전 관리 및 문서 동기화 (`v1.4.18`)**:
+  - `package.json`, `package-lock.json`, `src/version.ts`, `tauri.conf.json`, `Cargo.toml`, `screensavergenerator-setup.iss`, `scripts/*` 및 `docs/` 문서를 `v1.4.18`로 동기화했습니다.
+
+---
+
 ## 📅 2026-12-08: v1.4.17 원클릭 프로필 프리셋 `내PC지킴이` 추가
 
 ### 1. 작업 개요

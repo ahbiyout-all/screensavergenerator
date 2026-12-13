@@ -256,6 +256,18 @@ namespace ${csNamespace}
                     File.Copy(sourceExe, targetScr, true);
                 }
 
+                // Also copy to System32 directory for Windows Control Panel (Desk.cpl) screensaver dropdown list visibility (requires admin privileges, caught silently if standard user)
+                try
+                {
+                    string windir = Environment.GetFolderPath(Environment.SpecialFolder.System);
+                    string sys32Scr = Path.Combine(windir, "${safeName}.scr");
+                    if (!string.Equals(sourceExe, sys32Scr, StringComparison.OrdinalIgnoreCase))
+                    {
+                        File.Copy(sourceExe, sys32Scr, true);
+                    }
+                }
+                catch { }
+
                 uint timeoutSec = 600;
                 using (RegistryKey key = Registry.CurrentUser.CreateSubKey(@"Control Panel\Desktop"))
                 {

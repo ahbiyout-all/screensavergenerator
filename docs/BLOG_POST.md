@@ -3,7 +3,7 @@
 > **게시 대상 블로그**: [AhBiYout Vibe Blog (https://ahbiyoutvibe.blogspot.com/)](https://ahbiyoutvibe.blogspot.com/)  
 > **개발자**: AhBiYout (GitHub: `AhBiYout-all`) | **저작권**: AhBiYout  
 > **소속회사**: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr))  
-> **최신 버전**: v1.4.17 (2026-12-08)  
+> **최신 버전**: v1.4.18 (2026-12-13)  
 > **구성 순서**: 제목 - 본문 - 업데이트 - 앱 그림 - 다운로드 - 버전정보 - 시스템 요구 사항 - 제작자 및 공식 채널 안내 - 전체 업데이트(기능 개선 중심) - 추천 태그
 
 ---
@@ -16,9 +16,9 @@
 
 ## 1. 제목
 
-- **[추천]** [Windows 10/11] 원클릭 EXE 화면 보호기 앱 내 빌드·즉시 적용 & 시계 5종 스튜디오 무료 배포 (v1.4.17)
-- 윈도우 11 화면 보호기 설정 관리자 v1.4.17 — 진단 후 원클릭 오류 수정, 내PC지킴이 프리셋, 시계 5종 스튜디오
-- [PC유틸] 화면 보호기 원클릭 EXE 자동 적용 & 내PC지킴이·진단·오류 수정 통합 유틸리티 v1.4.17 업데이트
+- **[추천]** [Windows 10/11] 원클릭 EXE 화면 보호기 앱 내 빌드·즉시 적용 & 시계 5종 스튜디오 무료 배포 (v1.4.18)
+- 윈도우 11 화면 보호기 설정 관리자 v1.4.18 — 스튜디오 목록 원클릭 빌드·제거, 내PC지킴이 프리셋, 진단 후 원클릭 오류 수정
+- [PC유틸] 화면 보호기 원클릭 EXE 자동 적용 & 내PC지킴이·진단·오류 수정 통합 유틸리티 v1.4.18 업데이트
 
 ---
 
@@ -28,7 +28,7 @@
 
 회사나 학교, 연구실 등 여러 대의 Windows PC를 관리할 때 **보안 규정 준수(자리 비움 시 화면 보호기 및 비밀번호 잠금)**는 필수입니다. 하지만 Windows 11로 넘어오면서 화면 보호기 설정 메뉴 접근이 번거로워졌을 뿐 아니라, 설정을 켜두어도 **디스플레이 끄기 전원 타이머 충돌, 그룹 정책(GPO) 제한, 백그라운드 절전 방해 요청** 때문에 막상 화면 보호기가 작동하지 않는 경우가 많습니다.
 
-이번에 새롭게 업그레이드된 **‘Windows 화면 보호기 설정 관리자 v1.4.17’**은 **내PC지킴이 포함 4종 원클릭 프로필 프리셋, 미작동 정밀 진단 및 진단 후 원클릭 오류 일괄 수정, Windows 전원 타이머 연동, 시계·날짜 5종 및 이미지 로고 스튜디오, 앱 내 원클릭 EXE 빌드·즉시 적용** 기능으로 한층 높은 완성도를 제공합니다.
+이번에 새롭게 업그레이드된 **‘Windows 화면 보호기 설정 관리자 v1.4.18’**은 **내PC지킴이 포함 4종 원클릭 프로필 프리셋, 미작동 정밀 진단 및 진단 후 원클릭 오류 일괄 수정, Windows 전원 타이머 연동, 시계·날짜 5종 및 이미지 로고 스튜디오, 앱 내 스튜디오 `.scr` 목록 자동 빌드·등록·제거 및 원클릭 EXE 빌드·즉시 적용** 기능으로 한층 높은 완성도를 제공합니다.
 
 ### 💡 이런 분들께 추천합니다!
 - 복잡한 `.scr` 파일 수동 복사 없이 **앱 안에서 원클릭 EXE 빌드 및 화면 보호기 자동 적용**을 한 번에 끝내고 싶은 분
@@ -39,11 +39,12 @@
 
 ---
 
-## 3. 업데이트 (v1.4.17 주요 업데이트)
+## 3. 업데이트 (v1.4.18 주요 업데이트)
 
-### 🛠️ 1) 내PC지킴이 프리셋 · 미작동 진단 후 원클릭 오류 수정 & 안정화 (v1.4.5 ~ v1.4.17)
+### 🛠️ 1) 스튜디오 목록 원클릭 빌드·제거 · `.bat` 호환성 교정 & 내PC지킴이 프리셋 (v1.4.5 ~ v1.4.18)
+- **스튜디오 `.scr` 목록 등록·미리보기·제거 & `.bat` 실행 오류 근본 수정 (v1.4.18)**: 스튜디오 `[현재 화면 보호기 목록에 추가]` 클릭 시 실제 `.scr`을 `%LOCALAPPDATA%\AhBiYout\Screensavers\`에 즉시 빌드·영속 등록(관리자 권한 시 `System32` 동시 복사)하고 드롭다운 하단 칩 제거(`×`), 스튜디오 경로 우선 미리보기, 빈 화면(`scrnsave.scr`) 상태 조회 보정, Windows `cmd.exe` 한글 `.bat` 오프셋 오류(`CP_ACP`/CP949 변환 + `REM` 표준화)를 전면 해결했습니다.
 - **`내PC지킴이` 원클릭 프로필 프리셋 추가 (v1.4.17)**: 3차원 텍스트(`ssText3d.scr`), 대기 시간 10분, 로그온 화면 표시(암호 잠금), 모니터 끄기 0분을 클릭 한 번에 세팅하는 **`내PC지킴이`** 프리셋을 추가했습니다.
-- **설치기·릴리즈 자동 배포·빌드 안정화 (v1.4.13 ~ v1.4.16)**: Inno Setup 설치기 초기 실행 시 발생하던 `{app}` 상수 초기화 전 참조 런타임 오류를 수정하고, `main`·태그 푸시 시 GitHub Releases 자동 발행 및 ASCII 인스톨러(`ScreensaverSetup_Installer_v1.4.17.exe`) 첨부 검증, Rust/NPM Tauri v2.13 정렬, Windows 아이콘 리소스 재생성을 완료했습니다.
+- **설치기·릴리즈 자동 배포·빌드 안정화 (v1.4.13 ~ v1.4.16)**: Inno Setup 설치기 초기 실행 시 발생하던 `{app}` 상수 초기화 전 참조 런타임 오류를 수정하고, `main`·태그 푸시 시 GitHub Releases 자동 발행 및 ASCII 인스톨러(`ScreensaverSetup_Installer_v1.4.18.exe`) 첨부 검증, Rust/NPM Tauri v2.13 정렬, Windows 아이콘 리소스 재생성을 완료했습니다.
 - **진단 후 원클릭 오류 수정 전방위 확장 (v1.4.10)**: `진단 & 전원` 탭에서 화면 보호기 비활성화 시 **`[지금 켜기]`**, 전원 타이머 충돌 시 **`[원클릭 자동 교정]`**, 그룹 정책(GPO) 차단 시 **`[정책 해제 시도]`**(`HKCU` 즉시 삭제 및 `HKLM` UAC 승격 시도), 절전 방해 요청 안내·해제 및 상단 **`[진단 오류 일괄 수정]`** 버튼을 지원합니다.
 - **제작자·공식 채널 정합성 통일 및 UI 간소화 (v1.4.7 ~ v1.4.12)**: 앱 하단 푸터(`개발·저작권: AhBiYout`)·상단 헤더(`.scr 제작` · `KO/EN`)·업데이트 모달·배치 스크립트·빌드 스크립트 전반에 공식 개발자·소속회사(`(주)청운정보시스템`)·공식 블로그·GitHub 저장소 정보를 일원화했으며, 숫자 시작 출력명 `Scr_` 네임스페이스 보정, 전체화면 `ESC` 전역 종료, 원클릭 EXE 적용 후 상단 상태 바 즉시 동기화를 보강했습니다.
 - **단순하고 깔끔한 앱 중심 워크플로우**: 외부 `.zip` 패키지 및 `C# Source`, `Guide` 탭을 제거하여 화면 보호기(`.scr`/`.exe`) 제작과 시스템 적용이 Windows 데스크톱 앱 내부에서만 완결되도록 정비했습니다.
@@ -79,7 +80,7 @@
 > 블로그 작성 모드에서는 아래 영역에 실제 프로그램 캡처 이미지 또는 공식 앱 로고(`Windows Screensaver Setup Generator.png`)를 업로드하여 배치해 주세요.
 
 - **[그림 1] 메인 컴팩트 화면 (3-탭 UI & 현재 Windows 상태 카드)**
-  - 상단: 프로그램 타이틀, `[✨ .scr 제작]`, 버전 배지(`v1.4.17`), `KO/EN` 전환
+  - 상단: 프로그램 타이틀, `[✨ .scr 제작]`, 버전 배지(`v1.4.18`), `KO/EN` 전환
   - 탭 1 (`설정 & 프리셋`): 원클릭 프리셋, 시스템 `.scr` 선택 및 미리보기 테스트, 대기 시간(1분 단위), 암호 보호 설정
   - 탭 2 (`진단 & 전원`): 미작동 원인 진단 리포트(전원 타이머 충돌·GPO·절전 방해 요청) 및 원클릭 교정
   - 탭 3 (`배치 스크립트`): CRLF + UTF-8 호환 `.bat` 실시간 코드 미리보기 및 저장/적용
@@ -94,21 +95,21 @@
 
 공식 배포본은 불필요한 문서나 압축 포터블 파일을 제외한 **Inno Setup 표준 개별파일 인스톨러**로 제공됩니다.
 
-- **공식 설치 파일**: `ScreensaverSetup_Installer_v1.4.17.exe` (로컬 빌드: `화면보호기설정_Installer_v1.4.17.exe`)
+- **공식 설치 파일**: `ScreensaverSetup_Installer_v1.4.18.exe` (로컬 빌드: `화면보호기설정_Installer_v1.4.18.exe`)
 - **다운로드 경로 (GitHub Releases)**: [https://github.com/AhBiYout-all/screensavergenerator/releases/latest](https://github.com/AhBiYout-all/screensavergenerator/releases/latest)
 - **배포 라이선스**: 무료 프리웨어 (개인 및 기업 모두 무료 사용 가능)
 - **설치 및 배포 편의 기능**:
   - 기존 버전이 설치되어 있으면 삭제 후 재설치 또는 덮어쓰기 선택 안내
   - 기업/전산실 무인 배포(`/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`) 완벽 지원
-  - 설치 단계에서 Windows 방화벽 규칙(`화면보호기설정`, `화면보호기설정 v1.4.17`) 사전 조용히 자동 등록 및 제거 시 자동 정리
+  - 설치 단계에서 Windows 방화벽 규칙(`화면보호기설정`, `화면보호기설정 v1.4.18`) 사전 조용히 자동 등록 및 제거 시 자동 정리
 
 ---
 
 ## 6. 버전정보
 
-- **현재 최신 버전**: `v1.4.17` (Semantic Versioning: `MAJOR.MINOR.PATCH` 중 `PATCH` 업데이트)
-- **파일 버전 / 제품 버전**: `1.4.17.0` / `1.4.17`
-- **릴리스 일자**: `2026-12-08`
+- **현재 최신 버전**: `v1.4.18` (Semantic Versioning: `MAJOR.MINOR.PATCH` 중 `PATCH` 업데이트)
+- **파일 버전 / 제품 버전**: `1.4.18.0` / `1.4.18`
+- **릴리스 일자**: `2026-12-13`
 - **내장 네이티브 엔진**: `ScreensaverCore.dll` (v1.2.0 Win32 C-ABI, 0.08ms 원자적 레지스트리 적용)
 - **실시간 업데이트**: 앱 실행 시 GitHub Releases API를 통해 새 버전을 자동 확인하고 팝업으로 안내
 
@@ -137,7 +138,10 @@
 
 ## 9. 전체 업데이트 (이전 기록 포함 · 기능 개선 중심)
 
-> 패치노트(`v1.0.0 ~ v1.4.17`)를 기준으로 실제 **기능 개선 및 신규 도입 사항**만 정리한 전체 히스토리입니다.
+> 패치노트(`v1.0.0 ~ v1.4.18`)를 기준으로 실제 **기능 개선 및 신규 도입 사항**만 정리한 전체 히스토리입니다.
+
+- **v1.4.18 (2026-12-13)**
+  - 스튜디오 `[현재 화면 보호기 목록에 추가]` 원클릭 실제 빌드(`%LOCALAPPDATA%\AhBiYout\Screensavers`)·영속 등록·칩 제거(`×`)·미리보기 경로 해결, 관리자 권한 시 `System32`(`Desk.cpl`) 동시 복사, 빈 화면(`scrnsave.scr`) 상태 조회 교정 및 Windows `.bat` CP949/`REM` 실행 오류 수정
 
 - **v1.4.17 (2026-12-08)**
   - 원클릭 프로필 프리셋 `내PC지킴이`(3차원 텍스트 `ssText3d.scr` · 10분 대기 · 로그온 화면 표시 · 모니터 끄기 0분) 추가
@@ -244,25 +248,25 @@ Windows11, Windows10, 화면보호기, 화면보호기설정, 화면보호기만
 아래 HTML 코드를 그대로 복사하여 구글 블로그(Blogger) 글쓰기 화면 좌측 상단의 **[HTML 보기(HTML view)]**에 붙여넣으세요.
 
 ```html
-<!-- Windows 화면 보호기 설정 관리자 v1.4.17 구글 블로그 HTML 원고 -->
+<!-- Windows 화면 보호기 설정 관리자 v1.4.18 구글 블로그 HTML 원고 -->
 <!-- 1. 제목 (블로그 제목 입력란에 복사하여 입력하세요)
-[Windows 10/11] 원클릭 EXE 화면 보호기 앱 내 빌드·즉시 적용 & 시계 5종 스튜디오 무료 배포 (v1.4.17)
+[Windows 10/11] 원클릭 EXE 화면 보호기 앱 내 빌드·즉시 적용 & 시계 5종 스튜디오 무료 배포 (v1.4.18)
 -->
 
 <div style="font-family: 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif; color: #1e293b; line-height: 1.75; max-width: 820px; margin: 0 auto; font-size: 15.5px;">
 
   <!-- 1. 제목 배너 -->
   <div style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #ffffff; padding: 28px 24px; border-radius: 14px; margin-bottom: 28px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);">
-    <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #93c5fd; margin-bottom: 8px; text-transform: uppercase;">WINDOWS 10 / 11 UTILITIES &bull; v1.4.17 RELEASE</div>
-    <h2 style="margin: 0 0 10px 0; font-size: 22px; font-weight: 800; line-height: 1.35; color: #ffffff;">Windows 화면 보호기 설정 관리자 &amp; .scr/.exe 스튜디오 v1.4.17</h2>
-    <p style="margin: 0; font-size: 14px; color: #cbd5e1;">내PC지킴이 프리셋 · 앱 전용 원클릭 EXE 빌드·적용 · 출력 파일명 연동 · 진단 후 원클릭 수정</p>
+    <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #93c5fd; margin-bottom: 8px; text-transform: uppercase;">WINDOWS 10 / 11 UTILITIES &bull; v1.4.18 RELEASE</div>
+    <h2 style="margin: 0 0 10px 0; font-size: 22px; font-weight: 800; line-height: 1.35; color: #ffffff;">Windows 화면 보호기 설정 관리자 &amp; .scr/.exe 스튜디오 v1.4.18</h2>
+    <p style="margin: 0; font-size: 14px; color: #cbd5e1;">스튜디오 목록 원클릭 빌드·제거 · 내PC지킴이 프리셋 · 원클릭 EXE 빌드·적용 · 진단 후 원클릭 수정</p>
   </div>
 
   <!-- 2. 본문 -->
   <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; margin: 28px 0 14px 0;">본문 (소개 및 추천 대상)</h3>
   <p style="margin: 0 0 14px 0;">안녕하세요! <strong>AhBiYout</strong>입니다.</p>
   <p style="margin: 0 0 14px 0;">회사나 학교, 연구실 등 여러 대의 Windows PC를 관리할 때 <strong>보안 규정 준수(자리 비움 시 화면 보호기 작동 및 비밀번호 잠금)</strong>는 기본입니다. 하지만 Windows 11에서는 화면 보호기 메뉴를 찾기도 어렵고, 설정을 켜두더라도 <strong>디스플레이 끄기 전원 타이머 충돌, 그룹 정책(GPO) 제한, 절전 방해 프로그램</strong> 때문에 화면 보호기가 작동하지 않는 경우가 빈번합니다.</p>
-  <p style="margin: 0 0 18px 0;">이번 <strong>Windows 화면 보호기 설정 관리자 v1.4.17</strong>에서는 <strong>내PC지킴이 원클릭 프리셋 추가</strong>, 미작동 진단 후 원클릭 오류 수정 확대, 간결해진 헤더·푸터 UI, <strong>Inno Setup 설치기 런타임 오류 수정, Tauri v2.13 정렬, 아이콘 리소스 재생성 및 GitHub Releases 자동 발행 안정화</strong>를 완료해 더욱 안정적으로 제공합니다.</p>
+  <p style="margin: 0 0 18px 0;">이번 <strong>Windows 화면 보호기 설정 관리자 v1.4.18</strong>에서는 <strong>스튜디오 <code>.scr</code> 원클릭 목록 빌드·영속 등록·제거 및 미리보기</strong>, <strong>Windows <code>.bat</code> CP949/REM 실행 오류 수정</strong>, <strong>내PC지킴이 원클릭 프리셋 추가</strong>, 미작동 진단 후 원클릭 오류 수정 확대, <strong>Inno Setup 설치기 런타임 오류 수정 및 GitHub Releases 자동 발행 안정화</strong>를 완료해 더욱 안정적으로 제공합니다.</p>
 
   <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 20px; margin-bottom: 26px;">
     <div style="font-weight: 700; color: #1e3a8a; margin-bottom: 10px; font-size: 15px;">💡 이런 분들께 적극 추천합니다</div>
@@ -275,11 +279,12 @@ Windows11, Windows10, 화면보호기, 화면보호기설정, 화면보호기만
   </div>
 
   <!-- 3. 업데이트 -->
-  <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; margin: 28px 0 14px 0;">업데이트 (v1.4.17 핵심 개선)</h3>
+  <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; margin: 28px 0 14px 0;">업데이트 (v1.4.18 핵심 개선)</h3>
 
   <div style="border: 1px solid #a7f3d0; background-color: #ecfdf5; border-radius: 10px; padding: 16px 18px; margin-bottom: 14px;">
-    <div style="font-weight: 700; color: #047857; font-size: 15.5px; margin-bottom: 6px;">🛡️ 내PC지킴이 프리셋 추가 · 설치/배포 안정화 &amp; 파일 속성 연동</div>
+    <div style="font-weight: 700; color: #047857; font-size: 15.5px; margin-bottom: 6px;">🛡️ 스튜디오 목록 등록·제거, `.bat` 호환성 교정 &amp; 내PC지킴이 프리셋</div>
     <ul style="margin: 0; padding-left: 18px; color: #1e293b; font-size: 14.5px;">
+      <li><strong>스튜디오 목록 빌드·제거 &amp; <code>.bat</code> 실행 안정화 (v1.4.18)</strong>: 스튜디오 <code>[현재 화면 보호기 목록에 추가]</code> 클릭 시 <code>%LOCALAPPDATA%\AhBiYout\Screensavers\</code>에 실제 <code>.scr</code>을 즉시 빌드·영속 등록(관리자 권한 시 <code>System32</code> 동시 복사)하며, 칩 제거(<code>×</code>), 스튜디오 경로 우선 미리보기, 빈 화면(<code>scrnsave.scr</code>) 상태 조회 교정 및 <code>CP_ACP</code>(CP949)/<code>REM</code> 기반 <code>.bat</code> 오류 수정을 적용했습니다.</li>
       <li><strong>내PC지킴이 프리셋 &amp; 설치·배포 안정화 (v1.4.7 ~ v1.4.17)</strong>: 3차원 텍스트(<code>ssText3d.scr</code>)·10분 대기·로그온 화면 표시·모니터 끄기 0분을 원클릭 적용하는 <strong>내PC지킴이</strong> 프리셋을 추가하고, Inno Setup <code>InitializeSetup</code> <code>{app}</code> 참조 오류 수정, Tauri v2.13 정렬, Windows 아이콘 리소스 재생성(<code>RC2176</code> 해결), GitHub Releases 자동 발행·ASCII 인스톨러 자산 검증을 적용했습니다.</li>
       <li><strong>앱 전용 제작·적용 단일화</strong>: 외부 <code>.zip</code> 패키지 및 <code>C# Source</code>·<code>Guide</code> 탭 없이 Windows 데스크톱 앱 내부에서만 직접 빌드·적용하도록 단순화했습니다.</li>
       <li><strong>출력 파일명 실시간 연동</strong>: 스튜디오에서 출력 파일명을 수정하면 EXE 파일 속성(자세히)의 <strong>파일 설명 / 제목(<code>AssemblyTitle</code>)</strong>이 즉시 자동 동기화되어 컴파일됩니다.</li>
@@ -310,8 +315,8 @@ Windows11, Windows10, 화면보호기, 화면보호기설정, 화면보호기만
 
   <div style="background: #0f172a; color: #e2e8f0; border-radius: 12px; padding: 18px; margin-bottom: 26px; border: 1px solid #334155;">
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; padding-bottom: 10px; margin-bottom: 14px; font-size: 13px;">
-      <strong style="color: #ffffff;">🖥️ 화면 보호기 설정 관리자 v1.4.17 (600px Compact UI)</strong>
-      <span style="color: #60a5fa; font-weight: 600;">[✨ .scr 제작] &bull; [v1.4.17] &bull; [KO/EN]</span>
+      <strong style="color: #ffffff;">🖥️ 화면 보호기 설정 관리자 v1.4.18 (600px Compact UI)</strong>
+      <span style="color: #60a5fa; font-weight: 600;">[✨ .scr 제작] &bull; [v1.4.18] &bull; [KO/EN]</span>
     </div>
     <div style="background: #1e293b; border-radius: 8px; padding: 10px 14px; font-size: 12.5px; margin-bottom: 12px; color: #93c5fd;">
       현재 Windows 설정: <strong>켜짐</strong> &nbsp;|&nbsp; 종류: <strong>Mystify.scr</strong> &nbsp;|&nbsp; 대기: <strong>5분</strong> &nbsp;|&nbsp; 암호 잠금: <strong>사용</strong>
@@ -330,8 +335,8 @@ Windows11, Windows10, 화면보호기, 화면보호기설정, 화면보호기만
   <!-- 5. 다운로드 -->
   <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; margin: 28px 0 14px 0;">다운로드</h3>
   <div style="background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%); border: 1px solid #bfdbfe; border-radius: 12px; padding: 20px; margin-bottom: 26px;">
-    <p style="margin: 0 0 10px 0;"><strong>공식 인스톨러:</strong> <code>ScreensaverSetup_Installer_v1.4.17.exe</code> (Inno Setup 개별 파일 설치, 무료 프리웨어)</p>
-    <p style="margin: 0 0 14px 0; font-size: 14px; color: #334155;">• 기존 설치 감지 시 삭제/덮어쓰기 안내 · 무인 설치(<code>/VERYSILENT /SUPPRESSMSGBOXES /NORESTART</code>) 지원<br/>• 설치 단계에서 Windows 방화벽 규칙(<code>화면보호기설정</code> / <code>화면보호기설정 v1.4.17</code>) 사전 조용히 자동 등록</p>
+    <p style="margin: 0 0 10px 0;"><strong>공식 인스톨러:</strong> <code>ScreensaverSetup_Installer_v1.4.18.exe</code> (Inno Setup 개별 파일 설치, 무료 프리웨어)</p>
+    <p style="margin: 0 0 14px 0; font-size: 14px; color: #334155;">• 기존 설치 감지 시 삭제/덮어쓰기 안내 · 무인 설치(<code>/VERYSILENT /SUPPRESSMSGBOXES /NORESTART</code>) 지원<br/>• 설치 단계에서 Windows 방화벽 규칙(<code>화면보호기설정</code> / <code>화면보호기설정 v1.4.18</code>) 사전 조용히 자동 등록</p>
     <a href="https://github.com/AhBiYout-all/screensavergenerator/releases/latest" target="_blank" rel="noopener noreferrer" style="display: inline-block; background-color: #2563eb; color: #ffffff; text-decoration: none; font-weight: 700; padding: 11px 22px; border-radius: 8px; font-size: 14.5px;">⬇️ GitHub Releases 최신 버전 다운로드</a>
   </div>
 
@@ -341,11 +346,11 @@ Windows11, Windows10, 화면보호기, 화면보호기설정, 화면보호기만
     <tbody>
       <tr style="background-color: #f8fafc;">
         <th style="text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; width: 32%; color: #0f172a;">제품 버전 / 파일 버전</th>
-        <td style="padding: 10px 14px; border: 1px solid #e2e8f0;"><strong>v1.4.17</strong> (File Version: 1.4.17.0)</td>
+        <td style="padding: 10px 14px; border: 1px solid #e2e8f0;"><strong>v1.4.18</strong> (File Version: 1.4.18.0)</td>
       </tr>
       <tr>
         <th style="text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; color: #0f172a;">릴리스 날짜</th>
-        <td style="padding: 10px 14px; border: 1px solid #e2e8f0;">2026-12-08</td>
+        <td style="padding: 10px 14px; border: 1px solid #e2e8f0;">2026-12-13</td>
       </tr>
       <tr style="background-color: #f8fafc;">
         <th style="text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; color: #0f172a;">버전 관리 체계</th>
@@ -379,8 +384,9 @@ Windows11, Windows10, 화면보호기, 화면보호기설정, 화면보호기만
   <!-- 9. 전체 업데이트 (기능 개선 중심) -->
   <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 12px; margin: 28px 0 14px 0;">전체 업데이트 (기능 개선 히스토리)</h3>
   <details open style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 18px; background-color: #ffffff; margin-bottom: 26px;">
-    <summary style="font-weight: 700; cursor: pointer; color: #0f172a; margin-bottom: 10px;">전체 버전 기능 개선 이력 보기 (v1.0.0 ~ v1.4.17)</summary>
+    <summary style="font-weight: 700; cursor: pointer; color: #0f172a; margin-bottom: 10px;">전체 버전 기능 개선 이력 보기 (v1.0.0 ~ v1.4.18)</summary>
     <ul style="margin: 8px 0 0 0; padding-left: 18px; color: #334155; font-size: 14px;">
+      <li style="margin-bottom: 8px;"><strong>v1.4.18 (2026-12-13)</strong>: 스튜디오 <code>[현재 화면 보호기 목록에 추가]</code> 원클릭 실제 빌드·영속 등록·칩 제거(<code>×</code>)·미리보기 경로 해결, 관리자 권한 시 <code>System32</code>(<code>Desk.cpl</code>) 동시 복사, 빈 화면(<code>scrnsave.scr</code>) 상태 조회 교정 및 Windows <code>.bat</code> CP949/<code>REM</code> 실행 오류 수정</li>
       <li style="margin-bottom: 8px;"><strong>v1.4.17 (2026-12-08)</strong>: 원클릭 프로필 프리셋 <code>내PC지킴이</code>(3차원 텍스트 <code>ssText3d.scr</code> · 10분 대기 · 로그온 화면 표시 · 모니터 끄기 0분) 추가</li>
       <li style="margin-bottom: 8px;"><strong>v1.4.16 (2026-12-08)</strong>: Inno Setup <code>InitializeSetup</code> 단계에서 미초기화 <code>{app}</code> 상수를 참조해 발생하던 런타임 오류 수정</li>
       <li style="margin-bottom: 8px;"><strong>v1.4.15 (2026-12-08)</strong>: <code>main</code> 푸시 포함 GitHub Releases 자동 발행 조건 확장, 영문 ASCII 인스톨러 자산명(<code>ScreensaverSetup_Installer_v1.4.15.exe</code>) 정규화 및 업로드 자산 검증 추가</li>

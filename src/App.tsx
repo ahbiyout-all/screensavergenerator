@@ -37,9 +37,6 @@ export default function App() {
   const [showScrMakerModal, setShowScrMakerModal] = useState(false);
   const [showPresetForm, setShowPresetForm] = useState(false);
   const [newPresetName, setNewPresetName] = useState('');
-  const [extraScreensavers, setExtraScreensavers] = useState<
-    Array<{ id: string; name: { ko: string; en: string } }>
-  >([]);
 
   const [lang, setLang] = useState<Language>(() => {
     if (typeof window !== 'undefined') {
@@ -100,6 +97,9 @@ export default function App() {
     simWakeLock,
     setSimWakeLock,
     scannedScreensavers,
+    extraScreensavers,
+    registerCustomScreensaver,
+    removeCustomScreensaver,
     isScanningScr,
     refreshScannedScreensavers,
     allPresets,
@@ -134,31 +134,28 @@ export default function App() {
     );
   }
 
-  // Merge built-in, scanned System32/SysWOW64, studio-registered, and custom option
+  // Merge built-in, registered studio/custom, and scanned System32/SysWOW64/AppData
+  const getBaseName = (pathOrName: string) => {
+    const parts = pathOrName.split(/[\\/]/);
+    return (parts[parts.length - 1] || pathOrName).toLowerCase();
+  };
+
   const mergedScreensavers: Array<{ id: string; label: string; group: 'builtin' | 'scanned' | 'custom' }> = [];
   const seenIds = new Set<string>();
+  const seenBases = new Set<string>();
 
   SCREENSAVERS_DATA.filter((s) => s.id !== 'custom').forEach((s) => {
     seenIds.add(s.id.toLowerCase());
+    seenBases.add(getBaseName(s.id));
     mergedScreensavers.push({ id: s.id, label: s.name[lang], group: 'builtin' });
-  });
-
-  scannedScreensavers.forEach((item) => {
-    const lower = item.id.toLowerCase();
-    if (!seenIds.has(lower)) {
-      seenIds.add(lower);
-      mergedScreensavers.push({
-        id: item.id,
-        label: `${item.name} (${item.id} · ${item.source})`,
-        group: 'scanned',
-      });
-    }
   });
 
   extraScreensavers.forEach((item) => {
     const lower = item.id.toLowerCase();
-    if (!seenIds.has(lower)) {
+    const base = getBaseName(item.id);
+    if (!seenIds.has(lower) && !seenBases.has(base)) {
       seenIds.add(lower);
+      seenBases.add(base);
       mergedScreensavers.push({
         id: item.id,
         label: item.name[lang],
@@ -167,26 +164,37 @@ export default function App() {
     }
   });
 
+  scannedScreensavers.forEach((item) => {
+    const isStudio = item.source === 'studio';
+    const targetId = isStudio && item.fullPath ? item.fullPath : item.id;
+    const lower = targetId.toLowerCase();
+    const base = getBaseName(item.id);
+    if (!seenIds.has(lower) && !seenBases.has(base)) {
+      seenIds.add(lower);
+      seenBases.add(base);
+      mergedScreensavers.push({
+        id: targetId,
+        label: isStudio
+          ? `${item.name} (${item.id} · Studio)`
+          : `${item.name} (${item.id} · ${item.source})`,
+        group: isStudio ? 'custom' : 'scanned',
+      });
+    }
+  });
+
+  const customRegisteredItems = mergedScreensavers.filter((s) => s.group === 'custom');
+
   const getScreensaverName = (id: string) => {
-    const found = mergedScreensavers.find((s) => s.id.toLowerCase() === id.toLowerCase());
+    const found = mergedScreensavers.find(
+      (s) => s.id.toLowerCase() === id.toLowerCase() || getBaseName(s.id) === getBaseName(id),
+    );
     if (found) return found.label.split(' (')[0];
     const parts = id.split(/[\\/]/);
     return parts[parts.length - 1] || id;
   };
 
   const handleRegisterCustomScreensaver = (scrFileOrPath: string, displayName: string) => {
-    setExtraScreensavers((prev) => {
-      const exists = prev.some((item) => item.id.toLowerCase() === scrFileOrPath.toLowerCase());
-      if (exists) return prev;
-      return [
-        ...prev,
-        {
-          id: scrFileOrPath,
-          name: { ko: displayName, en: displayName },
-        },
-      ];
-    });
-    setScreensaver(scrFileOrPath);
+    registerCustomScreensaver(scrFileOrPath, displayName);
   };
 
   const handleOpenExternalUrl = async (e: React.MouseEvent, url: string) => {
@@ -554,6 +562,43 @@ export default function App() {
                     </option>
                   </select>
 
+                  {customRegisteredItems.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      {customRegisteredItems.map((item) => {
+                        const isSelected =
+                          screensaver.toLowerCase() === item.id.toLowerCase() ||
+                          getBaseName(screensaver) === getBaseName(item.id);
+                        return (
+                          <div
+                            key={item.id}
+                            className={`inline-flex items-center rounded-md border text-[11px] transition-colors ${
+                              isSelected
+                                ? 'bg-blue-50 border-blue-300 text-blue-800 font-semibold'
+                                : 'bg-neutral-50 border-neutral-200 text-neutral-700 hover:border-neutral-300'
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => setScreensaver(item.id)}
+                              title={item.id}
+                              className="px-2 py-0.5 cursor-pointer truncate max-w-[200px]"
+                            >
+                              {item.label}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => removeCustomScreensaver(item.id)}
+                              title={lang === 'ko' ? '목록에서 제거' : 'Remove from list'}
+                              className="pr-1.5 pl-0.5 text-neutral-400 hover:text-red-600 cursor-pointer"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
                   {screensaver === 'custom' && (
                     <div className="pt-1">
                       {isTauri ? (
@@ -569,41 +614,71 @@ export default function App() {
                             </span>
                           </button>
                           {customScrPath && (
-                            <button
-                              type="button"
-                              onClick={() => setCustomScrPath('')}
-                              className="p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 border border-red-200 cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const base = customScrPath.split(/[\\/]/).pop() || customScrPath;
+                                  const stem = base.replace(/\.scr$/i, '');
+                                  registerCustomScreensaver(customScrPath, `${stem} (${base})`);
+                                  showToast(t.addedToManagerToast);
+                                }}
+                                title={lang === 'ko' ? '드롭다운 목록에 영구 추가' : 'Add to dropdown list'}
+                                className="px-2.5 py-2 bg-blue-50 text-blue-700 text-xs font-semibold rounded-lg hover:bg-blue-100 border border-blue-200 cursor-pointer whitespace-nowrap"
+                              >
+                                {lang === 'ko' ? '목록 추가' : 'Add'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setCustomScrPath('')}
+                                className="p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 border border-red-200 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </>
                           )}
                         </div>
                       ) : (
-                        <div className="relative">
-                          <input
-                            type="file"
-                            accept=".scr"
-                            onChange={(e) => setCustomFile(e.target.files?.[0] || null)}
-                            className="hidden"
-                            id="scr-upload"
-                          />
-                          <label
-                            htmlFor="scr-upload"
-                            className="flex items-center justify-center gap-2 w-full bg-neutral-50 border border-neutral-300 border-dashed text-neutral-900 text-xs rounded-lg hover:bg-neutral-100 cursor-pointer p-2 transition-colors"
-                          >
-                            <Upload className="w-3.5 h-3.5 text-neutral-500" />
-                            <span className="font-medium truncate">
-                              {customFile ? customFile.name : t.selectScrFile}
-                            </span>
-                          </label>
-                          {customFile && (
-                            <button
-                              type="button"
-                              onClick={() => setCustomFile(null)}
-                              className="absolute top-1.5 right-1.5 p-1 bg-red-100 text-red-600 rounded-md hover:bg-red-200 transition-colors cursor-pointer"
+                        <div className="flex items-center gap-2">
+                          <div className="relative flex-1">
+                            <input
+                              type="file"
+                              accept=".scr"
+                              onChange={(e) => setCustomFile(e.target.files?.[0] || null)}
+                              className="hidden"
+                              id="scr-upload"
+                            />
+                            <label
+                              htmlFor="scr-upload"
+                              className="flex items-center justify-center gap-2 w-full bg-neutral-50 border border-neutral-300 border-dashed text-neutral-900 text-xs rounded-lg hover:bg-neutral-100 cursor-pointer p-2 transition-colors"
                             >
-                              <Trash2 className="w-3 h-3" />
-                            </button>
+                              <Upload className="w-3.5 h-3.5 text-neutral-500" />
+                              <span className="font-medium truncate">
+                                {customFile ? customFile.name : t.selectScrFile}
+                              </span>
+                            </label>
+                          </div>
+                          {customFile && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const stem = customFile.name.replace(/\.scr$/i, '');
+                                  registerCustomScreensaver(customFile.name, `${stem} (${customFile.name})`);
+                                  showToast(t.addedToManagerToast);
+                                }}
+                                className="px-2.5 py-2 bg-blue-50 text-blue-700 text-xs font-semibold rounded-lg hover:bg-blue-100 border border-blue-200 cursor-pointer whitespace-nowrap"
+                              >
+                                {lang === 'ko' ? '목록 추가' : 'Add'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setCustomFile(null)}
+                                className="p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 border border-red-200 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </>
                           )}
                         </div>
                       )}

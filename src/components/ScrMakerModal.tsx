@@ -26,6 +26,7 @@ import { renderClockFrame } from '../utils/clockRenderer';
 import {
   compileOneClickExeBridge,
   compileScrDirectBridge,
+  installStudioScrBridge,
   isTauriEnvironment,
 } from '../services/platformBridge';
 import { Language, TRANSLATIONS } from '../i18n';
@@ -97,6 +98,7 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
   const [config, setConfig] = useState<ScrMakerConfig>(DEFAULT_SCR_CONFIG);
   const [isCompilingDirect, setIsCompilingDirect] = useState(false);
   const [isBuildingExe, setIsBuildingExe] = useState(false);
+  const [isAddingToManager, setIsAddingToManager] = useState(false);
   const [showPeSection, setShowPeSection] = useState(false);
   const [imageUploadError, setImageUploadError] = useState<string | null>(null);
   const [showFullscreenCanvas, setShowFullscreenCanvas] = useState(false);
@@ -443,12 +445,33 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
     showToast(lang === 'ko' ? 'HTML5 화면 보호기가 다운로드되었습니다!' : 'HTML5 screensaver downloaded!');
   };
 
-  const handleAddToManager = () => {
+  const handleAddToManager = async () => {
     const safeName = (config.outputName.replace(/[^a-zA-Z0-9_]/g, '') || 'MyScreensaver') + '.scr';
-    if (onRegisterScreensaver) {
-      onRegisterScreensaver(safeName, `${resolveLinkedPeTitle(config.outputName)} (${safeName})`);
+    if (!isTauri) {
+      if (onRegisterScreensaver) {
+        onRegisterScreensaver(safeName, `${resolveLinkedPeTitle(config.outputName)} (${safeName})`);
+      }
+      showToast(t.addedToManagerToast);
+      return;
     }
-    showToast(t.addedToManagerToast);
+
+    setIsAddingToManager(true);
+    try {
+      const csSource = generateCSharpSource(config);
+      const res = await installStudioScrBridge(csSource, config.outputName);
+      if (onRegisterScreensaver) {
+        onRegisterScreensaver(res.filePath, `${resolveLinkedPeTitle(config.outputName)} (${res.fileName})`);
+      }
+      showToast(
+        lang === 'ko'
+          ? `${res.fileName} 빌드 및 화면 보호기 목록 등록 완료!`
+          : `Built ${res.fileName} & added to manager list!`,
+      );
+    } catch (err) {
+      showToast(String(err));
+    } finally {
+      setIsAddingToManager(false);
+    }
   };
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1469,10 +1492,20 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
             <div className="flex items-center gap-2">
               <button
                 onClick={handleAddToManager}
-                className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-semibold flex items-center gap-2 transition-all shadow-sm whitespace-nowrap shrink-0"
+                disabled={isAddingToManager}
+                className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-semibold flex items-center gap-2 transition-all shadow-sm disabled:opacity-50 whitespace-nowrap shrink-0"
               >
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                <span>{t.addToManager}</span>
+                {isAddingToManager ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 animate-spin text-emerald-400" />
+                    <span>{lang === 'ko' ? '빌드 및 등록 중...' : 'Building & Adding...'}</span>
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                    <span>{t.addToManager}</span>
+                  </>
+                )}
               </button>
 
               <button

@@ -7,6 +7,24 @@
 
 ---
 
+## 📌 v1.4.18 (2026-12-13)
+
+### 🔧 스튜디오 `.scr` 목록 등록·제거·미리보기 수정, `.bat` 인코딩·구문 교정 및 `Desk.cpl` 연동 개선
+- **스튜디오 `[현재 화면 보호기 목록에 추가]` 원클릭 실제 빌드 & 등록 (`src-tauri/src/lib.rs`, `src/components/ScrMakerModal.tsx`)**:
+  - 기존에 파일 경로 없이 이름만 임시 배열에 넣던 문제를 수정해, Tauri 데스크톱 앱에서 클릭 즉시 `install_studio_scr_to_manager`가 `%LOCALAPPDATA%\AhBiYout\Screensavers\<이름>.scr`을 저장 대화상자 없이 컴파일·설치하고 실제 전체 경로를 목록에 등록합니다(관리자 권한 시 `System32` 동시 복사 지원).
+  - `scan_system_screensavers`에 `%LOCALAPPDATA%\AhBiYout\Screensavers` 스캔(`source: "studio"`)을 추가하고, `preview_screensaver`가 스튜디오 경로·`System32`·`SysWOW64` 및 파일 존재 여부를 우선 검증하도록 수정하여 제작 화면 보호기 미리보기 테스트 실패를 해결했습니다.
+- **화면 보호기 목록 영속화·중복 제거·원클릭 제거 (`src/hooks/useScreensaver.ts`, `src/App.tsx`)**:
+  - 등록된 스튜디오/커스텀 `.scr` 목록을 `localStorage`에 영구 보관하고, `refreshSystemSettings` 호출 시 등록된 항목이 `custom`으로 덮어씌워지는 경쟁 조건을 수정했습니다.
+  - 드롭다운 하단에 등록된 스튜디오/커스텀 `.scr` 선택·즉시 제거(`×` 및 `remove_studio_scr_file`) 칩 UI와 `custom` 파일 선택 시 `[목록 추가]` 버튼을 추가했습니다.
+- **`.bat` 실행 시 `'으로'` / `'분으로'` 명령 오류 근본 수정 (`src/hooks/useScreensaver.ts`, `src-tauri/src/lib.rs`)**:
+  - Windows `cmd.exe`에서 `chcp 65001` UTF-8 `.bat` 실행 시 발생하는 파일 포인터 오프셋 오류를 차단하기 위해 `::` 의사 주석을 공식 `REM`으로 교체하고 `if (...)` 내부 에러 메시지를 ASCII로 통일했습니다.
+  - Tauri `apply_settings` 및 `save_bat_with_dialog`에서 Win32 `WideCharToMultiByte(CP_ACP)` 기반 Windows 로컬 ANSI(CP949) 자동 변환을 적용하여 한글 `.bat` 실행 오류를 원천 제거했습니다.
+- **빈 화면(`scrnsave.scr`) 상태 조회 및 `Desk.cpl` 연동 보완**:
+  - `get_current_settings`에서 `SCRNSAVE.EXE` 값이 비어 있을 때 잘못 `"Mystify.scr"`로 반환하던 기본값을 `"scrnsave.scr"`로 교정했습니다.
+  - 원클릭 EXE 설치 시 `%WINDIR%\System32\` 동시 복사를 지원해 관리자 권한 실행 시 Windows 제어판(`Desk.cpl`) 드롭다운 목록에도 표시되도록 개선했습니다.
+
+---
+
 ## 📌 v1.4.17 (2026-12-08)
 
 ### 🛡️ 원클릭 프로필 프리셋 `내PC지킴이` 추가

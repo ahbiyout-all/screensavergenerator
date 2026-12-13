@@ -14,6 +14,7 @@ import {
   isTauriEnvironment,
   NativeSystemSettings,
   pickNativeScrFileBridge,
+  removeStudioScrFileBridge,
   saveSimulatedSystemSettings,
   scanScreensaversBridge,
   setDisplayOffTimeoutBridge,
@@ -21,6 +22,20 @@ import {
 } from '../services/platformBridge';
 
 const CUSTOM_PRESETS_KEY = 'screensaver_custom_presets_v1';
+const REGISTERED_SCREENSAVERS_KEY = 'screensaver_registered_custom_v1';
+
+export interface RegisteredCustomScreensaver {
+  id: string;
+  name: {
+    ko: string;
+    en: string;
+  };
+}
+
+function getBaseName(pathOrName: string): string {
+  const parts = (pathOrName || '').split(/[\\/]/);
+  return (parts[parts.length - 1] || pathOrName).toLowerCase();
+}
 
 export function useScreensaver(language: Language = 'ko') {
   const [isActive, setIsActive] = useState(true);
@@ -40,9 +55,25 @@ export function useScreensaver(language: Language = 'ko') {
   const [simGpoBlocked, setSimGpoBlocked] = useState(false);
   const [simWakeLock, setSimWakeLock] = useState(false);
 
-  // System .scr scan & presets
+  // System .scr scan, registered studio/custom .scr & presets
   const [scannedScreensavers, setScannedScreensavers] = useState<ScannedScreensaver[]>([]);
   const [isScanningScr, setIsScanningScr] = useState(false);
+  const [extraScreensavers, setExtraScreensavers] = useState<RegisteredCustomScreensaver[]>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const raw = localStorage.getItem(REGISTERED_SCREENSAVERS_KEY);
+        if (raw) return JSON.parse(raw) as RegisteredCustomScreensaver[];
+      } catch {
+        // ignore invalid storage
+      }
+    }
+    return [];
+  });
+  const extraScreensaversRef = useRef<RegisteredCustomScreensaver[]>(extraScreensavers);
+  useEffect(() => {
+    extraScreensaversRef.current = extraScreensavers;
+  }, [extraScreensavers]);
+
   const [customPresets, setCustomPresets] = useState<ScreensaverPreset[]>(() => {
     if (typeof window !== 'undefined') {
       try {
@@ -140,16 +171,31 @@ export function useScreensaver(language: Language = 'ko') {
         setSystemSettings(settings);
         setIsActive(settings.is_active);
 
-        const isKnown =
-          SCREENSAVERS_DATA.some(
-            (s) => s.id.toLowerCase() === settings.screensaver.toLowerCase(),
-          ) ||
-          scannedScreensavers.some(
-            (s) => s.id.toLowerCase() === settings.screensaver.toLowerCase(),
-          );
+        const targetLower = settings.screensaver.toLowerCase();
+        const pathLower = (settings.screensaver_path || '').toLowerCase();
+        const targetBase = getBaseName(settings.screensaver_path || settings.screensaver);
 
-        if (isKnown) {
-          setScreensaver(settings.screensaver);
+        const matchedExtra = extraScreensaversRef.current.find(
+          (e) =>
+            e.id.toLowerCase() === targetLower ||
+            (pathLower && e.id.toLowerCase() === pathLower) ||
+            getBaseName(e.id) === targetBase,
+        );
+        const matchedScanned = scannedScreensavers.find(
+          (s) =>
+            s.id.toLowerCase() === targetLower ||
+            (pathLower && s.fullPath.toLowerCase() === pathLower),
+        );
+        const matchedBuiltin = SCREENSAVERS_DATA.find(
+          (s) => s.id !== 'custom' && s.id.toLowerCase() === targetLower,
+        );
+
+        if (matchedBuiltin) {
+          setScreensaver(matchedBuiltin.id);
+        } else if (matchedScanned) {
+          setScreensaver(matchedScanned.source === 'studio' ? matchedScanned.fullPath : matchedScanned.id);
+        } else if (matchedExtra) {
+          setScreensaver(matchedExtra.id);
         } else if (settings.screensaver) {
           setScreensaver('custom');
           if (settings.screensaver_path) {
@@ -185,16 +231,31 @@ export function useScreensaver(language: Language = 'ko') {
           setSystemSettings(settings);
           setIsActive(settings.is_active);
 
-          const isKnown =
-            SCREENSAVERS_DATA.some(
-              (s) => s.id.toLowerCase() === settings.screensaver.toLowerCase(),
-            ) ||
-            scanned.some(
-              (s) => s.id.toLowerCase() === settings.screensaver.toLowerCase(),
-            );
+          const targetLower = settings.screensaver.toLowerCase();
+          const pathLower = (settings.screensaver_path || '').toLowerCase();
+          const targetBase = getBaseName(settings.screensaver_path || settings.screensaver);
 
-          if (isKnown) {
-            setScreensaver(settings.screensaver);
+          const matchedBuiltin = SCREENSAVERS_DATA.find(
+            (s) => s.id !== 'custom' && s.id.toLowerCase() === targetLower,
+          );
+          const matchedScanned = scanned.find(
+            (s) =>
+              s.id.toLowerCase() === targetLower ||
+              (pathLower && s.fullPath.toLowerCase() === pathLower),
+          );
+          const matchedExtra = extraScreensaversRef.current.find(
+            (e) =>
+              e.id.toLowerCase() === targetLower ||
+              (pathLower && e.id.toLowerCase() === pathLower) ||
+              getBaseName(e.id) === targetBase,
+          );
+
+          if (matchedBuiltin) {
+            setScreensaver(matchedBuiltin.id);
+          } else if (matchedScanned) {
+            setScreensaver(matchedScanned.source === 'studio' ? matchedScanned.fullPath : matchedScanned.id);
+          } else if (matchedExtra) {
+            setScreensaver(matchedExtra.id);
           } else if (settings.screensaver) {
             setScreensaver('custom');
             if (settings.screensaver_path) {
@@ -249,8 +310,15 @@ export function useScreensaver(language: Language = 'ko') {
       if (customFile) return customFile.name;
       return 'scrnsave.scr';
     }
+    const studioMatch = scannedScreensavers.find(
+      (s) =>
+        s.source === 'studio' &&
+        (s.id.toLowerCase() === screensaver.toLowerCase() ||
+          s.fullPath.toLowerCase() === screensaver.toLowerCase()),
+    );
+    if (studioMatch?.fullPath) return studioMatch.fullPath;
     return screensaver;
-  }, [screensaver, customScrPath, customFile]);
+  }, [screensaver, customScrPath, customFile, scannedScreensavers]);
 
   const generateScript = useCallback(() => {
     const finalScreensaver = getEffectiveScreensaverTarget();
@@ -329,12 +397,12 @@ export function useScreensaver(language: Language = 'ko') {
       }
 
       if (includePowerSync) {
-        script += `:: [Power Plan Sync] Display-off timeout\r\n`;
+        script += `REM [Power Plan Sync] Display-off timeout\r\n`;
         script += `echo Syncing Windows display-off timeout (${displayOffMinutes} min)...\r\n`;
         script += `powercfg /change monitor-timeout-ac ${displayOffMinutes} >nul 2>&1\r\n\r\n`;
       }
 
-      script += `:: [Native DLL High-Speed Engine] ScreensaverCore.dll\r\n`;
+      script += `REM [Native DLL High-Speed Engine] ScreensaverCore.dll\r\n`;
       script += `if exist "%~dp0ScreensaverCore.dll" (\r\n`;
       script += `    echo [Native DLL] Applying settings instantly via ScreensaverCore.dll...\r\n`;
       script += `    rundll32.exe "%~dp0ScreensaverCore.dll",ApplyScreensaverSettingsRundll32 "active=${activeVal};scr=${finalScreensaver};timeout=${finalTimeout};secure=${isSecure ? '1' : '0'}"\r\n`;
@@ -373,32 +441,32 @@ export function useScreensaver(language: Language = 'ko') {
       }
 
       script += `reg add "HKCU\\Control Panel\\Desktop" /v ScreenSaveActive /t REG_SZ /d ${activeVal} /f >nul\r\n`;
-      script += `if %errorlevel% neq 0 ( echo ERROR: 화면 보호기 활성화 상태 설정에 실패했습니다. >&2 & exit /b %errorlevel% )\r\n\r\n`;
+      script += `if %errorlevel% neq 0 ( echo ERROR: Failed to set ScreenSaveActive. >&2 & exit /b %errorlevel% )\r\n\r\n`;
 
       if (isActive) {
         if (finalScreensaver !== 'scrnsave.scr') {
           script += `reg add "HKCU\\Control Panel\\Desktop" /v SCRNSAVE.EXE /t REG_SZ /d "${finalScreensaver}" /f >nul\r\n`;
-          script += `if %errorlevel% neq 0 ( echo ERROR: 화면 보호기 파일 경로 설정에 실패했습니다. >&2 & exit /b %errorlevel% )\r\n\r\n`;
+          script += `if %errorlevel% neq 0 ( echo ERROR: Failed to set SCRNSAVE.EXE path. >&2 & exit /b %errorlevel% )\r\n\r\n`;
         } else {
           script += `reg delete "HKCU\\Control Panel\\Desktop" /v SCRNSAVE.EXE /f >nul 2>&1\r\n\r\n`;
         }
         script += `reg add "HKCU\\Control Panel\\Desktop" /v ScreenSaveTimeOut /t REG_SZ /d ${timeoutSeconds} /f >nul\r\n`;
-        script += `if %errorlevel% neq 0 ( echo ERROR: 대기 시간 설정에 실패했습니다. >&2 & exit /b %errorlevel% )\r\n\r\n`;
+        script += `if %errorlevel% neq 0 ( echo ERROR: Failed to set ScreenSaveTimeOut. >&2 & exit /b %errorlevel% )\r\n\r\n`;
         script += `reg add "HKCU\\Control Panel\\Desktop" /v ScreenSaverIsSecure /t REG_SZ /d ${isSecure ? '1' : '0'} /f >nul\r\n`;
-        script += `if %errorlevel% neq 0 ( echo ERROR: 암호 보호 설정에 실패했습니다. >&2 & exit /b %errorlevel% )\r\n\r\n`;
+        script += `if %errorlevel% neq 0 ( echo ERROR: Failed to set ScreenSaverIsSecure. >&2 & exit /b %errorlevel% )\r\n\r\n`;
       } else {
         script += `reg delete "HKCU\\Control Panel\\Desktop" /v SCRNSAVE.EXE /f >nul 2>&1\r\n\r\n`;
       }
 
       if (includePowerSync) {
-        script += `:: [전원 옵션 연동] 디스플레이 끄기 시간 동기화\r\n`;
-        script += `echo 모니터 끄기 시간을 ${displayOffMinutes}분으로 동기화하는 중...\r\n`;
+        script += `REM [Power Plan Sync] monitor-timeout-ac\r\n`;
+        script += `echo [전원 동기화] 모니터 끄기 시간: ${displayOffMinutes}분\r\n`;
         script += `powercfg /change monitor-timeout-ac ${displayOffMinutes} >nul 2>&1\r\n\r\n`;
       }
 
-      script += `:: [순수 창작 DLL 고속 엔진] ScreensaverCore.dll 탐색 및 초고속 원자적 즉각 적용\r\n`;
+      script += `REM [Native DLL] ScreensaverCore.dll fast atomic apply\r\n`;
       script += `if exist "%~dp0ScreensaverCore.dll" (\r\n`;
-      script += `    echo [Native DLL] ScreensaverCore.dll 순수 창작 DLL을 통해 설정을 즉시 적용합니다...\r\n`;
+      script += `    echo [Native DLL] ScreensaverCore.dll 고속 엔진으로 즉시 적용...\r\n`;
       script += `    rundll32.exe "%~dp0ScreensaverCore.dll",ApplyScreensaverSettingsRundll32 "active=${activeVal};scr=${finalScreensaver};timeout=${finalTimeout};secure=${isSecure ? '1' : '0'}"\r\n`;
       script += `    goto sync_done\r\n`;
       script += `)\r\n\r\n`;
@@ -801,6 +869,96 @@ export function useScreensaver(language: Language = 'ko') {
     }
   };
 
+  const registerCustomScreensaver = useCallback(
+    (scrFileOrPath: string, displayName: string) => {
+      const targetBase = getBaseName(scrFileOrPath);
+      const nextItem: RegisteredCustomScreensaver = {
+        id: scrFileOrPath,
+        name: { ko: displayName, en: displayName },
+      };
+
+      setExtraScreensavers((prev) => {
+        const filtered = prev.filter(
+          (item) =>
+            item.id.toLowerCase() !== scrFileOrPath.toLowerCase() &&
+            getBaseName(item.id) !== targetBase,
+        );
+        const next = [...filtered, nextItem];
+        extraScreensaversRef.current = next;
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(REGISTERED_SCREENSAVERS_KEY, JSON.stringify(next));
+        }
+        return next;
+      });
+
+      setScreensaver(scrFileOrPath);
+
+      if (isTauriEnvironment()) {
+        scanScreensaversBridge()
+          .then((items) => setScannedScreensavers(items))
+          .catch(() => {});
+      }
+    },
+    [],
+  );
+
+  const removeCustomScreensaver = useCallback(
+    async (idOrPath: string) => {
+      const targetLower = idOrPath.toLowerCase();
+      const targetBase = getBaseName(idOrPath);
+
+      setExtraScreensavers((prev) => {
+        const next = prev.filter(
+          (item) =>
+            item.id.toLowerCase() !== targetLower &&
+            getBaseName(item.id) !== targetBase,
+        );
+        extraScreensaversRef.current = next;
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(REGISTERED_SCREENSAVERS_KEY, JSON.stringify(next));
+        }
+        return next;
+      });
+
+      setScannedScreensavers((prev) =>
+        prev.filter(
+          (s) =>
+            !(
+              s.source === 'studio' &&
+              (s.id.toLowerCase() === targetLower ||
+                s.fullPath.toLowerCase() === targetLower ||
+                getBaseName(s.fullPath) === targetBase)
+            ),
+        ),
+      );
+
+      if (isTauriEnvironment()) {
+        await removeStudioScrFileBridge(idOrPath);
+      }
+
+      if (
+        screensaver.toLowerCase() === targetLower ||
+        getBaseName(screensaver) === targetBase
+      ) {
+        setScreensaver('ssText3d.scr');
+      }
+      if (
+        customScrPath &&
+        (customScrPath.toLowerCase() === targetLower ||
+          getBaseName(customScrPath) === targetBase)
+      ) {
+        setCustomScrPath('');
+      }
+
+      showToast(
+        language === 'en'
+          ? 'Removed screensaver from list.'
+          : '화면 보호기 목록에서 제거되었습니다.',
+      );
+    },
+    [screensaver, customScrPath, language, showToast],
+  );
+
   const allPresets = [...BUILT_IN_PRESETS, ...customPresets];
 
   return {
@@ -833,6 +991,9 @@ export function useScreensaver(language: Language = 'ko') {
     simWakeLock,
     setSimWakeLock,
     scannedScreensavers,
+    extraScreensavers,
+    registerCustomScreensaver,
+    removeCustomScreensaver,
     isScanningScr,
     refreshScannedScreensavers,
     allPresets,

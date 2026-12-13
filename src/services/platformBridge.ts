@@ -80,11 +80,13 @@ export async function scanScreensaversBridge(): Promise<ScannedScreensaver[]> {
         name: item.name,
         fullPath: item.full_path,
         source:
-          item.source === 'syswow64'
-            ? 'syswow64'
-            : item.source === 'system32'
-              ? 'system32'
-              : 'builtin',
+          item.source === 'studio'
+            ? 'studio'
+            : item.source === 'syswow64'
+              ? 'syswow64'
+              : item.source === 'system32'
+                ? 'system32'
+                : 'builtin',
       }));
     } catch (err) {
       console.error('scan_system_screensavers failed:', err);
@@ -260,4 +262,47 @@ export async function compileOneClickExeBridge(
     appliedToSystem: res.applied_to_system,
     message: res.message,
   };
+}
+
+export async function installStudioScrBridge(
+  csSource: string,
+  outputName: string,
+): Promise<CompileScrResponse> {
+  if (!isTauriEnvironment()) {
+    const safeName = (outputName.replace(/[^a-zA-Z0-9_]/g, '') || 'MyScreensaver') + '.scr';
+    return {
+      success: true,
+      filePath: safeName,
+      fileName: safeName,
+      message: '웹 시뮬레이션 목록에 등록되었습니다.',
+    };
+  }
+
+  const { invoke } = await import('@tauri-apps/api/core');
+  const res = await invoke<{
+    success: boolean;
+    file_path: string;
+    file_name: string;
+    message: string;
+  }>('install_studio_scr_to_manager', {
+    csSource,
+    outputName,
+  });
+
+  return {
+    success: res.success,
+    filePath: res.file_path,
+    fileName: res.file_name,
+    message: res.message,
+  };
+}
+
+export async function removeStudioScrFileBridge(targetPath: string): Promise<boolean> {
+  if (!isTauriEnvironment()) return false;
+  try {
+    const { invoke } = await import('@tauri-apps/api/core');
+    return await invoke<boolean>('remove_studio_scr_file', { targetPath });
+  } catch {
+    return false;
+  }
 }
