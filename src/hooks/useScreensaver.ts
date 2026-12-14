@@ -166,7 +166,12 @@ export function useScreensaver(language: Language = 'ko') {
 
   const refreshSystemSettings = useCallback(async () => {
     try {
-      const settings = await fetchSystemSettings();
+      const [settings, scanned] = await Promise.all([
+        fetchSystemSettings(),
+        scanScreensaversBridge(),
+      ]);
+      setScannedScreensavers(scanned);
+
       if (settings) {
         setSystemSettings(settings);
         setIsActive(settings.is_active);
@@ -181,10 +186,11 @@ export function useScreensaver(language: Language = 'ko') {
             (pathLower && e.id.toLowerCase() === pathLower) ||
             getBaseName(e.id) === targetBase,
         );
-        const matchedScanned = scannedScreensavers.find(
+        const matchedScanned = scanned.find(
           (s) =>
             s.id.toLowerCase() === targetLower ||
-            (pathLower && s.fullPath.toLowerCase() === pathLower),
+            (pathLower && s.fullPath.toLowerCase() === pathLower) ||
+            getBaseName(s.fullPath) === targetBase,
         );
         const matchedBuiltin = SCREENSAVERS_DATA.find(
           (s) => s.id !== 'custom' && s.id.toLowerCase() === targetLower,
@@ -192,10 +198,12 @@ export function useScreensaver(language: Language = 'ko') {
 
         if (matchedBuiltin) {
           setScreensaver(matchedBuiltin.id);
-        } else if (matchedScanned) {
-          setScreensaver(matchedScanned.source === 'studio' ? matchedScanned.fullPath : matchedScanned.id);
+        } else if (matchedScanned && matchedScanned.source === 'studio') {
+          setScreensaver(matchedScanned.fullPath);
         } else if (matchedExtra) {
           setScreensaver(matchedExtra.id);
+        } else if (matchedScanned) {
+          setScreensaver(matchedScanned.id);
         } else if (settings.screensaver) {
           setScreensaver('custom');
           if (settings.screensaver_path) {
@@ -214,7 +222,7 @@ export function useScreensaver(language: Language = 'ko') {
     } catch (err) {
       console.error('Failed to refresh system settings:', err);
     }
-  }, [scannedScreensavers]);
+  }, []);
 
   useEffect(() => {
     const initLoad = async () => {
@@ -241,7 +249,8 @@ export function useScreensaver(language: Language = 'ko') {
           const matchedScanned = scanned.find(
             (s) =>
               s.id.toLowerCase() === targetLower ||
-              (pathLower && s.fullPath.toLowerCase() === pathLower),
+              (pathLower && s.fullPath.toLowerCase() === pathLower) ||
+              getBaseName(s.fullPath) === targetBase,
           );
           const matchedExtra = extraScreensaversRef.current.find(
             (e) =>
@@ -252,14 +261,18 @@ export function useScreensaver(language: Language = 'ko') {
 
           if (matchedBuiltin) {
             setScreensaver(matchedBuiltin.id);
-          } else if (matchedScanned) {
-            setScreensaver(matchedScanned.source === 'studio' ? matchedScanned.fullPath : matchedScanned.id);
+          } else if (matchedScanned && matchedScanned.source === 'studio') {
+            setScreensaver(matchedScanned.fullPath);
           } else if (matchedExtra) {
             setScreensaver(matchedExtra.id);
+          } else if (matchedScanned) {
+            setScreensaver(matchedScanned.id);
           } else if (settings.screensaver) {
             setScreensaver('custom');
             if (settings.screensaver_path) {
               setCustomScrPath(settings.screensaver_path);
+            } else {
+              setCustomScrPath(settings.screensaver);
             }
           }
 
@@ -335,8 +348,9 @@ export function useScreensaver(language: Language = 'ko') {
     if (!isActive) {
       saverText = isEn ? 'Disabled (Off)' : '꺼짐';
     } else {
+      const targetBase = getBaseName(finalScreensaver);
       const found = SCREENSAVERS_DATA.find(
-        (s) => s.id.toLowerCase() === finalScreensaver.toLowerCase(),
+        (s) => s.id !== 'custom' && getBaseName(s.id) === targetBase,
       );
       if (found) {
         saverText = isEn ? found.name.en : found.name.ko.split(' (')[0];
@@ -382,7 +396,7 @@ export function useScreensaver(language: Language = 'ko') {
       script += `if %errorlevel% neq 0 ( echo ERROR: Failed to configure screensaver active state. >&2 & exit /b %errorlevel% )\r\n\r\n`;
 
       if (isActive) {
-        if (finalScreensaver !== 'scrnsave.scr') {
+        if (getBaseName(finalScreensaver) !== 'scrnsave.scr') {
           script += `reg add "HKCU\\Control Panel\\Desktop" /v SCRNSAVE.EXE /t REG_SZ /d "${finalScreensaver}" /f >nul\r\n`;
           script += `if %errorlevel% neq 0 ( echo ERROR: Failed to configure screensaver file path. >&2 & exit /b %errorlevel% )\r\n\r\n`;
         } else {
@@ -444,7 +458,7 @@ export function useScreensaver(language: Language = 'ko') {
       script += `if %errorlevel% neq 0 ( echo ERROR: Failed to set ScreenSaveActive. >&2 & exit /b %errorlevel% )\r\n\r\n`;
 
       if (isActive) {
-        if (finalScreensaver !== 'scrnsave.scr') {
+        if (getBaseName(finalScreensaver) !== 'scrnsave.scr') {
           script += `reg add "HKCU\\Control Panel\\Desktop" /v SCRNSAVE.EXE /t REG_SZ /d "${finalScreensaver}" /f >nul\r\n`;
           script += `if %errorlevel% neq 0 ( echo ERROR: Failed to set SCRNSAVE.EXE path. >&2 & exit /b %errorlevel% )\r\n\r\n`;
         } else {
@@ -644,7 +658,14 @@ export function useScreensaver(language: Language = 'ko') {
       SCREENSAVERS_DATA.some(
         (s) => s.id !== 'custom' && s.id.toLowerCase() === targetScr.toLowerCase(),
       ) ||
-      scannedScreensavers.some((s) => s.id.toLowerCase() === targetScr.toLowerCase());
+      scannedScreensavers.some(
+        (s) =>
+          s.id.toLowerCase() === targetScr.toLowerCase() ||
+          s.fullPath.toLowerCase() === targetScr.toLowerCase(),
+      ) ||
+      extraScreensaversRef.current.some(
+        (e) => e.id.toLowerCase() === targetScr.toLowerCase(),
+      );
     if (isKnown) {
       setScreensaver(targetScr);
     } else {
@@ -738,7 +759,7 @@ export function useScreensaver(language: Language = 'ko') {
           '@echo off',
           'chcp 65001 >nul',
           'reg add "HKCU\\Control Panel\\Desktop" /v ScreenSaveActive /t REG_SZ /d 1 /f >nul',
-          targetScr !== 'scrnsave.scr'
+          getBaseName(targetScr) !== 'scrnsave.scr'
             ? `reg add "HKCU\\Control Panel\\Desktop" /v SCRNSAVE.EXE /t REG_SZ /d "${targetScr}" /f >nul`
             : 'reg delete "HKCU\\Control Panel\\Desktop" /v SCRNSAVE.EXE /f >nul 2>&1',
           `reg add "HKCU\\Control Panel\\Desktop" /v ScreenSaveTimeOut /t REG_SZ /d ${nextTimeout * 60} /f >nul`,

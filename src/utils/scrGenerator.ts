@@ -77,10 +77,10 @@ export function generateCSharpSource(config: ScrMakerConfig): string {
   const rawPeDesc = PE_METADATA_PRO_LOCKED
     ? DEFAULT_PE_METADATA.peDescription
     : (config.peDescription.trim() || `개발자: ${DEVELOPER_NAME} | 공식 블로그: ${BLOG_URL} | GitHub: ${GITHUB_PROFILE_URL}`);
-  const rawPeCompany = PE_METADATA_PRO_LOCKED ? DEFAULT_PE_METADATA.peCompany : (config.peCompany.trim() || `${COMPANY_NAME} (${COMPANY_URL})`);
+  const rawPeCompany = PE_METADATA_PRO_LOCKED ? DEFAULT_PE_METADATA.peCompany : (config.peCompany.trim() || DEVELOPER_NAME);
   const rawPeProduct = PE_METADATA_PRO_LOCKED ? DEFAULT_PE_METADATA.peProduct : (config.peProduct.trim() || 'Screensaver Generator Studio');
   const rawPeVersion = PE_METADATA_PRO_LOCKED ? DEFAULT_PE_METADATA.peVersion : config.peVersion;
-  const rawPeCopyright = PE_METADATA_PRO_LOCKED ? DEFAULT_PE_METADATA.peCopyright : (config.peCopyright.trim() || COPYRIGHT_TEXT);
+  const rawPeCopyright = PE_METADATA_PRO_LOCKED ? DEFAULT_PE_METADATA.peCopyright : (config.peCopyright.trim() || DEVELOPER_NAME);
   const rawPeTrademark = PE_METADATA_PRO_LOCKED ? DEFAULT_PE_METADATA.peTrademark : (config.peTrademark.trim() || `${GITHUB_PROFILE_URL} · ${BLOG_URL}`);
 
   const peTitle = escapeCs(rawPeTitle);
@@ -115,6 +115,7 @@ using System.Drawing.Imaging;
 using System.Windows.Forms;
 using System.Runtime.InteropServices;
 using System.Collections.Generic;
+using System.Globalization;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("${peTitle}")]
@@ -132,17 +133,6 @@ namespace ${csNamespace}
 {
     static class Program
     {
-        [DllImport("user32.dll")]
-        static extern IntPtr SetParent(IntPtr hWndChild, IntPtr hWndNewParent);
-
-        [DllImport("user32.dll")]
-        static extern int SetWindowLong(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
-
-        [DllImport("user32.dll", SetLastError = true)]
-        static extern int GetWindowLong(IntPtr hWnd, int nIndex);
-
-        [DllImport("user32.dll")]
-        static extern bool GetClientRect(IntPtr hWnd, out Rectangle lpRect);
 
         [DllImport("shcore.dll")]
         static extern int SetProcessDpiAwareness(int awareness);
@@ -430,6 +420,7 @@ ${getTemplateVariables(config)}
         private GraphicsPath CreateRoundRectPath(float x, float y, float w, float h, float r)
         {
             GraphicsPath path = new GraphicsPath();
+            if (w <= 0.5f || h <= 0.5f) { return path; }
             float d = Math.Min(r * 2f, Math.Min(w, h));
             if (d <= 0.5f) { path.AddRectangle(new RectangleF(x, y, w, h)); return path; }
             path.AddArc(x, y, d, d, 180, 90);
@@ -586,6 +577,16 @@ function getTemplateVariables(config: ScrMakerConfig): string {
         private Color clockAccent = Color.FromArgb(${ar}, ${ag}, ${ab});
         private Font clockFont = new Font("Segoe UI", ${config.clockFontSize}, FontStyle.Bold);
         private Font subFont = new Font("Segoe UI", 20, FontStyle.Regular);
+        private bool flipAnimEnabled = ${config.clockFlipAnimation ? 'true' : 'false'};
+        private string flipLastHh = null;
+        private int flipLastMm = -1;
+        private int flipLastSs = -1;
+        private string flipPrevHh = "00";
+        private string flipPrevMm = "00";
+        private string flipPrevSs = "00";
+        private float flipProgH = 1f;
+        private float flipProgM = 1f;
+        private float flipProgS = 1f;
         private string[] koDaysLong = new string[] { "일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일" };
         private string[] koDaysShort = new string[] { "일", "월", "화", "수", "목", "금", "토" };
         private string[] enDaysShort = new string[] { "SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT" };
@@ -596,10 +597,10 @@ function getTemplateVariables(config: ScrMakerConfig): string {
         {
             int dow = (int)now.DayOfWeek;
             string fmt = "${config.clockDateFormat}";
-            if (fmt == "iso_day") return now.ToString("yyyy-MM-dd ") + enDaysShort[dow];
-            if (fmt == "dot_kr") return now.ToString("yyyy.MM.dd (") + koDaysShort[dow] + ")";
-            if (fmt == "eng_editorial") return enMonths[now.Month - 1] + " " + now.ToString("dd, yyyy") + " · " + enDaysLong[dow];
-            return now.ToString("yyyy년 MM월 dd일 ") + koDaysLong[dow];
+            if (fmt == "iso_day") return now.ToString("yyyy-MM-dd ", CultureInfo.InvariantCulture) + enDaysShort[dow];
+            if (fmt == "dot_kr") return now.ToString("yyyy.MM.dd (", CultureInfo.InvariantCulture) + koDaysShort[dow] + ")";
+            if (fmt == "eng_editorial") return enMonths[now.Month - 1] + " " + now.ToString("dd, yyyy", CultureInfo.InvariantCulture) + " · " + enDaysLong[dow];
+            return now.ToString("yyyy년 MM월 dd일 ", CultureInfo.InvariantCulture) + koDaysLong[dow];
         }`;
     }
 
@@ -650,7 +651,7 @@ function getTemplateDisposeCode(config: ScrMakerConfig): string {
 function getTemplateInitCode(config: ScrMakerConfig): string {
   switch (config.template) {
     case 'matrix':
-      return `            int cols = Math.Max(10, this.Width / charSize);
+      return `            int cols = Math.Max(10, this.Width / Math.Max(1, charSize));
             dropPositions = new int[cols];
             for (int i = 0; i < cols; i++)
             {
@@ -669,7 +670,16 @@ function getTemplateInitCode(config: ScrMakerConfig): string {
             }`;
 
     case 'clock':
-      return `            // Clock initialized`;
+      return `            DateTime initNow = DateTime.Now;
+            flipLastHh = ${config.clockFormat24h ? 'initNow.ToString("HH", CultureInfo.InvariantCulture)' : 'initNow.ToString("hh", CultureInfo.InvariantCulture)'};
+            flipLastMm = initNow.Minute;
+            flipLastSs = initNow.Second;
+            flipPrevHh = flipLastHh;
+            flipPrevMm = initNow.ToString("mm", CultureInfo.InvariantCulture);
+            flipPrevSs = initNow.ToString("ss", CultureInfo.InvariantCulture);
+            flipProgH = 1f;
+            flipProgM = 1f;
+            flipProgS = 1f;`;
 
     case 'neon_waves':
       return `            wavePhase = 0f;`;
@@ -735,7 +745,31 @@ function getTemplateUpdateCode(config: ScrMakerConfig): string {
                 }`;
 
     case 'clock':
-      return `                // Re-render clock frame`;
+      return `                if (flipAnimEnabled)
+                {
+                    DateTime uNow = DateTime.Now;
+                    string curHh = ${config.clockFormat24h ? 'uNow.ToString("HH", CultureInfo.InvariantCulture)' : 'uNow.ToString("hh", CultureInfo.InvariantCulture)'};
+                    int curMm = uNow.Minute;
+                    int curSs = uNow.Second;
+                    if (flipLastHh == null)
+                    {
+                        flipLastHh = curHh;
+                        flipPrevHh = curHh;
+                        flipLastMm = curMm;
+                        flipPrevMm = uNow.ToString("mm", CultureInfo.InvariantCulture);
+                        flipLastSs = curSs;
+                        flipPrevSs = uNow.ToString("ss", CultureInfo.InvariantCulture);
+                    }
+                    else
+                    {
+                        if (flipLastHh != curHh) { flipPrevHh = flipLastHh; flipLastHh = curHh; flipProgH = 0f; }
+                        if (flipLastMm != curMm) { flipPrevMm = flipLastMm.ToString("D2", CultureInfo.InvariantCulture); flipLastMm = curMm; flipProgM = 0f; }
+                        if (flipLastSs != curSs) { flipPrevSs = flipLastSs.ToString("D2", CultureInfo.InvariantCulture); flipLastSs = curSs; flipProgS = 0f; }
+                    }
+                    flipProgH = Math.Min(1f, flipProgH + 0.10f);
+                    flipProgM = Math.Min(1f, flipProgM + 0.10f);
+                    flipProgS = Math.Min(1f, flipProgS + 0.12f);
+                }`;
 
     case 'neon_waves':
       return `                wavePhase += waveSpeed;`;
@@ -827,9 +861,9 @@ function getTemplateRenderCode(config: ScrMakerConfig, primaryColor: string): st
       return `            g.Clear(Color.FromArgb(5, 7, 14));
             DateTime now = DateTime.Now;
             string ampm = now.Hour >= 12 ? "PM" : "AM";
-            string hh = ${config.clockFormat24h ? 'now.ToString("HH")' : 'now.ToString("hh")'};
-            string mm = now.ToString("mm");
-            string ss = now.ToString("ss");
+            string hh = ${config.clockFormat24h ? 'now.ToString("HH", CultureInfo.InvariantCulture)' : 'now.ToString("hh", CultureInfo.InvariantCulture)'};
+            string mm = now.ToString("mm", CultureInfo.InvariantCulture);
+            string ss = now.ToString("ss", CultureInfo.InvariantCulture);
             string timeStr = hh + ":" + mm + ${config.clockShowSeconds ? '":" + ss' : '""'} + ${config.clockFormat24h ? '""' : '" " + ampm'};
             string dateStr = ${config.clockShowDate ? 'FormatSelectedDate(now)' : '""'};
             float cx = this.Width / 2f;
@@ -1105,7 +1139,8 @@ function getHtmlTemplateAnimation(config: ScrMakerConfig): string {
     }
 
     function drawRoundRect(x, y, w, h, r) {
-      const rad = Math.min(r, w / 2, h / 2);
+      if (w <= 0 || h <= 0) return;
+      const rad = Math.max(0, Math.min(r, w / 2, h / 2));
       ctx.beginPath();
       ctx.moveTo(x + rad, y);
       ctx.arcTo(x + w, y, x + w, y + h, rad);
@@ -1114,6 +1149,19 @@ function getHtmlTemplateAnimation(config: ScrMakerConfig): string {
       ctx.arcTo(x, y, x + w, y, rad);
       ctx.closePath();
     }
+
+    const flipEnabled = ${config.clockFlipAnimation ? 'true' : 'false'};
+    const flipState = {
+      lastHour: null,
+      lastMin: null,
+      lastSec: null,
+      prevHour: '00',
+      prevMin: '00',
+      prevSec: '00',
+      hourProg: 1,
+      minProg: 1,
+      secProg: 1
+    };
 
     function draw() {
       ctx.fillStyle = '#05070E';
@@ -1182,22 +1230,92 @@ function getHtmlTemplateAnimation(config: ScrMakerConfig): string {
         if (msg) { ctx.fillStyle = '#64748B'; ctx.font = Math.max(12, Math.round(r * 0.125)) + 'px sans-serif'; ctx.fillText(msg, cx, belowY + (dateStr ? Math.max(48, r * 0.44) : Math.max(24, r * 0.24))); }
       } else if (design === 'flip_card') {
         const parts = ${config.clockShowSeconds} ? [hh, mm, ss] : [hh, mm];
+        const curSec = now.getSeconds();
+        const curMin = now.getMinutes();
+        if (!flipEnabled || flipState.lastHour === null) {
+          flipState.lastHour = hh;
+          flipState.lastMin = curMin;
+          flipState.lastSec = curSec;
+          flipState.prevHour = hh;
+          flipState.prevMin = mm;
+          flipState.prevSec = ss;
+          flipState.hourProg = 1;
+          flipState.minProg = 1;
+          flipState.secProg = 1;
+        } else {
+          if (flipState.lastHour !== hh) { flipState.prevHour = flipState.lastHour; flipState.lastHour = hh; flipState.hourProg = 0; }
+          if (flipState.lastMin !== curMin) { flipState.prevMin = String(flipState.lastMin).padStart(2, '0'); flipState.lastMin = curMin; flipState.minProg = 0; }
+          if (flipState.lastSec !== curSec) { flipState.prevSec = String(flipState.lastSec).padStart(2, '0'); flipState.lastSec = curSec; flipState.secProg = 0; }
+          flipState.hourProg = Math.min(1, flipState.hourProg + 0.1);
+          flipState.minProg = Math.min(1, flipState.minProg + 0.1);
+          flipState.secProg = Math.min(1, flipState.secProg + 0.12);
+        }
+        const prevParts = ${config.clockShowSeconds} ? [flipState.prevHour, flipState.prevMin, flipState.prevSec] : [flipState.prevHour, flipState.prevMin];
+        const progresses = ${config.clockShowSeconds} ? [flipState.hourProg, flipState.minProg, flipState.secProg] : [flipState.hourProg, flipState.minProg];
         const cardW = Math.min(width / (parts.length + 1.1), minDim * 0.34 * scaleFactor);
         const cardH = cardW * 1.06;
         const gap = Math.max(10, cardW * 0.14);
         const startX = cx - (parts.length * cardW + (parts.length - 1) * gap) / 2;
         const startY = cy - cardH / 2 - (dateStr || msg ? cardH * 0.18 : 0);
+        const rad = Math.max(8, cardW * 0.1);
         parts.forEach((val, idx) => {
           const x = startX + idx * (cardW + gap);
-          drawRoundRect(x, startY, cardW, cardH, Math.max(8, cardW * 0.1));
+          const progress = flipEnabled ? progresses[idx] : 1;
+          const isSec = (idx === parts.length - 1 && ${config.clockShowSeconds});
+          const digColor = isSec ? accentColor : fontColor;
+          const digFont = '800 ' + Math.round(cardH * 0.56) + 'px monospace';
+
+          drawRoundRect(x, startY, cardW, cardH, rad);
           ctx.fillStyle = '#0F172A'; ctx.fill();
-          ctx.lineWidth = 1.5; ctx.strokeStyle = (idx === parts.length - 1 && ${config.clockShowSeconds}) ? accentColor : '#334155'; ctx.stroke();
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillStyle = (idx === parts.length - 1 && ${config.clockShowSeconds}) ? accentColor : fontColor;
-          ctx.font = '800 ' + Math.round(cardH * 0.56) + 'px monospace';
+          ctx.lineWidth = 1.5; ctx.strokeStyle = isSec ? accentColor : '#334155'; ctx.stroke();
+
+          ctx.save();
+          ctx.beginPath(); ctx.rect(x + 1, startY + 1, cardW - 2, cardH / 2 - 1); ctx.clip();
+          drawRoundRect(x + 1, startY + 1, cardW - 2, cardH - 2, Math.max(7, rad - 1));
+          ctx.fillStyle = '#182236'; ctx.fill();
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = digColor; ctx.font = digFont;
           ctx.fillText(val, x + cardW / 2, startY + cardH / 2 + 2);
+          ctx.restore();
+
+          ctx.save();
+          ctx.beginPath(); ctx.rect(x + 1, startY + cardH / 2, cardW - 2, cardH / 2 - 1); ctx.clip();
+          drawRoundRect(x + 1, startY + 1, cardW - 2, cardH - 2, Math.max(7, rad - 1));
+          ctx.fillStyle = '#0F172A'; ctx.fill();
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = digColor; ctx.font = digFont;
+          ctx.fillText(progress < 1 ? prevParts[idx] : val, x + cardW / 2, startY + cardH / 2 + 2);
+          ctx.restore();
+
+          if (flipEnabled && progress < 1) {
+            ctx.save();
+            ctx.translate(x + cardW / 2, startY + cardH / 2);
+            if (progress < 0.5) {
+              const sy = Math.max(0.02, Math.cos(progress * Math.PI));
+              ctx.scale(1, sy);
+              ctx.beginPath(); ctx.rect(-cardW / 2 + 1, -cardH / 2 + 1, cardW - 2, cardH / 2 - 1); ctx.clip();
+              drawRoundRect(-cardW / 2 + 1, -cardH / 2 + 1, cardW - 2, cardH - 2, Math.max(7, rad - 1));
+              ctx.fillStyle = '#1E293B'; ctx.fill();
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = digColor; ctx.font = digFont;
+              ctx.fillText(prevParts[idx], 0, 2);
+            } else {
+              const sy = Math.max(0.02, Math.sin((progress - 0.5) * Math.PI));
+              ctx.scale(1, sy);
+              ctx.beginPath(); ctx.rect(-cardW / 2 + 1, 0, cardW - 2, cardH / 2 - 1); ctx.clip();
+              drawRoundRect(-cardW / 2 + 1, -cardH / 2 + 1, cardW - 2, cardH - 2, Math.max(7, rad - 1));
+              ctx.fillStyle = '#131C31'; ctx.fill();
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = digColor; ctx.font = digFont;
+              ctx.fillText(val, 0, 2);
+            }
+            ctx.restore();
+          }
+
           ctx.beginPath(); ctx.moveTo(x + 2, startY + cardH / 2); ctx.lineTo(x + cardW - 2, startY + cardH / 2);
           ctx.strokeStyle = '#020617'; ctx.lineWidth = Math.max(2, cardH * 0.025); ctx.stroke();
+
+          if (idx === 0 && !${config.clockFormat24h}) {
+            ctx.textAlign = 'left'; ctx.fillStyle = accentColor;
+            ctx.font = '700 ' + Math.max(10, Math.round(cardH * 0.11)) + 'px sans-serif';
+            ctx.fillText(ampm, x + Math.max(8, cardW * 0.08), startY + Math.max(12, cardH * 0.12));
+          }
         });
         const footerY = startY + cardH + Math.max(26, cardH * 0.24);
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1393,10 +1511,10 @@ function getHtmlTemplateAnimation(config: ScrMakerConfig): string {
 function getCSharpClockRenderBody(config: ScrMakerConfig): string {
   switch (config.clockDesign) {
     case 'analog_classic':
-      return `float r = Math.Max(64f, Math.Min(this.Width * 0.24f, this.Height * 0.27f) * scaleFactor);
+      return `float r = Math.Max(isPreviewMode ? 18f : 64f, Math.Min(this.Width * 0.24f, this.Height * 0.27f) * (isPreviewMode ? 1f : scaleFactor));
                 float dialY = cy - ((!string.IsNullOrEmpty(dateStr) || !string.IsNullOrEmpty(message)) ? r * 0.28f : 0f);
                 using (SolidBrush dialBrush = new SolidBrush(Color.FromArgb(11, 17, 32)))
-                using (Pen bezelPen = new Pen(Color.FromArgb(110, clockAccent.R, clockAccent.G, clockAccent.B), Math.Max(2f, r * 0.035f)))
+                using (Pen bezelPen = new Pen(Color.FromArgb(110, clockAccent.R, clockAccent.G, clockAccent.B), Math.Max(isPreviewMode ? 1.2f : 2f, r * 0.035f)))
                 {
                     g.FillEllipse(dialBrush, cx - r, dialY - r, r * 2f, r * 2f);
                     g.DrawEllipse(bezelPen, cx - r, dialY - r, r * 2f, r * 2f);
@@ -1408,7 +1526,7 @@ function getCSharpClockRenderBody(config: ScrMakerConfig): string {
                     float r1 = isMajor ? r * 0.80f : r * 0.89f;
                     float r2 = r * 0.93f;
                     Color tickCol = isMajor ? (i % 15 == 0 ? clockAccent : textBrush.Color) : Color.FromArgb(51, 65, 85);
-                    using (Pen tickPen = new Pen(tickCol, isMajor ? Math.Max(2f, r * 0.03f) : Math.Max(1f, r * 0.012f)))
+                    using (Pen tickPen = new Pen(tickCol, isMajor ? Math.Max(isPreviewMode ? 1.2f : 2f, r * 0.03f) : Math.Max(0.8f, r * 0.012f)))
                     {
                         tickPen.StartCap = LineCap.Round;
                         tickPen.EndCap = LineCap.Round;
@@ -1420,8 +1538,8 @@ function getCSharpClockRenderBody(config: ScrMakerConfig): string {
                 double hourS = (now.Hour % 12) + minS / 60.0;
                 double hAng = (hourS * Math.PI) / 6.0 - Math.PI / 2.0;
                 double mAng = (minS * Math.PI) / 30.0 - Math.PI / 2.0;
-                using (Pen hPen = new Pen(textBrush.Color, Math.Max(3f, r * 0.055f)))
-                using (Pen mPen = new Pen(textBrush.Color, Math.Max(2f, r * 0.036f)))
+                using (Pen hPen = new Pen(textBrush.Color, Math.Max(isPreviewMode ? 1.8f : 3f, r * 0.055f)))
+                using (Pen mPen = new Pen(textBrush.Color, Math.Max(isPreviewMode ? 1.2f : 2f, r * 0.036f)))
                 {
                     hPen.StartCap = LineCap.Round; hPen.EndCap = LineCap.Round;
                     mPen.StartCap = LineCap.Round; mPen.EndCap = LineCap.Round;
@@ -1429,73 +1547,133 @@ function getCSharpClockRenderBody(config: ScrMakerConfig): string {
                     g.DrawLine(mPen, cx, dialY, cx + (float)Math.Cos(mAng) * (r * 0.74f), dialY + (float)Math.Sin(mAng) * (r * 0.74f));
                 }
                 ${config.clockShowSeconds ? `double sAng = (secS * Math.PI) / 30.0 - Math.PI / 2.0;
-                using (Pen sPen = new Pen(clockAccent, Math.Max(1.5f, r * 0.02f)))
+                using (Pen sPen = new Pen(clockAccent, Math.Max(isPreviewMode ? 1f : 1.5f, r * 0.02f)))
                 {
                     sPen.StartCap = LineCap.Round; sPen.EndCap = LineCap.Round;
                     g.DrawLine(sPen, cx - (float)Math.Cos(sAng) * (r * 0.16f), dialY - (float)Math.Sin(sAng) * (r * 0.16f), cx + (float)Math.Cos(sAng) * (r * 0.84f), dialY + (float)Math.Sin(sAng) * (r * 0.84f));
                 }` : ''}
-                float pinR = Math.Max(4f, r * 0.055f);
+                float pinR = Math.Max(isPreviewMode ? 2f : 4f, r * 0.055f);
                 g.FillEllipse(accentBrush, cx - pinR, dialY - pinR, pinR * 2f, pinR * 2f);
-                float belowY = dialY + r + Math.Max(24f, r * 0.28f);
-                using (Font digiFont = new Font("Consolas", Math.Max(16f, r * 0.25f), FontStyle.Bold))
-                using (Font dtFont = new Font("Segoe UI", Math.Max(12f, r * 0.14f), FontStyle.Regular))
+                float belowY = dialY + r + Math.Max(isPreviewMode ? 9f : 24f, r * 0.28f);
+                using (Font digiFont = new Font("Consolas", Math.Max(isPreviewMode ? 6.5f : 16f, r * 0.25f), FontStyle.Bold))
+                using (Font dtFont = new Font("Segoe UI", Math.Max(isPreviewMode ? 5.5f : 12f, r * 0.14f), FontStyle.Regular))
                 {
                     g.DrawString(timeStr, digiFont, textBrush, cx, belowY, centerFmt);
-                    if (!string.IsNullOrEmpty(dateStr)) g.DrawString(dateStr, dtFont, subBrush, cx, belowY + Math.Max(26f, r * 0.24f), centerFmt);
-                    if (!string.IsNullOrEmpty(message)) g.DrawString(message, dtFont, msgBrush, cx, belowY + (!string.IsNullOrEmpty(dateStr) ? Math.Max(50f, r * 0.44f) : Math.Max(26f, r * 0.24f)), centerFmt);
+                    if (!string.IsNullOrEmpty(dateStr)) g.DrawString(dateStr, dtFont, subBrush, cx, belowY + Math.Max(isPreviewMode ? 10f : 26f, r * 0.24f), centerFmt);
+                    if (!string.IsNullOrEmpty(message)) g.DrawString(message, dtFont, msgBrush, cx, belowY + (!string.IsNullOrEmpty(dateStr) ? Math.Max(isPreviewMode ? 18f : 50f, r * 0.44f) : Math.Max(isPreviewMode ? 10f : 26f, r * 0.24f)), centerFmt);
                 }`;
 
     case 'flip_card':
       return `string[] parts = ${config.clockShowSeconds ? 'new string[] { hh, mm, ss }' : 'new string[] { hh, mm }'};
-                float cardW = Math.Min(this.Width / (parts.Length + 1.1f), minDim * 0.34f * scaleFactor);
+                string[] prevParts = ${config.clockShowSeconds ? 'new string[] { flipPrevHh, flipPrevMm, flipPrevSs }' : 'new string[] { flipPrevHh, flipPrevMm }'};
+                float[] progresses = ${config.clockShowSeconds ? 'new float[] { flipProgH, flipProgM, flipProgS }' : 'new float[] { flipProgH, flipProgM }'};
+                float cardW = Math.Max(14f, Math.Min(this.Width / (parts.Length + 1.1f), minDim * 0.34f * (isPreviewMode ? 1f : scaleFactor)));
                 float cardH = cardW * 1.06f;
-                float gap = Math.Max(10f, cardW * 0.14f);
+                float gap = Math.Max(isPreviewMode ? 4f : 10f, cardW * 0.14f);
                 float totalW = parts.Length * cardW + (parts.Length - 1) * gap;
                 float startX = cx - totalW / 2f;
                 float startY = cy - cardH / 2f - ((!string.IsNullOrEmpty(dateStr) || !string.IsNullOrEmpty(message)) ? cardH * 0.18f : 0f);
+                float radius = Math.Max(isPreviewMode ? 3f : 8f, cardW * 0.1f);
+                float innerRadius = Math.Max(isPreviewMode ? 2f : 7f, radius - 1f);
                 using (SolidBrush cardBg = new SolidBrush(Color.FromArgb(15, 23, 42)))
-                using (SolidBrush sheenBg = new SolidBrush(Color.FromArgb(10, 255, 255, 255)))
-                using (Pen borderNorm = new Pen(Color.FromArgb(51, 65, 85), 1.5f))
-                using (Pen borderAccent = new Pen(Color.FromArgb(140, clockAccent.R, clockAccent.G, clockAccent.B), 1.5f))
-                using (Pen seamPen = new Pen(Color.FromArgb(2, 6, 23), Math.Max(2f, cardH * 0.025f)))
-                using (Font cardFont = new Font("Consolas", Math.Max(20f, cardH * 0.46f), FontStyle.Bold))
-                using (Font dtFont = new Font("Segoe UI", Math.Max(12f, cardH * 0.13f), FontStyle.Bold))
-                using (Font ampmFont = new Font("Segoe UI", Math.Max(9f, cardH * 0.10f), FontStyle.Bold))
+                using (SolidBrush topHalfBg = new SolidBrush(Color.FromArgb(24, 34, 54)))
+                using (SolidBrush flapTopBg = new SolidBrush(Color.FromArgb(30, 41, 59)))
+                using (SolidBrush flapBotBg = new SolidBrush(Color.FromArgb(19, 28, 49)))
+                using (Pen borderNorm = new Pen(Color.FromArgb(51, 65, 85), isPreviewMode ? 1f : 1.5f))
+                using (Pen borderAccent = new Pen(Color.FromArgb(140, clockAccent.R, clockAccent.G, clockAccent.B), isPreviewMode ? 1f : 1.5f))
+                using (Pen seamPen = new Pen(Color.FromArgb(2, 6, 23), Math.Max(isPreviewMode ? 1f : 2f, cardH * 0.025f)))
+                using (Font cardFont = new Font("Consolas", Math.Max(isPreviewMode ? 8f : 20f, cardH * 0.46f), FontStyle.Bold))
+                using (Font dtFont = new Font("Segoe UI", Math.Max(isPreviewMode ? 5.5f : 12f, cardH * 0.13f), FontStyle.Bold))
+                using (Font ampmFont = new Font("Segoe UI", Math.Max(isPreviewMode ? 4.5f : 9f, cardH * 0.10f), FontStyle.Bold))
                 {
                     for (int idx = 0; idx < parts.Length; idx++)
                     {
                         float x = startX + idx * (cardW + gap);
+                        float progress = flipAnimEnabled ? progresses[idx] : 1f;
                         bool isSecCard = (idx == parts.Length - 1 && ${config.clockShowSeconds ? 'true' : 'false'});
-                        using (GraphicsPath cardPath = CreateRoundRectPath(x, startY, cardW, cardH, Math.Max(8f, cardW * 0.1f)))
+                        SolidBrush digitBrush = isSecCard ? accentBrush : textBrush;
+
+                        using (GraphicsPath cardPath = CreateRoundRectPath(x, startY, cardW, cardH, radius))
                         {
                             g.FillPath(cardBg, cardPath);
                             g.DrawPath(isSecCard ? borderAccent : borderNorm, cardPath);
                         }
-                        g.FillRectangle(sheenBg, x + 2f, startY + 2f, cardW - 4f, cardH / 2f - 2f);
-                        g.DrawString(parts[idx], cardFont, isSecCard ? accentBrush : textBrush, x + cardW / 2f, startY + cardH / 2f + 2f, centerFmt);
+
+                        // Top static half (new digit)
+                        GraphicsState gsTop = g.Save();
+                        g.SetClip(new RectangleF(x + 1f, startY + 1f, Math.Max(2f, cardW - 2f), Math.Max(2f, cardH / 2f - 1f)));
+                        using (GraphicsPath innerTop = CreateRoundRectPath(x + 1f, startY + 1f, Math.Max(2f, cardW - 2f), Math.Max(2f, cardH - 2f), innerRadius))
+                        {
+                            g.FillPath(topHalfBg, innerTop);
+                        }
+                        g.DrawString(parts[idx], cardFont, digitBrush, x + cardW / 2f, startY + cardH / 2f + 1.5f, centerFmt);
+                        g.Restore(gsTop);
+
+                        // Bottom static half (old digit until bottom flap finishes)
+                        GraphicsState gsBot = g.Save();
+                        g.SetClip(new RectangleF(x + 1f, startY + cardH / 2f, Math.Max(2f, cardW - 2f), Math.Max(2f, cardH / 2f - 1f)));
+                        using (GraphicsPath innerBot = CreateRoundRectPath(x + 1f, startY + 1f, Math.Max(2f, cardW - 2f), Math.Max(2f, cardH - 2f), innerRadius))
+                        {
+                            g.FillPath(cardBg, innerBot);
+                        }
+                        g.DrawString(progress < 1f ? prevParts[idx] : parts[idx], cardFont, digitBrush, x + cardW / 2f, startY + cardH / 2f + 1.5f, centerFmt);
+                        g.Restore(gsBot);
+
+                        // 3D Split-Flap Overlay
+                        if (flipAnimEnabled && progress < 1f)
+                        {
+                            GraphicsState gsFlap = g.Save();
+                            g.TranslateTransform(x + cardW / 2f, startY + cardH / 2f);
+                            if (progress < 0.5f)
+                            {
+                                float t = progress * 2f;
+                                float sy = Math.Max(0.02f, (float)Math.Cos(t * Math.PI / 2.0));
+                                g.ScaleTransform(1f, sy);
+                                g.SetClip(new RectangleF(-cardW / 2f + 1f, -cardH / 2f + 1f, Math.Max(2f, cardW - 2f), Math.Max(2f, cardH / 2f - 1f)));
+                                using (GraphicsPath flapPath = CreateRoundRectPath(-cardW / 2f + 1f, -cardH / 2f + 1f, Math.Max(2f, cardW - 2f), Math.Max(2f, cardH - 2f), innerRadius))
+                                {
+                                    g.FillPath(flapTopBg, flapPath);
+                                }
+                                g.DrawString(prevParts[idx], cardFont, digitBrush, 0f, 1.5f, centerFmt);
+                            }
+                            else
+                            {
+                                float t = (progress - 0.5f) * 2f;
+                                float sy = Math.Max(0.02f, (float)Math.Sin(t * Math.PI / 2.0));
+                                g.ScaleTransform(1f, sy);
+                                g.SetClip(new RectangleF(-cardW / 2f + 1f, 0f, Math.Max(2f, cardW - 2f), Math.Max(2f, cardH / 2f - 1f)));
+                                using (GraphicsPath flapPath = CreateRoundRectPath(-cardW / 2f + 1f, -cardH / 2f + 1f, Math.Max(2f, cardW - 2f), Math.Max(2f, cardH - 2f), innerRadius))
+                                {
+                                    g.FillPath(flapBotBg, flapPath);
+                                }
+                                g.DrawString(parts[idx], cardFont, digitBrush, 0f, 1.5f, centerFmt);
+                            }
+                            g.Restore(gsFlap);
+                        }
+
                         g.DrawLine(seamPen, x + 2f, startY + cardH / 2f, x + cardW - 2f, startY + cardH / 2f);
                         if (idx == 0 && ${!config.clockFormat24h ? 'true' : 'false'})
                         {
-                            g.DrawString(ampm, ampmFont, accentBrush, x + Math.Max(8f, cardW * 0.08f), startY + Math.Max(8f, cardH * 0.08f));
+                            g.DrawString(ampm, ampmFont, accentBrush, x + Math.Max(isPreviewMode ? 3f : 8f, cardW * 0.08f), startY + Math.Max(isPreviewMode ? 3f : 8f, cardH * 0.08f));
                         }
                     }
-                    float footerY = startY + cardH + Math.Max(24f, cardH * 0.24f);
+                    float footerY = startY + cardH + Math.Max(isPreviewMode ? 9f : 24f, cardH * 0.24f);
                     if (!string.IsNullOrEmpty(dateStr)) g.DrawString(dateStr, dtFont, subBrush, cx, footerY, centerFmt);
-                    if (!string.IsNullOrEmpty(message)) g.DrawString(message, dtFont, msgBrush, cx, footerY + (!string.IsNullOrEmpty(dateStr) ? Math.Max(26f, cardH * 0.2f) : 0f), centerFmt);
+                    if (!string.IsNullOrEmpty(message)) g.DrawString(message, dtFont, msgBrush, cx, footerY + (!string.IsNullOrEmpty(dateStr) ? Math.Max(isPreviewMode ? 10f : 26f, cardH * 0.2f) : 0f), centerFmt);
                 }`;
 
     case 'radial_ring':
-      return `float r = Math.Max(80f, Math.Min(this.Width * 0.28f, this.Height * 0.34f) * scaleFactor);
+      return `float r = Math.Max(isPreviewMode ? 22f : 80f, Math.Min(this.Width * 0.28f, this.Height * 0.34f) * (isPreviewMode ? 1f : scaleFactor));
                 float ringY = cy - (!string.IsNullOrEmpty(message) ? r * 0.1f : 0f);
                 float rIn = r * 0.84f;
                 float secFrac = (float)(now.Second + now.Millisecond / 1000.0) / 60f;
                 float minFrac = (now.Minute + secFrac) / 60f;
-                using (Pen outerTrack = new Pen(Color.FromArgb(30, 41, 59), Math.Max(6f, r * 0.075f)))
-                using (Pen innerTrack = new Pen(Color.FromArgb(15, 23, 42), Math.Max(4f, r * 0.05f)))
-                using (Pen minArc = new Pen(Color.FromArgb(100, textBrush.Color.R, textBrush.Color.G, textBrush.Color.B), Math.Max(4f, r * 0.05f)))
-                using (Pen secArc = new Pen(clockAccent, Math.Max(6f, r * 0.075f)))
-                using (Font ringTimeFont = new Font("Consolas", Math.Max(18f, r * (${config.clockShowSeconds ? '0.28f' : '0.35f'})), FontStyle.Bold))
-                using (Font dtFont = new Font("Segoe UI", Math.Max(10f, r * 0.11f), FontStyle.Regular))
+                using (Pen outerTrack = new Pen(Color.FromArgb(30, 41, 59), Math.Max(isPreviewMode ? 2f : 6f, r * 0.075f)))
+                using (Pen innerTrack = new Pen(Color.FromArgb(15, 23, 42), Math.Max(isPreviewMode ? 1.5f : 4f, r * 0.05f)))
+                using (Pen minArc = new Pen(Color.FromArgb(100, textBrush.Color.R, textBrush.Color.G, textBrush.Color.B), Math.Max(isPreviewMode ? 1.5f : 4f, r * 0.05f)))
+                using (Pen secArc = new Pen(clockAccent, Math.Max(isPreviewMode ? 2f : 6f, r * 0.075f)))
+                using (Font ringTimeFont = new Font("Consolas", Math.Max(isPreviewMode ? 7.5f : 18f, r * (${config.clockShowSeconds ? '0.28f' : '0.35f'})), FontStyle.Bold))
+                using (Font dtFont = new Font("Segoe UI", Math.Max(isPreviewMode ? 5f : 10f, r * 0.11f), FontStyle.Regular))
                 {
                     minArc.StartCap = LineCap.Round; minArc.EndCap = LineCap.Round;
                     secArc.StartCap = LineCap.Round; secArc.EndCap = LineCap.Round;
@@ -1505,61 +1683,62 @@ function getCSharpClockRenderBody(config: ScrMakerConfig): string {
                     g.DrawArc(secArc, cx - r, ringY - r, r * 2f, r * 2f, -90f, Math.Max(2f, secFrac * 360f));
                     g.DrawString(timeStr, ringTimeFont, textBrush, cx, ringY - (!string.IsNullOrEmpty(dateStr) ? r * 0.08f : 0f), centerFmt);
                     if (!string.IsNullOrEmpty(dateStr)) g.DrawString(dateStr, dtFont, subBrush, cx, ringY + r * 0.22f, centerFmt);
-                    if (!string.IsNullOrEmpty(message)) g.DrawString(message, dtFont, msgBrush, cx, ringY + r + Math.Max(24f, r * 0.24f), centerFmt);
+                    if (!string.IsNullOrEmpty(message)) g.DrawString(message, dtFont, msgBrush, cx, ringY + r + Math.Max(isPreviewMode ? 9f : 24f, r * 0.24f), centerFmt);
                 }`;
 
     case 'editorial_calendar':
-      return `float unit = Math.Max(56f, minDim * 0.26f * scaleFactor);
+      return `float unit = Math.Max(isPreviewMode ? 16f : 56f, Math.Min(this.Width * 0.20f, minDim * 0.26f) * (isPreviewMode ? 1f : scaleFactor));
                 float calW = unit * 1.15f;
                 float calH = unit * 1.28f;
-                float bGap = Math.Max(18f, unit * 0.26f);
+                float bGap = Math.Max(isPreviewMode ? 6f : 18f, unit * 0.26f);
                 float rightColW = unit * 2.45f;
-                float startX = Math.Max(20f, cx - (calW + bGap + rightColW) / 2f);
+                float startX = Math.Max(isPreviewMode ? 6f : 20f, cx - (calW + bGap + rightColW) / 2f);
                 float topY = cy - calH / 2f - (!string.IsNullOrEmpty(message) ? unit * 0.1f : 0f);
                 float hdrH = calH * 0.27f;
                 using (SolidBrush cardBg = new SolidBrush(Color.FromArgb(15, 23, 42)))
                 using (SolidBrush darkTxt = new SolidBrush(Color.FromArgb(5, 7, 14)))
-                using (Pen cardBorder = new Pen(Color.FromArgb(120, clockAccent.R, clockAccent.G, clockAccent.B), 1.5f))
-                using (Pen divPen = new Pen(Color.FromArgb(80, clockAccent.R, clockAccent.G, clockAccent.B), 1.5f))
-                using (Font hdrFont = new Font("Consolas", Math.Max(10f, hdrH * 0.48f), FontStyle.Bold))
-                using (Font dayFont = new Font("Segoe UI", Math.Max(22f, calH * 0.38f), FontStyle.Bold))
-                using (Font dowFont = new Font("Segoe UI", Math.Max(10f, calH * 0.12f), FontStyle.Bold))
-                using (Font rTimeFont = new Font("Consolas", Math.Max(22f, calH * 0.44f), FontStyle.Bold))
-                using (Font rDateFont = new Font("Segoe UI", Math.Max(11f, calH * 0.14f), FontStyle.Regular))
+                using (Pen cardBorder = new Pen(Color.FromArgb(120, clockAccent.R, clockAccent.G, clockAccent.B), isPreviewMode ? 1f : 1.5f))
+                using (Pen divPen = new Pen(Color.FromArgb(80, clockAccent.R, clockAccent.G, clockAccent.B), isPreviewMode ? 1f : 1.5f))
+                using (Font hdrFont = new Font("Consolas", Math.Max(isPreviewMode ? 5f : 10f, hdrH * 0.48f), FontStyle.Bold))
+                using (Font dayFont = new Font("Segoe UI", Math.Max(isPreviewMode ? 8f : 22f, calH * 0.38f), FontStyle.Bold))
+                using (Font dowFont = new Font("Segoe UI", Math.Max(isPreviewMode ? 4.5f : 10f, calH * 0.12f), FontStyle.Bold))
+                using (Font rTimeFont = new Font("Consolas", Math.Max(isPreviewMode ? 8.5f : 22f, calH * 0.44f), FontStyle.Bold))
+                using (Font rDateFont = new Font("Segoe UI", Math.Max(isPreviewMode ? 5.5f : 11f, calH * 0.14f), FontStyle.Regular))
                 using (StringFormat leftFmt = new StringFormat() { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center })
                 {
-                    using (GraphicsPath calPath = CreateRoundRectPath(startX, topY, calW, calH, Math.Max(10f, unit * 0.12f)))
+                    using (GraphicsPath calPath = CreateRoundRectPath(startX, topY, calW, calH, Math.Max(isPreviewMode ? 3f : 10f, unit * 0.12f)))
                     {
                         g.FillPath(cardBg, calPath);
                         g.DrawPath(cardBorder, calPath);
                     }
-                    using (GraphicsPath hdrPath = CreateRoundRectPath(startX + 1f, topY + 1f, calW - 2f, hdrH, Math.Max(8f, unit * 0.1f)))
+                    using (GraphicsPath hdrPath = CreateRoundRectPath(startX + 1f, topY + 1f, Math.Max(2f, calW - 2f), Math.Max(2f, hdrH), Math.Max(isPreviewMode ? 2f : 8f, unit * 0.1f)))
                     {
                         g.FillPath(accentBrush, hdrPath);
                     }
-                    g.DrawString(now.ToString("yyyy.MM"), hdrFont, darkTxt, startX + calW / 2f, topY + hdrH / 2f + 1f, centerFmt);
-                    g.DrawString(now.ToString("dd"), dayFont, textBrush, startX + calW / 2f, topY + hdrH + (calH - hdrH) * 0.42f, centerFmt);
-                    g.DrawString(${config.clockDateFormat === 'iso_day' || config.clockDateFormat === 'eng_editorial' ? 'enDaysShort[(int)now.DayOfWeek]' : 'koDaysLong[(int)now.DayOfWeek]'}, dowFont, accentBrush, startX + calW / 2f, topY + calH - Math.Max(12f, calH * 0.13f), centerFmt);
+                    g.DrawString(now.ToString("yyyy.MM", CultureInfo.InvariantCulture), hdrFont, darkTxt, startX + calW / 2f, topY + hdrH / 2f + 1f, centerFmt);
+                    g.DrawString(now.ToString("dd", CultureInfo.InvariantCulture), dayFont, textBrush, startX + calW / 2f, topY + hdrH + (calH - hdrH) * 0.42f, centerFmt);
+                    g.DrawString(${config.clockDateFormat === 'iso_day' || config.clockDateFormat === 'eng_editorial' ? 'enDaysShort[(int)now.DayOfWeek]' : 'koDaysLong[(int)now.DayOfWeek]'}, dowFont, accentBrush, startX + calW / 2f, topY + calH - Math.Max(isPreviewMode ? 5f : 12f, calH * 0.13f), centerFmt);
                     float divX = startX + calW + bGap * 0.45f;
-                    g.DrawLine(divPen, divX, topY + 6f, divX, topY + calH - 6f);
+                    g.DrawLine(divPen, divX, topY + 4f, divX, topY + calH - 4f);
                     float rx = startX + calW + bGap;
                     g.DrawString(timeStr, rTimeFont, textBrush, rx, topY + calH * 0.36f, leftFmt);
                     if (!string.IsNullOrEmpty(dateStr)) g.DrawString(dateStr, rDateFont, subBrush, rx, topY + calH * 0.72f, leftFmt);
-                    if (!string.IsNullOrEmpty(message)) g.DrawString(message, rDateFont, msgBrush, cx, topY + calH + Math.Max(22f, unit * 0.24f), centerFmt);
+                    if (!string.IsNullOrEmpty(message)) g.DrawString(message, rDateFont, msgBrush, cx, topY + calH + Math.Max(isPreviewMode ? 9f : 22f, unit * 0.24f), centerFmt);
                 }`;
 
     case 'minimal':
     default:
-      return `float mSize = Math.Max(28f, Math.Min(${config.clockFontSize}f * (this.Width / 680f), this.Height * 0.26f));
+      return `float mSize = Math.Max(isPreviewMode ? 10f : 28f, Math.Min(${config.clockFontSize}f * (this.Width / 680f), this.Height * 0.26f));
                 using (Font mFont = new Font("Consolas", mSize, FontStyle.Bold))
-                using (Font dtFont = new Font("Segoe UI", Math.Max(13f, Math.Min(22f, mSize * 0.32f)), FontStyle.Regular))
-                using (Pen linePen = new Pen(clockAccent, 2.5f))
+                using (Font dtFont = new Font("Segoe UI", Math.Max(isPreviewMode ? 5.5f : 13f, Math.Min(22f, mSize * 0.32f)), FontStyle.Regular))
+                using (Pen linePen = new Pen(clockAccent, isPreviewMode ? 1.5f : 2.5f))
                 {
                     g.DrawString(timeStr, mFont, textBrush, cx, cy - (!string.IsNullOrEmpty(dateStr) ? mSize * 0.42f : 0f), centerFmt);
                     float lineY = cy + mSize * 0.22f;
-                    g.DrawLine(linePen, cx - 32f, lineY, cx + 32f, lineY);
-                    if (!string.IsNullOrEmpty(dateStr)) g.DrawString(dateStr, dtFont, subBrush, cx, lineY + Math.Max(24f, mSize * 0.42f), centerFmt);
-                    if (!string.IsNullOrEmpty(message)) g.DrawString(message, dtFont, msgBrush, cx, lineY + (!string.IsNullOrEmpty(dateStr) ? Math.Max(52f, mSize * 0.84f) : Math.Max(26f, mSize * 0.42f)), centerFmt);
+                    float lineHalfW = isPreviewMode ? 16f : 32f;
+                    g.DrawLine(linePen, cx - lineHalfW, lineY, cx + lineHalfW, lineY);
+                    if (!string.IsNullOrEmpty(dateStr)) g.DrawString(dateStr, dtFont, subBrush, cx, lineY + Math.Max(isPreviewMode ? 9f : 24f, mSize * 0.42f), centerFmt);
+                    if (!string.IsNullOrEmpty(message)) g.DrawString(message, dtFont, msgBrush, cx, lineY + (!string.IsNullOrEmpty(dateStr) ? Math.Max(isPreviewMode ? 18f : 52f, mSize * 0.84f) : Math.Max(isPreviewMode ? 9f : 26f, mSize * 0.42f)), centerFmt);
                 }`;
   }
 }

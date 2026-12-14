@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   X, Sparkles, Check, Maximize2,
   Settings2, Layers, Monitor, Terminal, CheckCircle2,
@@ -112,7 +112,7 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isTauri = isTauriEnvironment();
 
-  const handleCloseModal = async () => {
+  const handleCloseModal = useCallback(async () => {
     if (isTauri) {
       try {
         const { getCurrentWindow, LogicalSize } = await import('@tauri-apps/api/window');
@@ -124,25 +124,34 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
       }
     }
     onClose();
-  };
+  }, [isTauri, onClose]);
 
   const checkIsDuplicateFilename = (name: string): boolean => {
     const trimmed = name.trim().toLowerCase();
     if (!trimmed) return false;
-    const targetBase = trimmed.endsWith('.scr') ? trimmed : `${trimmed}.scr`;
+    const rawStem = trimmed.replace(/\.scr$/i, '');
+    const safeStem = (rawStem.replace(/[^a-z0-9_]/g, '') || 'myscreensaver').toLowerCase();
+    const targetBase = `${rawStem}.scr`;
+    const safeBase = `${safeStem}.scr`;
 
     for (const [tpl, outName] of Object.entries(config.templateOutputNames)) {
       if (tpl !== config.template) {
-        const sOut = String(outName || '').trim().toLowerCase();
-        const otherBase = sOut.endsWith('.scr') ? sOut : `${sOut}.scr`;
-        if (otherBase === targetBase) return true;
+        const sOut = String(outName || '').trim().toLowerCase().replace(/\.scr$/i, '');
+        const sSafe = (sOut.replace(/[^a-z0-9_]/g, '') || 'myscreensaver').toLowerCase();
+        if (`${sOut}.scr` === targetBase || `${sSafe}.scr` === safeBase) return true;
       }
     }
 
     if (existingScreensavers) {
       for (const item of existingScreensavers) {
         const itemBase = item.id.split(/[\\/]/).pop()?.toLowerCase() || '';
-        if (itemBase === targetBase || itemBase === trimmed || itemBase === `${trimmed}.exe`) {
+        if (
+          itemBase === targetBase ||
+          itemBase === safeBase ||
+          itemBase === trimmed ||
+          itemBase === `${rawStem}.exe` ||
+          itemBase === `${safeStem}.exe`
+        ) {
           return true;
         }
       }
@@ -177,17 +186,20 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
       setShowFullscreenCanvas(false);
       return;
     }
-    if (!showFullscreenCanvas) return;
 
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
-        setShowFullscreenCanvas(false);
+        if (showFullscreenCanvas) {
+          setShowFullscreenCanvas(false);
+        } else {
+          void handleCloseModal();
+        }
       }
     };
     window.addEventListener('keydown', handleEsc, true);
     return () => window.removeEventListener('keydown', handleEsc, true);
-  }, [isOpen, showFullscreenCanvas]);
+  }, [isOpen, showFullscreenCanvas, handleCloseModal]);
 
   useEffect(() => {
     if (!config.customImageDataUrl) {
@@ -321,6 +333,7 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
           accentColor: config.clockAccentColor,
           fontSize: config.clockFontSize,
           customMessage: config.clockCustomMessage,
+          flipAnimation: config.clockFlipAnimation,
         });
       } else if (config.template === 'neon_waves') {
         ctx.fillStyle = 'rgba(5, 5, 12, 0.18)';
@@ -389,10 +402,18 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
         if (config.imageMotionMode === 'bounce') {
           bounceX += bounceVx * (config.imageSpeed / 5);
           bounceY += bounceVy * (config.imageSpeed / 5);
-          if (bounceX <= 12 || bounceX + drawW >= width - 12) bounceVx = -bounceVx;
-          if (bounceY <= 12 || bounceY + drawH >= height - 42) bounceVy = -bounceVy;
-          dx = Math.max(12, Math.min(width - drawW - 12, bounceX));
-          dy = Math.max(12, Math.min(height - drawH - 42, bounceY));
+          const maxImgX = Math.max(12, width - drawW - 12);
+          const maxImgY = Math.max(12, height - drawH - 42);
+          if (bounceX <= 12 || bounceX >= maxImgX) {
+            bounceVx = -bounceVx;
+            bounceX = Math.max(12, Math.min(maxImgX, bounceX));
+          }
+          if (bounceY <= 12 || bounceY >= maxImgY) {
+            bounceVy = -bounceVy;
+            bounceY = Math.max(12, Math.min(maxImgY, bounceY));
+          }
+          dx = bounceX;
+          dy = bounceY;
         } else if (config.imageMotionMode === 'float') {
           dx += Math.cos(wavePhase * 0.7) * (width * 0.1);
           dy += Math.sin(wavePhase) * (height * 0.08);
@@ -642,7 +663,14 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) {
+            void handleCloseModal();
+          }
+        }}
+      >
         <div className="relative w-full max-w-5xl bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
           
           {/* Header */}
@@ -753,7 +781,7 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
                   <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                     <div className="flex items-center gap-2 text-sm font-semibold text-white">
                       <Settings2 className="w-4 h-4 text-cyan-400" />
-                      <span>{t.screensaverType} 옵션</span>
+                      <span>{t.screensaverType} {lang === 'ko' ? '옵션' : 'Options'}</span>
                     </div>
                     <span className="text-[11px] text-slate-500 font-mono">
                       {config.template.toUpperCase()}
@@ -1013,15 +1041,28 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
                             <span>{t.showSeconds}</span>
                           </label>
                         </div>
-                        <label className="flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={config.clockShowDate}
-                            onChange={(e) => setConfig({ ...config, clockShowDate: e.target.checked })}
-                            className="rounded accent-cyan-500 w-4 h-4"
-                          />
-                          <span>{t.showDate}</span>
-                        </label>
+                        <div className="grid grid-cols-2 gap-2">
+                          <label className="flex items-center gap-2 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={config.clockShowDate}
+                              onChange={(e) => setConfig({ ...config, clockShowDate: e.target.checked })}
+                              className="rounded accent-cyan-500 w-4 h-4"
+                            />
+                            <span>{t.showDate}</span>
+                          </label>
+                          {config.clockDesign === 'flip_card' && (
+                            <label className="flex items-center gap-2 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={config.clockFlipAnimation}
+                                onChange={(e) => setConfig({ ...config, clockFlipAnimation: e.target.checked })}
+                                className="rounded accent-cyan-500 w-4 h-4"
+                              />
+                              <span>{t.clockFlipAnimationLabel}</span>
+                            </label>
+                          )}
+                        </div>
                         <div>
                           <label className="block text-[11px] font-medium text-slate-400 mb-1">{t.customMessage}</label>
                           <input
@@ -1039,7 +1080,9 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
                       <>
                         <div className="grid grid-cols-2 gap-3">
                           <div>
-                            <label className="block text-[11px] font-medium text-slate-400 mb-1">Color 1</label>
+                            <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                              {lang === 'ko' ? '색상 1' : 'Color 1'}
+                            </label>
                             <input
                               type="color"
                               value={config.waveColor1}
@@ -1048,7 +1091,9 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
                             />
                           </div>
                           <div>
-                            <label className="block text-[11px] font-medium text-slate-400 mb-1">Color 2</label>
+                            <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                              {lang === 'ko' ? '색상 2' : 'Color 2'}
+                            </label>
                             <input
                               type="color"
                               value={config.waveColor2}
@@ -1069,7 +1114,9 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-medium text-slate-400 mb-1">Wave Count: {config.waveCount}</label>
+                          <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                            {lang === 'ko' ? '웨이브 개수' : 'Wave Count'}: {config.waveCount}
+                          </label>
                           <input
                             type="range"
                             min="2"
@@ -1158,7 +1205,7 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
                                 type="button"
                                 onClick={() => setConfig({ ...config, customImageDataUrl: '', customImageName: '' })}
                                 className="p-2 rounded-lg bg-red-950/60 hover:bg-red-900/70 text-red-400 border border-red-800/50"
-                                title="Remove image"
+                                title={lang === 'ko' ? '이미지 제거' : 'Remove image'}
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -1183,7 +1230,7 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
                                     : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
                                 }`}
                               >
-                                {mode}
+                                {lang === 'ko' ? (mode === 'float' ? '플로팅' : mode === 'bounce' ? '바운스' : '펄스') : mode}
                               </button>
                             ))}
                           </div>

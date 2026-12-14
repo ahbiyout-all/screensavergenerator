@@ -7,6 +7,43 @@
 
 ---
 
+## 📌 v1.4.23 (2026-12-14)
+
+### 🔍 자아성찰(Self-Reflection & Deep Audit) 심층 점검, 오류 수정 및 버전·문서 동기화
+- **Rust 백엔드 및 상태 동기화 보강 (`src-tauri/src/lib.rs`, `src/hooks/useScreensaver.ts`)**: `query_desktop_reg` 정확한 키 토큰 일치 검사, `remove_studio_scr_file`의 기본 Windows `.scr` 삭제 방지 가드 및 `System32` 동시 정리, `refreshSystemSettings`/`initLoad` 병렬 스캔 및 스튜디오·커스텀·basename 매칭 일원화를 적용했습니다.
+- **스튜디오 UI·렌더러 안정화 (`src/components/ScrMakerModal.tsx`, `src/utils/clockRenderer.ts`, `src/utils/scrGenerator.ts`)**: 모달 `Escape`/배경 클릭 시 창 크기(`600×800`) 복원 일관화, 정규화 중복 파일명 검사, GDI+/Canvas 둥근 사각형 및 Matrix 0 나눗셈 가드, C# `CultureInfo.InvariantCulture`·중복 P/Invoke 제거·`/p <HWND>` 5종 시계 축소 미리보기 보정, 한/영 라벨 정비를 완료하고 전체 문서를 `v1.4.23`으로 동기화했습니다.
+
+---
+
+## 📌 v1.4.22 (2026-12-14)
+
+### ☑️ 레트로 플립 카드 3D 카드 넘기기 애니메이션 체크 옵션 & 파일 속성(자세히) 저작권/게시자 통일
+- **3D 카드 넘기기 애니메이션 선택 (`src/components/ScrMakerModal.tsx`, `src/utils/clockRenderer.ts`, `src/utils/scrGenerator.ts`)**: 레트로 플립 카드(`flip_card`) 시계 테마에서 **3D 카드 넘기기 애니메이션** 체크박스로 3D 분할 플립 동작(시·분·초) 또는 정적 표시를 선택할 수 있으며, 스튜디오 미리보기·HTML5·네이티브 C# `.scr`/`.exe` 빌드에 모두 동일하게 반영됩니다.
+- **파일 속성(자세히) 저작권 및 게시자 `AhBiYout` 통일 (`src/types/screensaverMaker.ts`, `src-tauri/tauri.conf.json`, `installer/screensavergenerator-setup.iss`)**: Windows 파일 속성(자세히)의 **저작권** 및 **게시자/회사** 메타데이터를 모두 `AhBiYout`으로 통일했습니다.
+
+---
+
+## 📌 v1.4.21 (2026-12-13)
+
+### 🔄 레트로 플립 카드 시계 디자인 3D 카드 넘기기 애니메이션 추가
+- **레트로 플립 카드 넘기기 동작 (`src/utils/clockRenderer.ts`)**: 레트로 플립 카드(`flip_card`) 테마 선택 시 시간이 흐를 때 실제 기계식 플립 시계처럼 상단 카드가 3D 회전하며 아래로 넘겨지는 카드 넘기기 애니메이션을 적용했습니다.
+
+---
+
+## 📌 v1.4.20 (2026-12-13)
+
+### 🛡️ 커스텀 화면 보호기 제거 기능 강화 및 기본 윈도우 화면 보호기 보호 가드
+- **기본 시스템 화면 보호기 보호 (`src/hooks/useScreensaver.ts`)**: 사용자가 추가한 커스텀 화면 보호기는 목록과 폴더에서 안전하게 제거할 수 있으며, 기본 Windows 시스템 화면 보호기(`scrnsave.scr`, `ssText3d.scr`, `bubbles.scr`, `mystify.scr`, `ribbons.scr`, `photoscreensaver.scr`, `aurora.scr`)는 제거되지 않도록 보호 가드를 적용했습니다.
+
+---
+
+## 📌 v1.4.19 (2026-12-13)
+
+### 🎨 스튜디오 카드별 개별 출력파일명, 중복 사용 방지 및 닫기 시 메인창 크기 복원
+- **개별 출력파일명·중복 차단·창 크기 복원 (`src/types/screensaverMaker.ts`, `src/components/ScrMakerModal.tsx`)**: 템플릿 카드별 개별 출력 파일명(`templateOutputNames`)을 유지하고 중복 파일명 빌드/등록을 차단하며, 제작 스튜디오 모달 닫기 시 Tauri 메인 창 크기(`600x800`)를 원래대로 복원하도록 수정했습니다.
+
+---
+
 ## 📌 v1.4.18 (2026-12-13)
 
 ### 🔧 스튜디오 `.scr` 목록 등록·제거·미리보기 & `.bat` CP949/구문 오류 수정

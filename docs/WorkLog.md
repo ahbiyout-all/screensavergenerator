@@ -5,6 +5,46 @@
 > **소속회사**: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr)) | **공식 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)  
 > **GitHub 저장소**: [https://github.com/AhBiYout-all](https://github.com/AhBiYout-all) ([screensavergenerator](https://github.com/AhBiYout-all/screensavergenerator))
 
+## 📅 2026-12-14: v1.4.23 자아성찰(Self-Reflection & Deep Audit) 심층 감사 및 오류 수정
+
+### 1. 작업 개요
+- **Rust 백엔드 안정화 (`src-tauri/src/lib.rs`)**:
+  - `query_desktop_reg` 키 조회를 토큰 경계 엄격 비교(`parts[0].eq_ignore_ascii_case(value)`)로 교정했습니다.
+  - `remove_studio_scr_file`에 기본 Windows 시스템 `.scr` 7종 보호 가드 및 스튜디오 `.scr` 제거 시 `%WINDIR%\System32\` 동기화 정리 로직을 반영했습니다.
+- **프론트엔드 훅 & 모달 수정 (`src/hooks/useScreensaver.ts`, `src/components/ScrMakerModal.tsx`)**:
+  - `refreshSystemSettings`가 `fetchSystemSettings()`와 `scanScreensaversBridge()`를 병렬 수행하고 `studio` > `extra` > `scanned` 우선순위로 활성 `.scr`을 매칭하도록 일원화했습니다.
+  - `ScrMakerModal`의 `Escape` 키 및 배경 클릭 닫기 시에도 Tauri 메인 창 크기(`600×800`) 복원이 동작하도록 통합하고, 정규화(`[^a-z0-9_]`) 기준 중복 파일명 검사, `image_showcase` 바운스 경계 클램핑 및 잔여 미번역 라벨 다국어화를 적용했습니다.
+- **렌더러 & C# 생성기 정밀 점검 (`src/utils/clockRenderer.ts`, `src/utils/scrGenerator.ts`)**:
+  - `clockRenderer.ts` `drawRoundedRect` 및 C# `CreateRoundRectPath`/HTML5 `drawRoundRect` 경계 가드, C# `matrix` `Math.Max(1, charSize)` 0 나눗셈 방지, `CultureInfo.InvariantCulture` 적용, 미사용 중복 P/Invoke 제거, `/p <HWND>` 미니 미리보기 5종 시계 비례 축소 스케일링을 반영했습니다.
+- **스크립트 정리 · 버전 · 문서 일괄 동기화 (`v1.4.23`)**:
+  - `package.json` 및 `scripts/ensure-crlf.js`의 삭제된 푸시 스크립트 참조를 정리하고, `package-lock.json`, `src/version.ts`, `tauri.conf.json`, `Cargo.toml`, `screensavergenerator-setup.iss`, `scripts/*` 및 `docs/*`를 `v1.4.23`으로 동기화했습니다.
+
+---
+
+## 📅 2026-12-14: v1.4.22 레트로 플립 카드 3D 넘기기 애니메이션 체크 옵션 & 전체 파이프라인 연동
+
+### 1. 작업 개요
+- **체크박스 옵션 및 상태 추가 (`src/types/screensaverMaker.ts`, `src/i18n.ts`, `src/components/ScrMakerModal.tsx`)**:
+  - `ScrMakerConfig`에 `clockFlipAnimation: boolean`(기본값 `true`)을 추가하고, `flip_card` 디자인 선택 시 한/영 다국어 체크박스(`3D 카드 넘기기 애니메이션` / `3D Card Flip Animation`)로 켜고 끌 수 있도록 구현했습니다.
+- **실시간 캔버스 · HTML5 · C# 네이티브 렌더러 정밀 구현 (`src/utils/clockRenderer.ts`, `src/utils/scrGenerator.ts`)**:
+  - `clockRenderer.ts`의 전역 `(window as any)` 추적 상태를 타입 안전 모듈 `flipState`로 교체하고, 상/하단 클리핑을 분리해 3D 분할 플립 중 하단 숫자가 뒤집히지 않도록 교정했습니다.
+  - `scrGenerator.ts`의 HTML5 내보내기 및 `.NET 4.0+` 호환 C# WinForms(`GraphicsState`, `SetClip`, `TranslateTransform`, `ScaleTransform`)에 동일한 `flipAnimEnabled` 토글과 3D 플립 렌더링을 반영했습니다.
+- **파일 속성(자세히) 저작권 및 게시자 `AhBiYout` 통일 (`src/types/screensaverMaker.ts`, `src/utils/scrGenerator.ts`, `src/i18n.ts`, `src-tauri/tauri.conf.json`, `installer/screensavergenerator-setup.iss`)**:
+  - Windows 탐색기 `[속성 → 자세히]` 및 Tauri 앱/Inno Setup/스튜디오 `.scr`·`.exe`의 `저작권`과 `게시자(회사)` 필드를 모두 `AhBiYout`으로 통일하고, 인스톨러 기존 경로 레지스트리 조회 시 이전 게시자 키 폴백을 함께 유지했습니다.
+- **버전 관리 및 문서 동기화 (`v1.4.22`)**:
+  - `package.json`, `package-lock.json`, `src/version.ts`, `tauri.conf.json`, `Cargo.toml`, `screensavergenerator-setup.iss`, `scripts/*` 및 `docs/` 전체 문서를 `v1.4.22`로 일괄 동기화했습니다.
+
+---
+
+## 📅 2026-12-13: v1.4.19 ~ v1.4.21 스튜디오 파일명·창 크기 복원, 기본 `.scr` 보호 및 플립 카드 모션
+
+### 1. 작업 개요
+- **v1.4.19 (`ScrMakerModal.tsx`, `screensaverMaker.ts`)**: 템플릿 카드별 개별 출력 파일명(`templateOutputNames`), 중복 출력 파일명 검증·차단, 스튜디오 모달 종료 시 Tauri 메인 창 크기(`600x800`, `unmaximize`) 복원을 구현했습니다.
+- **v1.4.20 (`useScreensaver.ts`)**: 커스텀 화면 보호기 제거 시 기본 Windows 시스템 `.scr`(`scrnsave.scr`, `ssText3d.scr` 등) 삭제를 원천 차단하는 보호 가드를 추가했습니다.
+- **v1.4.21 (`clockRenderer.ts`)**: 레트로 플립 카드 시계 테마에 시간 변경 시 3D 카드 넘기기 애니메이션을 도입했습니다.
+
+---
+
 ## 📅 2026-12-13: v1.4.18 심층 감사 — 스튜디오 목록 등록·제거·미리보기 및 `.bat` 실행 오류 수정
 
 ### 1. 작업 개요

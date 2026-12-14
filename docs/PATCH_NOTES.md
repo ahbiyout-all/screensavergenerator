@@ -7,6 +7,47 @@
 
 ---
 
+## 📌 v1.4.23 (2026-12-14)
+
+### 🔍 자아성찰(Self-Reflection & Deep Audit) 심층 점검, 오류 수정 및 문서·버전 동기화
+- **Rust 백엔드 레지스트리 파싱 및 커스텀 `.scr` 보호/정리 보강 (`src-tauri/src/lib.rs`)**:
+  - `query_desktop_reg`가 단순 부분 문자열 일치(`line.contains(value)`) 대신 토큰 경계(`parts[0].eq_ignore_ascii_case(value)`)로 키 이름을 엄격히 비교하도록 교정해 오탐 위험을 제거했습니다.
+  - `remove_studio_scr_file`에 백엔드 기본 Windows 시스템 화면 보호기(`scrnsave.scr`, `sstext3d.scr`, `bubbles.scr`, `mystify.scr`, `ribbons.scr`, `photoscreensaver.scr`, `aurora.scr`) 삭제 차단 가드를 추가하고, 스튜디오 제작 `.scr` 제거 시 `%WINDIR%\System32\` 내 동일 파일도 함께 정리되도록 보강했습니다.
+- **프론트엔드 상태 동기화 및 경로 매칭 보완 (`src/hooks/useScreensaver.ts`)**:
+  - `refreshSystemSettings`가 `fetchSystemSettings()`와 `scanScreensaversBridge()`를 병렬 실행하고 최신 스캔 목록으로 활성 화면 보호기를 매칭하도록 수정해 스튜디오 `.scr` 추가/제거 직후 선택 상태가 `custom`으로 어긋나는 문제를 해결했습니다.
+  - `initLoad`와 `refreshSystemSettings` 모두 `matchedScanned (studio)` > `matchedExtra` > `matchedScanned` 우선순위로 통일하고, `generateScript`·`autoFixEnableScreensaver`·`applyPreset`의 화면 보호기 판별을 파일명(basename) 및 전체 경로 기반 정규화 매칭으로 개선했습니다.
+- **스튜디오 UI 닫기·중복 검증·다국어·캔버스 경계 보정 (`src/components/ScrMakerModal.tsx`, `src/utils/clockRenderer.ts`)**:
+  - `ScrMakerModal`에서 `Escape` 키(전체화면 미리보기 미실행 시) 및 모달 배경 클릭 닫기 시에도 Tauri 메인 창 크기 복원(`unmaximize` + `600×800`) 핸들러가 일관되게 동작하도록 통합했습니다.
+  - `checkIsDuplicateFilename`이 특수문자 제거 정규화 파일명(`[^a-z0-9_]`) 기준으로도 중복을 감지하도록 보강해 파일명 충돌을 차단했습니다.
+  - `image_showcase` 바운스 경계 클램핑 및 `clockRenderer.ts` `drawRoundedRect`의 `w <= 0 || h <= 0`·음수 반경 방어 가드를 추가하고, 스튜디오 내 미번역 영문 라벨을 한/영 다국어로 정리했습니다.
+- **C# `.scr`/`.exe` & HTML5 생성 엔진 안정화 (`src/utils/scrGenerator.ts`)**:
+  - C# `Program` 클래스의 미사용 중복 P/Invoke 선언(`SetParent`, `SetWindowLong`, `GetWindowLong`, `GetClientRect`)을 제거하고 `using System.Globalization;` + `CultureInfo.InvariantCulture`를 적용해 비영문/특수 로케일에서도 날짜·숫자 포맷이 일정하게 출력되도록 교정했습니다.
+  - C# `CreateRoundRectPath` 및 HTML5 `drawRoundRect`에 0 이하 크기 가드, `matrix` 템플릿 `Math.Max(1, charSize)` 0 나눗셈 방어, 그리고 Windows 제어판 `/p <HWND>` 미니 모니터 미리보기(`isPreviewMode`) 시 5종 시계 테마 전체가 잘림 없이 비례 축소 렌더링되도록 보완했습니다.
+- **빌드·스크립트·버전·문서 일괄 동기화 (`package.json`, `scripts/*`, `docs/*`)**:
+  - `package.json` 및 `scripts/ensure-crlf.js`에서 삭제된 구 푸시 스크립트 참조를 정리하고, `copy-release.js`·`generate-bat.js` 폴백 버전 및 전체 `docs/` 문서를 `v1.4.23`으로 동기화했습니다.
+
+---
+
+## 📌 v1.4.22 (2026-12-14)
+
+### ☑️ 레트로 플립 카드 3D 카드 넘기기 애니메이션 체크 옵션 추가
+- **3D 카드 넘기기 애니메이션 선택 옵션 (`src/types/screensaverMaker.ts`, `src/components/ScrMakerModal.tsx`, `src/i18n.ts`)**:
+  - 시계 스튜디오에서 `레트로 플립 카드(flip_card)` 테마 선택 시 **3D 카드 넘기기 애니메이션(`clockFlipAnimation`, 기본값 ON)** 체크박스를 통해 동적 플립 모션과 정적 카드 표시 중 원하는 방식을 선택할 수 있습니다.
+- **미리보기 · HTML5 · 네이티브 C# `.scr`/`.exe` 전체 연동 (`src/utils/clockRenderer.ts`, `src/utils/scrGenerator.ts`)**:
+  - 스튜디오 실시간 캔버스 미리보기뿐만 아니라 HTML5 내보내기 및 `csc.exe`로 컴파일되는 C# WinForms `.scr` / `*_OneClick.exe`에서도 체크 옵션에 따라 시·분·초 3D 분할 플립(상단 접힘 + 하단 펼침) 또는 정적 카드 렌더링이 동일하게 동작하도록 구현했습니다.
+- **파일 속성(자세히) 저작권 및 게시자 `AhBiYout` 통일 (`src/types/screensaverMaker.ts`, `src/utils/scrGenerator.ts`, `src-tauri/tauri.conf.json`, `installer/screensavergenerator-setup.iss`)**:
+  - Windows 탐색기 `[속성 → 자세히]` 및 앱/인스톨러/생성 `.scr`·`.exe` 메타데이터의 **저작권 (`LegalCopyright` / `AssemblyCopyright`)**과 **게시자 / 회사 (`Publisher` / `AssemblyCompany`)**를 모두 **`AhBiYout`**으로 일괄 통일했습니다.
+
+---
+
+## 📌 v1.4.21 (2026-12-13)
+
+### 🔄 레트로 플립 카드 시계 디자인 3D 카드 넘기기 애니메이션 추가
+- **레트로 플립 카드 넘기기 동작 (`src/utils/clockRenderer.ts`)**:
+  - 레트로 플립 카드(`flip_card`) 테마 선택 시 시간이 흐를 때(초/분 변경 시) 실제 기계식 플립 시계처럼 상단 카드가 3D 회전하며 아래로 자연스럽게 넘겨지는 실감 나는 카드 넘기기 애니메이션 효과를 적용했습니다.
+
+---
+
 ## 📌 v1.4.20 (2026-12-13)
 
 ### 🛡️ 커스텀 화면 보호기 제거 기능 강화 및 기본 윈도우 화면 보호기 보호 가드

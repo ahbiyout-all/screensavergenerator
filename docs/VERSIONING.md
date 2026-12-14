@@ -68,6 +68,6 @@
 3. Web 빌드(`npm run build`) 및 바이너리 컴파일 수행
 4. Inno Setup 6 컴파일러(`iscc.exe`)가 `installer/screensavergenerator-setup.iss`를 컴파일:
    - `release/화면보호기설정_Installer_v${APP_VERSION}.exe` (공식 폴더 풀림 개별파일 설치 인스톨러 생성)
-5. 로컬 GitHub 푸시 스크립트(`push.bat` 등 — `.gitignore`에 의해 원격 저장소 업로드에서는 자동 제외) 실행 시:
-   - 비핵심 파일 인덱스 자동 정리, 개인 이메일 차단(`AhBiYout-all@users.noreply.github.com`), Git Commit & Git Tag (`v${APP_VERSION}`) 발행 및 GitHub (`https://github.com/AhBiYout-all/screensavergenerator`) 푸시
+5. GitHub 변경 사항 반영 및 릴리스 발행 시:
+   - `npm run version:sync`로 버전 파일 일괄 동기화 후 Git Commit & Git Tag (`v${APP_VERSION}`)를 원격 GitHub (`https://github.com/AhBiYout-all/screensavergenerator`)에 푸시
    - GitHub Actions (`.github/workflows/release.yml`, Node.js 22 LTS · Windows 전용)가 동작하여 GitHub Release에 공식 Windows 인스톨러 파일(`*_Installer_*.exe`)만 단독 첨부 배포.

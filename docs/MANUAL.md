@@ -5,7 +5,7 @@
 > **GitHub 저장소**: [https://github.com/AhBiYout-all](https://github.com/AhBiYout-all) ([screensavergenerator](https://github.com/AhBiYout-all/screensavergenerator))  
 > **공식 구글 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/) | **소속회사**: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr))
 
-이 문서는 **Windows 화면 보호기 설정 관리자(v1.4.18)** 애플리케이션의 세부 기능과 사용 방법에 대한 종합 안내서입니다.
+이 문서는 **Windows 화면 보호기 설정 관리자(v1.4.23)** 애플리케이션의 세부 기능과 사용 방법에 대한 종합 안내서입니다.
 
 ---
 
@@ -16,7 +16,7 @@
 ### 주요 화면 요소
 1. **상단 네비게이션 헤더**
    - **[✨ .scr 제작] 버튼**: 커스텀 `.scr` 및 원클릭 `.exe` 제작 스튜디오 모달을 오픈합니다.
-   - **버전 배지 (`v1.4.18`)**: 클릭 시 GitHub Releases 실시간 업데이트 확인 팝업을 호출합니다.
+   - **버전 배지 (`v1.4.23`)**: 클릭 시 GitHub Releases 실시간 업데이트 확인 팝업을 호출합니다.
    - **언어 토글 (`KO / EN`)**: 한국어와 영어 모드를 원클릭으로 실시간 전환합니다.
 
 2. **상단 정보 바 (현재 윈도우 설정 요약)**
@@ -63,7 +63,7 @@
 
 ### 2.3 시스템 `.scr` 스캔, 커스텀 `.scr` 등록·제거 및 미리보기
 1. 드롭다운에서 Windows `System32` / `SysWOW64` / 스튜디오(`%LOCALAPPDATA%\AhBiYout\Screensavers`)에서 자동 스캔된 `.scr` 파일을 고르거나, **[사용자 지정 (.scr 파일)]**을 선택해 로컬 `.scr` 절대 경로를 지정한 뒤 **[목록 추가]** 버튼으로 등록할 수 있습니다.
-2. 드롭다운 아래에 표시되는 등록된 커스텀 `.scr` 칩을 클릭해 즉시 선택하거나, `×` 버튼으로 목록 및 스튜디오 폴더의 `.scr` 파일을 바로 제거할 수 있습니다.
+2. 드롭다운 아래에 표시되는 등록된 커스텀 `.scr` 칩을 클릭해 즉시 선택하거나, `×` 버튼으로 목록 및 스튜디오 폴더의 `.scr` 파일을 바로 제거할 수 있습니다. (`scrnsave.scr`, `ssText3d.scr` 등 기본 Windows 시스템 화면 보호기는 보호 가드로 삭제되지 않습니다.)
 3. 옆의 **[미리보기 테스트]** 버튼을 누르면 데스크톱에서는 스튜디오/시스템 경로를 탐색해 실제 `.scr /s`가 즉시 실행되고, 웹 환경에서는 전체화면 HTML5 캔버스 시뮬레이션이 실행됩니다.
 
 ### 2.4 `.bat` 배치 파일 생성 및 내보내기
@@ -81,8 +81,9 @@
 * **Matrix Digital Rain**: 네온 그린 디지털 코드 비 낙하 효과
 * **Mystic Starfield 3D Warp**: 3차원 우주 별무리 워프 시뮬레이션
 * **Retro Bouncing DVD Logo**: 모서리를 튕겨 다니는 레트로 바운싱 로고
-* **Clock & Date Studio (시계 & 날짜 디자인 5종, v1.3.0)**:
+* **Clock & Date Studio (시계 & 날짜 디자인 5종, v1.4.22)**:
   - **레트로 플립 카드**, **아날로그 다이얼**, **원형 프로그레스 링**, **캘린더 에디토리얼**, **미니멀 모던** 중 원하는 시계·날짜 디자인을 선택할 수 있습니다.
+  - **레트로 플립 카드** 선택 시 **3D 카드 넘기기 애니메이션** 체크박스로 기계식 분할 플립 모션(시·분·초 회전) 또는 정적 카드 표시를 선택할 수 있으며, 실제 `.scr`/`.exe`/HTML5에 모두 동일 적용됩니다.
   - 4가지 날짜 표기 스타일(`2026년 12월 06일 일요일`, `2026-12-06 SUN`, `2026.12.06 (일)`, `DEC 06, 2026 · SUN`), 텍스트/포인트 듀얼 컬러 및 시계 크기를 자유롭게 설정할 수 있습니다.
 * **Neon Particle Mesh**: 상호 연결되는 네온 파티클 콘스텔레이션 네트워크
 * **Custom Image / Logo Showcase (v1.2.0 신규)**:
@@ -99,15 +100,16 @@
    - 무료 에디션에서는 워터마크 해제 및 문구·투명도 수정이 잠금(`Pro 예정`)되어 있으며, 보조 모니터 OLED 암전 모드 시 주 모니터에만 표시됩니다.
 2. **EXE 파일 속성 (자세히 탭) PE 메타데이터 & 출력 파일명 자동 연동 (v1.4.3)**:
    - 스튜디오 상단의 **출력 파일명**을 수정하면 EXE 파일 속성(자세히)의 **파일 설명 / 제목 (`AssemblyTitle`)** 항목이 즉시 동일하게 연동되어 반영됩니다.
-   - **자세한 설명, 회사/제작자, 제품 이름, 버전(`X.Y.Z.W`), 저작권, 상표** 항목은 `(주)청운정보시스템` · `https://www.cisnet.co.kr` · `AhBiYout` · `https://ahbiyoutvibe.blogspot.com/` · `https://github.com/AhBiYout-all` 기본값으로 자동 채움 및 잠금(`Pro 예정`) 처리되어 있으며, 스튜디오에서 펼쳐서 내용을 열람할 수 있습니다.
+   - **게시자 / 회사(`AhBiYout`), 저작권(`AhBiYout`)** 및 **자세한 설명, 제품 이름, 버전(`X.Y.Z.W`), 상표** 항목(`https://ahbiyoutvibe.blogspot.com/` · `https://github.com/AhBiYout-all`)은 기본값으로 자동 채움 및 잠금(`Pro 예정`) 처리되어 있으며, 스튜디오에서 펼쳐서 내용을 열람할 수 있습니다.
    - 빌드된 `.exe` 또는 `.scr` 파일을 우클릭 ➔ **[속성] ➔ [자세히]** 탭에서 메타데이터를 즉시 확인할 수 있습니다.
 
-### 3.4 앱 내 원클릭 EXE 빌드 & 적용 · .scr 직접 빌드 및 목록 등록 (v1.4.18)
+### 3.4 앱 내 원클릭 EXE 빌드 & 적용 · .scr 직접 빌드 및 목록 등록 (v1.4.23)
 1. **원클릭 EXE 빌드 & 적용 (Windows 데스크톱 앱 전용)**:
    - 하단의 **[원클릭 EXE 빌드 & 적용]** 버튼을 누르면 PE 메타데이터와 워터마크가 반영된 `*_OneClick.exe`를 컴파일하고, 즉시 `%LOCALAPPDATA%\AhBiYout\Screensavers\*.scr` 설치(관리자 권한 실행 시 Windows 제어판 `Desk.cpl` 표시용 `System32` 동시 복사) 및 Windows 화면 보호기 활성화를 한 번에 완료합니다.
    - 생성된 `*_OneClick.exe` 파일을 다른 PC로 복사해 더블클릭해도 동일한 자동 설치·즉시 적용이 실행됩니다.
 2. **현재 화면 보호기 목록에 원클릭 추가 (`install_studio_scr_to_manager`) & 직접 .scr 빌드**:
-   - 스튜디오 상단/하단의 **[현재 화면 보호기 목록에 추가]** 클릭 시 `%LOCALAPPDATA%\AhBiYout\Screensavers\<이름>.scr`에 즉시 컴파일·저장하고 메인 목록과 제어판(`System32`, 관리자 권한 시)에 자동 등록합니다. 별도 저장 경로를 지정하려면 **[앱 내 즉시 .scr 빌드]**를 사용하세요. (웹 브라우저 모드에서는 전체화면 시연만 제공하며 실제 빌드는 데스크톱 앱에서 수행합니다.)
+   - 각 템플릿 카드별로 개별 출력 파일명이 유지되며, 정규화 파일명을 포함해 기존 목록과 중복되는 출력 파일명은 경고 후 차단됩니다.
+   - 스튜디오 상단/하단의 **[현재 화면 보호기 목록에 추가]** 클릭 시 `%LOCALAPPDATA%\AhBiYout\Screensavers\<이름>.scr`에 즉시 컴파일·저장하고 메인 목록과 제어판(`System32`, 관리자 권한 시)에 자동 등록합니다. 별도 저장 경로를 지정하려면 **[앱 내 즉시 .scr 빌드]**를 사용하며, 닫기 버튼·`ESC` 키·배경 클릭으로 스튜디오를 닫으면 메인 창 크기가 원래대로(`600×800`) 자동 복원됩니다.
 
 ---
 
@@ -146,17 +148,17 @@ Windows 11에서 `desk.cpl` 폐지 및 `rundll32 user32.dll` 스택 오염 오�
 
 ## 7. 📦 공식 설치 프로그램 (Inno Setup Installer) & 무인 배포 가이드
 
-본 프로그램은 Inno Setup 6 기반의 **폴더 풀림(Unpacked Multi-File) 개별파일 표준 인스톨러**(`화면보호기설정_Installer_v1.4.18.exe`)로 배포됩니다.
+본 프로그램은 Inno Setup 6 기반의 **폴더 풀림(Unpacked Multi-File) 개별파일 표준 인스톨러**(`화면보호기설정_Installer_v1.4.23.exe`)로 배포됩니다.
 
 1. **Unpacked Multi-File 개별 파일 설치**: 실행 파일과 핵심 네이티브 리소스만 깔끔하게 배치 (불필요한 문서 및 단독 포터블 제외).
 2. **이전 버전 감지 및 지능형 업그레이드**: 기존 설치본 감지 시 `기존 버전 제거 후 새로 설치(권장)` / `덮어쓰기` / `취소` 선택 제공.
 3. **무인 설치(Silent Install) 스위치 지원**:
    ```cmd
-   화면보호기설정_Installer_v1.4.18.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+   화면보호기설정_Installer_v1.4.23.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
    ```
 4. **[배포/설치 단계] 시스템 방화벽 규칙 사전 조용히 등록 (`netsh advfirewall`)**:
    - 기본 앱 이름: `화면보호기설정` (Inbound & Outbound)
-   - 버전 포함 앱 이름: `화면보호기설정 v1.4.18` (Inbound & Outbound)
+   - 버전 포함 앱 이름: `화면보호기설정 v1.4.23` (Inbound & Outbound)
    - 제어판 언인스톨 시 등록된 방화벽 규칙 자동 정리.
 
 ---

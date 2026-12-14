@@ -150,6 +150,7 @@ export const WebScreensaverPreview: React.FC<WebScreensaverPreviewProps> = ({
           accentColor: '#38BDF8',
           fontSize: 64,
           customMessage: 'CISNET · AhBiYout Studio',
+          flipAnimation: true,
         });
       } else {
         // Mystify or custom fallback

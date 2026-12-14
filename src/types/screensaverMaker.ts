@@ -59,6 +59,7 @@ export interface ScrMakerConfig {
   clockAccentColor: string;
   clockFontSize: number;
   clockCustomMessage: string;
+  clockFlipAnimation: boolean;
 
   // Neon Waves
   waveColor1: string;
@@ -115,10 +116,10 @@ export const DEFAULT_WATERMARK = {
 export const DEFAULT_PE_METADATA = {
   peTitle: 'MyScreensaver',
   peDescription: `개발자: ${DEVELOPER_NAME} | 공식 블로그: ${BLOG_URL} | GitHub: ${GITHUB_PROFILE_URL}`,
-  peCompany: `${COMPANY_NAME} (${COMPANY_URL})`,
+  peCompany: DEVELOPER_NAME,
   peProduct: 'Screensaver Generator Studio',
   peVersion: `${APP_VERSION}.0`,
-  peCopyright: COPYRIGHT_TEXT,
+  peCopyright: DEVELOPER_NAME,
   peTrademark: `${GITHUB_PROFILE_URL} · ${BLOG_URL}`,
 };
 
@@ -159,6 +160,7 @@ export const DEFAULT_SCR_CONFIG: ScrMakerConfig = {
   clockAccentColor: '#38BDF8',
   clockFontSize: 64,
   clockCustomMessage: 'Have a productive day!',
+  clockFlipAnimation: true,
 
   waveColor1: '#8B5CF6',
   waveColor2: '#EC4899',

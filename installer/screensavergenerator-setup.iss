@@ -11,8 +11,8 @@
 
 #define MyAppName "화면보호기설정"
 #define MyAppEnglishName "Screensaver Setup Manager"
-#define MyAppVersion "1.4.20"
-#define MyAppPublisher "(주)청운정보시스템 (AhBiYout)"
+#define MyAppVersion "1.4.23"
+#define MyAppPublisher "AhBiYout"
 #define MyAppPublisherURL "https://www.cisnet.co.kr"
 #define MyAppSupportURL "https://ahbiyoutvibe.blogspot.com/"
 #define MyAppUpdatesURL "https://github.com/AhBiYout-all/screensavergenerator/releases"
@@ -33,11 +33,11 @@ AppUpdatesURL={#MyAppUpdatesURL}
 ; EXE 파일 속성(자세히) 메타데이터
 VersionInfoVersion={#MyAppVersion}.0
 VersionInfoTextVersion={#MyAppVersion}
-VersionInfoCompany=(주)청운정보시스템 (https://www.cisnet.co.kr)
+VersionInfoCompany=AhBiYout
 VersionInfoDescription=Windows 화면 보호기 설정 관리자 (개발자: AhBiYout | 블로그: https://ahbiyoutvibe.blogspot.com/ | GitHub: https://github.com/AhBiYout-all)
 VersionInfoProductName={#MyAppName}
 VersionInfoProductVersion={#MyAppVersion}
-VersionInfoCopyright=Copyright © 2026 AhBiYout All rights reserved.
+VersionInfoCopyright=AhBiYout
 
 ; 설치 대상 디렉토리 (표준 프로그램 폴더 개별 풀림 Multi-File 설치)
 DefaultDirName={autopf}\{#MyAppName}
@@ -155,6 +155,20 @@ begin
   Result := '';
   sRegSubkey := 'Software\{#MyAppPublisher}\{#MyAppName}';
 
+  if RegQueryStringValue(HKCU, sRegSubkey, 'InstallPath', sInstallPath) and (sInstallPath <> '') then
+  begin
+    Result := sInstallPath;
+    Exit;
+  end;
+
+  if RegQueryStringValue(HKLM, sRegSubkey, 'InstallPath', sInstallPath) and (sInstallPath <> '') then
+  begin
+    Result := sInstallPath;
+    Exit;
+  end;
+
+  // Legacy publisher key fallback
+  sRegSubkey := 'Software\(주)청운정보시스템 (AhBiYout)\{#MyAppName}';
   if RegQueryStringValue(HKCU, sRegSubkey, 'InstallPath', sInstallPath) and (sInstallPath <> '') then
   begin
     Result := sInstallPath;

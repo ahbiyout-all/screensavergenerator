@@ -8,7 +8,7 @@ Windows 환경에서 화면 보호기(Screensaver) 설정을 한눈에 확인하
 
 ---
 
-## 🌟 주요 기능 (Key Features · v1.4.18)
+## 🌟 주요 기능 (Key Features · v1.4.23)
 
 1. **컴팩트 `600px` 3-탭 레이아웃 & 실시간 레지스트리 동기화**
    - `설정 & 프리셋` · `진단 & 전원` · `배치 스크립트` 3-탭 구조로 화면을 깔끔하게 구성했습니다.
@@ -23,7 +23,7 @@ Windows 환경에서 화면 보호기(Screensaver) 설정을 한눈에 확인하
 
 3. **⚡ 원클릭 프로필 프리셋 & 시스템 `.scr` 자동 스캔**
    - **상황별 프로필 프리셋**: 기본 4종(`보안 업무 모드`, `OLED 번인 방지`, `발표 / 시연 모드`, `내PC지킴이`) 원클릭 적용 및 `localStorage` 영속 사용자 정의 프리셋 저장/삭제 지원.
-   - **시스템 `.scr` 자동 스캔 & 스튜디오 목록 등록/제거**: `C:\Windows\System32`, `SysWOW64` 및 `%LOCALAPPDATA%\AhBiYout\Screensavers`를 자동 스캔하고, 스튜디오 제작 `.scr`의 원클릭 빌드·목록 등록·제거 및 Tauri 네이티브 파일 선택기(`rfd`)를 지원합니다.
+   - **시스템 `.scr` 자동 스캔 & 스튜디오 목록 등록/제거 (기본 Windows `.scr` 보호)**: `C:\Windows\System32`, `SysWOW64` 및 `%LOCALAPPDATA%\AhBiYout\Screensavers`를 자동 스캔하고, 스튜디오 제작 `.scr`의 원클릭 빌드·목록 등록·커스텀 파일 안전 제거(`scrnsave.scr`/`ssText3d.scr` 등 기본 Windows `.scr` 삭제 방지 가드 적용) 및 Tauri 네이티브 파일 선택기(`rfd`)를 지원합니다.
    - **1분 단위 대기 시간 세분화**: `0분(즉시), 1, 2, 3, 5, 10, 15, 20, 30, 45, 60분` 선택 및 로그온 암호 보호 설정, 실시간 미리보기 테스트.
 
 4. **💎 순수 창작 Win32 네이티브 DLL (`ScreensaverCore.dll`) 탑재**
@@ -32,15 +32,16 @@ Windows 환경에서 화면 보호기(Screensaver) 설정을 한눈에 확인하
    - `rundll32.exe` 호환 100% 스택 안전 `CALLBACK` 엔트리포인트 및 `LOAD_LIBRARY_SEARCH_SYSTEM32` 기반 CWE-427 하이재킹 방어 (`docs/DLL_SPECIFICATION.md` 완비).
 
 5. **🎨 Windows 화면 보호기(.scr) 만들기 스튜디오 & 원클릭 EXE 빌드 (v1.4.5)**
-   - **6대 60FPS 애니메이션 프리셋**:
+   - **6대 60FPS 애니메이션 프리셋 & 카드별 개별 출력명 관리**:
      1. 매트릭스 디지털 레인 (Matrix Digital Rain)
      2. 미스틱 스타 필드 3D 워프 (Mystic Starfield 3D Warp)
      3. 레트로 DVD 바운싱 로고 (Retro Bouncing DVD Logo)
-     4. **시계 & 날짜 스튜디오 (`Clock & Date`, v1.3.0 고도화)**: **5대 디자인 테마**(레트로 플립 카드, 아날로그 다이얼, 원형 프로그레스 링, 캘린더 에디토리얼, 미니멀 모던), **4종 날짜 포맷**, 글자/포인트 듀얼 컬러 및 크기 슬라이더(`36~104px`) 지원
+     4. **시계 & 날짜 스튜디오 (`Clock & Date`, v1.4.22 고도화)**: **5대 디자인 테마**(레트로 플립 카드 — **3D 카드 넘기기 애니메이션 체크 옵션** 지원, 아날로그 다이얼, 원형 프로그레스 링, 캘린더 에디토리얼, 미니멀 모던), **4종 날짜 포맷**, 글자/포인트 듀얼 컬러 및 크기 슬라이더(`36~104px`) 지원
      5. 네온 파티클 콘스텔레이션 (Neon Particle Mesh)
      6. **커스텀 이미지 / 로고 쇼케이스 (`image_showcase`, v1.2.0 신규)**: PNG, JPG, WEBP, SVG 이미지를 자동 리사이즈 후 Base64로 C# `MemoryStream`에 내장하여 외부 파일 의존성 없는 단일 `.scr` 생성 (`Float`, `Bounce`, `Pulse` 모션)
+    - **카드별 출력 파일명 기억 · 중복 차단 · 창 크기 자동 복원 (v1.4.23 보강)**: 템플릿 카드별 개별 출력 파일명 유지, 정규화 파일명 포함 중복 등록 차단, 제작 스튜디오 닫기(`버튼`/`ESC`/`배경 클릭`) 시 메인 창(`600×800`) 크기 자동 복원을 지원하며 `/p` 미리보기 시계 스케일링·로케일 안정성을 확보했습니다.
    - **원클릭 EXE 빌드 & 즉시 적용 (`*_OneClick.exe`, Windows 데스크톱 앱 전용)**: 클릭 한 번으로 독립 실행 `.exe` 패키지를 컴파일해 `%LOCALAPPDATA%\AhBiYout\Screensavers\`에 설치하고 Windows 기본 화면 보호기로 즉시 활성화합니다 (`*_OneClick.exe` 단독 실행 지원).
-   - **우측 하단 반투명 워터마크 & Windows 파일 속성 → 자세히(PE 메타데이터) (v1.4.3)**: 출력 파일명을 수정하면 EXE 파일 속성(자세히)의 **파일 설명 / 제목 (`AssemblyTitle`)**이 즉시 자동 연동되며, 워터마크(`https://ahbiyoutvibe.blogspot.com/`, `45%`)와 나머지 공식 메타데이터(`(주)청운정보시스템`, `AhBiYout`)는 `Pro 예정` 수정 잠금으로 고정 반영됩니다.
+   - **우측 하단 반투명 워터마크 & Windows 파일 속성 → 자세히(PE 메타데이터) (v1.4.22)**: 출력 파일명을 수정하면 EXE 파일 속성(자세히)의 **파일 설명 / 제목 (`AssemblyTitle`)**이 즉시 자동 연동되며, 워터마크(`https://ahbiyoutvibe.blogspot.com/`, `45%`)와 파일 속성(자세히)의 **저작권 · 게시자(`AhBiYout`)** 등 공식 메타데이터는 `Pro 예정` 수정 잠금으로 고정 반영됩니다.
    - **앱 전용 직접 컴파일 (v1.4.5 안정화)**: 외부 `.zip` 패키지, `C# Source` 및 `Guide` 탭을 제거해 Windows 데스크톱 앱 내부에서만 `.scr`/`.exe` 빌드 및 시스템 적용을 수행하며, C# GDI+ 리소스/`MemoryStream` 해제, 문자열 이스케이프(`escapeCs`), `(0, 0)` 마우스 좌표 기준점 및 `SPI_SETSCREENSAVETIMEOUT` 즉시 동기화까지 완전 검증되었습니다(웹 모드에서는 실시간 미리보기 및 HTML5 시연 지원).
 
 6. **🖥️ 다중 모니터 (듀얼/트리플/다중 디스플레이) 완벽 지원**
@@ -77,19 +78,19 @@ Windows 환경에서 화면 보호기(Screensaver) 설정을 한눈에 확인하
 - **소속**: [https://www.cisnet.co.kr](https://www.cisnet.co.kr)
 - **소속회사**: `(주)청운정보시스템`
 
-### 📌 깃허브 푸시 및 버전 태깅 자동화
-1. **클린 저장소 선별 푸시 (`.gitignore` 정비)**: 로컬 전용 푸시 스크립트(`push.bat`, `github-push.bat`, `scripts/github-push.*`, `scripts/github-sync.sh`), `.aistudio/`, `bun.lock`, 빌드 산출물 및 바이너리는 `.gitignore`에 의해 GitHub 저장소 업로드에서 자동 제외되며, 개인 이메일 노출 방지(`AhBiYout-all@users.noreply.github.com`), `scripts/sync-version.js` 일괄 동기화, Git commit 및 `v1.4.18` 태그 푸시가 자동 수행됩니다.
+### 📌 버전 동기화 및 릴리스 자동화
+1. **클린 저장소 관리 (`.gitignore` 정비)**: `.aistudio/`, `bun.lock`, 빌드 산출물 및 대용량 바이너리는 `.gitignore`에 의해 GitHub 저장소 업로드에서 자동 제외되며, `scripts/sync-version.js`를 통한 전체 설정·인스톨러·문서 `v1.4.23` 일괄 동기화와 GitHub Actions 기반 릴리스 파이프라인이 자동 수행됩니다.
 
 ### 🔄 실시간 자동 업데이트 시스템 (Auto Update Notification)
 - 앱 구동 시 GitHub Releases API를 비동기로 조회하여 새 버전 감지 시 **업데이트 알림 팝업창**을 자동 표시합니다.
-- 상단 헤더의 버전 배지(`v1.4.18`) 클릭으로 언제든지 수동 업데이트 확인이 가능합니다.
+- 상단 헤더의 버전 배지(`v1.4.23`) 클릭으로 언제든지 수동 업데이트 확인이 가능합니다.
 
 ### 🛡️ Inno Setup 개별 파일 설치 프로그램 및 사전 방화벽 등록
-- **폴더 풀림(Unpacked Multi-File) 개별 파일 설치**: 실행 파일과 핵심 네이티브 리소스만 깔끔하게 설치 (`화면보호기설정_Installer_v1.4.18.exe`).
+- **폴더 풀림(Unpacked Multi-File) 개별 파일 설치**: 실행 파일과 핵심 네이티브 리소스만 깔끔하게 설치 (`화면보호기설정_Installer_v1.4.23.exe`).
 - **기존 앱 인스톨 감지**: 구버전 감지 시 삭제/덮어쓰기 선택 안내 및 무인 설치(`/SILENT`, `/VERYSILENT`, `/SUPPRESSMSGBOXES`) 완벽 지원.
 - **사전 방화벽 규칙 조용히 자동 등록**:
   1. 기본 이름: `화면보호기설정` (Inbound & Outbound)
-  2. 버전 표기 이름: `화면보호기설정 v1.4.18` (Inbound & Outbound)
+  2. 버전 표기 이름: `화면보호기설정 v1.4.23` (Inbound & Outbound)
 - **Node.js 20 EOL 대응 Windows 전용 CI/CD**: GitHub Actions `.github/workflows/release.yml`에서 `node-version: 22` 환경을 적용하며(미지원 APK/iOS 제거), 릴리즈 자산에 공식 Windows 인스톨러 파일만 단독 첨부 배포.
 
 ---
@@ -101,7 +102,7 @@ Windows 환경에서 화면 보호기(Screensaver) 설정을 한눈에 확인하
 ├── .github/workflows/       # Node.js 22 LTS 기반 GitHub Releases 자동 빌드 워크플로
 ├── installer/               # Inno Setup 개별파일·방화벽·무인설치 스크립트
 ├── build.bat                # 사용자 입력 포트 지원 및 자동 빌드/패키징 배치 스크립트
-├── scripts/                 # sync-version.js, update-port.js, ensure-crlf.js, prepare-icon.js (로컬 push 스크립트는 .gitignore 제외)
+├── scripts/                 # sync-version.js, update-port.js, ensure-crlf.js, prepare-icon.js, copy-release.js, generate-bat.js
 ├── native/ScreensaverCore/  # 순수 창작 Win32 네이티브 DLL 소스 (C-ABI, .def, build_dll.bat)
 ├── docs/                    # 프로젝트 통합 문서 폴더
 │   ├── GITHUB_README.md     # GitHub 저장소용 공식 README 원고
@@ -145,7 +146,7 @@ npm run build:exe
 ```cmd
 build.bat
 ```
-> `build.bat` 실행 시 **포트 번호(기본값 3036)**를 입력받아 `tauri.conf.json`을 동기화한 뒤 `release/화면보호기설정_v1.4.18.exe` 및 `release/ScreensaverSetup_v1.4.18.exe`를 생성하며, Inno Setup 6 설치 시 `화면보호기설정_Installer_v1.4.18.exe`가 함께 생성됩니다.
+> `build.bat` 실행 시 **포트 번호(기본값 3036)**를 입력받아 `tauri.conf.json`을 동기화한 뒤 `release/화면보호기설정_v1.4.23.exe` 및 `release/ScreensaverSetup_v1.4.23.exe`를 생성하며, Inno Setup 6 설치 시 `화면보호기설정_Installer_v1.4.23.exe`가 함께 생성됩니다.
 
 ---
 
@@ -155,11 +156,11 @@ build.bat
 | :--- | :--- |
 | **파일 설명 (File description)** | 화면보호기설정 / 출력 파일명 자동 연동 (`MyScreensaver`) |
 | **유형 (Type)** | 응용 프로그램 (.exe) / 화면 보호기 (.scr) |
-| **파일 버전 (File version)** | 1.4.18.0 |
+| **파일 버전 (File version)** | 1.4.23.0 |
 | **제품 이름 (Product name)** | 화면보호기설정 / Screensaver Generator Studio |
-| **제품 버전 (Product version)** | 1.4.18.0 |
-| **저작권 (Copyright / LegalCopyright)** | Copyright © 2026 AhBiYout All rights reserved. |
-| **게시자 / 회사 (Publisher / Company)** | (주)청운정보시스템 (https://www.cisnet.co.kr) |
+| **제품 버전 (Product version)** | 1.4.23.0 |
+| **저작권 (Copyright / LegalCopyright)** | AhBiYout |
+| **게시자 / 회사 (Publisher / Company)** | AhBiYout |
 | **상표 (LegalTrademarks)** | https://github.com/AhBiYout-all · https://ahbiyoutvibe.blogspot.com/ |
 | **설명 (Comments / Description)** | 개발자: AhBiYout \| 공식 블로그: https://ahbiyoutvibe.blogspot.com/ \| GitHub: https://github.com/AhBiYout-all |
 | **원본 파일 이름 (Original filename)** | 화면보호기설정.exe / ScreensaverSetup.exe / *_OneClick.exe |

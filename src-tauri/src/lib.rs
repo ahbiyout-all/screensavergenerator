@@ -66,11 +66,9 @@ fn query_desktop_reg(key_path: &str, value: &str) -> Option<String> {
 
     let stdout = String::from_utf8_lossy(&output.stdout);
     for line in stdout.lines() {
-        if line.contains(value) {
-            let parts: Vec<&str> = line.split_whitespace().collect();
-            if parts.len() >= 3 {
-                return Some(parts[2..].join(" "));
-            }
+        let parts: Vec<&str> = line.split_whitespace().collect();
+        if parts.len() >= 3 && parts[0].eq_ignore_ascii_case(value) {
+            return Some(parts[2..].join(" "));
         }
     }
     None
@@ -860,11 +858,16 @@ fn remove_studio_scr_file(target_path: String) -> Result<bool, String> {
         use std::fs;
         use std::path::Path;
 
-        let local_app_data = env::var("LOCALAPPDATA").unwrap_or_default();
-        if local_app_data.is_empty() {
-            return Ok(false);
-        }
-        let studio_dir = Path::new(&local_app_data).join("AhBiYout").join("Screensavers");
+        const BUILTIN_SCR: &[&str] = &[
+            "scrnsave.scr",
+            "sstext3d.scr",
+            "bubbles.scr",
+            "mystify.scr",
+            "ribbons.scr",
+            "photoscreensaver.scr",
+            "aurora.scr",
+        ];
+
         let file_name = Path::new(&target_path)
             .file_name()
             .and_then(|n| n.to_str())
@@ -874,12 +877,42 @@ fn remove_studio_scr_file(target_path: String) -> Result<bool, String> {
             return Ok(false);
         }
 
-        let candidate = studio_dir.join(file_name);
-        if candidate.exists() && candidate.is_file() {
-            fs::remove_file(&candidate).map_err(|e| format!("스튜디오 .scr 삭제 실패: {}", e))?;
-            return Ok(true);
+        let lower_name = file_name.to_ascii_lowercase();
+        if BUILTIN_SCR.contains(&lower_name.as_str()) {
+            return Err("기본 Windows 화면 보호기는 제거할 수 없습니다.".to_string());
         }
-        Ok(false)
+
+        let mut removed_from_studio = false;
+        let target_lower = target_path.to_ascii_lowercase();
+        let mut is_studio_target = false;
+
+        let local_app_data = env::var("LOCALAPPDATA").unwrap_or_default();
+        if !local_app_data.is_empty() {
+            let studio_dir = Path::new(&local_app_data).join("AhBiYout").join("Screensavers");
+            let studio_prefix = studio_dir.to_string_lossy().to_ascii_lowercase();
+            if !studio_prefix.is_empty() && target_lower.starts_with(&studio_prefix) {
+                is_studio_target = true;
+            }
+            let candidate = studio_dir.join(file_name);
+            if candidate.exists() && candidate.is_file() {
+                fs::remove_file(&candidate)
+                    .map_err(|e| format!("스튜디오 .scr 삭제 실패: {}", e))?;
+                removed_from_studio = true;
+            }
+        }
+
+        let mut removed_from_sys32 = false;
+        if removed_from_studio || is_studio_target {
+            let win_dir = env::var("windir").unwrap_or_else(|_| "C:\\Windows".to_string());
+            let sys32_candidate = Path::new(&win_dir).join("System32").join(file_name);
+            if sys32_candidate.exists() && sys32_candidate.is_file() {
+                if fs::remove_file(&sys32_candidate).is_ok() {
+                    removed_from_sys32 = true;
+                }
+            }
+        }
+
+        Ok(removed_from_studio || removed_from_sys32)
     }
     #[cfg(not(target_os = "windows"))]
     {

@@ -10,7 +10,21 @@ export interface ClockRenderOptions {
   accentColor: string;
   fontSize: number;
   customMessage: string;
+  flipAnimation?: boolean;
 }
+
+const flipState = {
+  format24h: null as boolean | null,
+  lastHour: null as string | null,
+  lastMin: null as number | null,
+  lastSec: null as number | null,
+  prevHour: '00',
+  prevMin: '00',
+  prevSec: '00',
+  hourProg: 1,
+  minProg: 1,
+  secProg: 1,
+};
 
 const KO_DAYS_LONG = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
 const KO_DAYS_SHORT = ['일', '월', '화', '수', '목', '금', '토'];
@@ -45,7 +59,8 @@ function drawRoundedRect(
   h: number,
   r: number,
 ) {
-  const radius = Math.min(r, w / 2, h / 2);
+  if (w <= 0 || h <= 0) return;
+  const radius = Math.max(0, Math.min(r, w / 2, h / 2));
   ctx.beginPath();
   ctx.moveTo(x + radius, y);
   ctx.arcTo(x + w, y, x + w, y + h, radius);
@@ -193,36 +208,142 @@ export function renderClockFrame(
 
   if (opts.design === 'flip_card') {
     const parts = opts.showSeconds ? [hh, mm, ss] : [hh, mm];
+    const flipEnabled = opts.flipAnimation !== false;
+
+    const currentSec = now.getSeconds();
+    const currentMin = now.getMinutes();
+
+    if (!flipEnabled || flipState.lastHour === null || flipState.format24h !== opts.format24h) {
+      flipState.format24h = opts.format24h;
+      flipState.lastHour = hh;
+      flipState.lastMin = currentMin;
+      flipState.lastSec = currentSec;
+      flipState.prevHour = hh;
+      flipState.prevMin = mm;
+      flipState.prevSec = ss;
+      flipState.hourProg = 1;
+      flipState.minProg = 1;
+      flipState.secProg = 1;
+    } else {
+      if (flipState.lastHour !== hh) {
+        flipState.prevHour = flipState.lastHour;
+        flipState.lastHour = hh;
+        flipState.hourProg = 0;
+      }
+      if (flipState.lastMin !== currentMin) {
+        flipState.prevMin = String(flipState.lastMin).padStart(2, '0');
+        flipState.lastMin = currentMin;
+        flipState.minProg = 0;
+      }
+      if (flipState.lastSec !== currentSec) {
+        flipState.prevSec = String(flipState.lastSec).padStart(2, '0');
+        flipState.lastSec = currentSec;
+        flipState.secProg = 0;
+      }
+      flipState.hourProg = Math.min(1, flipState.hourProg + 0.1);
+      flipState.minProg = Math.min(1, flipState.minProg + 0.1);
+      flipState.secProg = Math.min(1, flipState.secProg + 0.12);
+    }
+
+    const prevParts = opts.showSeconds
+      ? [flipState.prevHour, flipState.prevMin, flipState.prevSec]
+      : [flipState.prevHour, flipState.prevMin];
+    const progresses = opts.showSeconds
+      ? [flipState.hourProg, flipState.minProg, flipState.secProg]
+      : [flipState.hourProg, flipState.minProg];
+
     const cardW = Math.min(width / (parts.length + 1.1), minDim * 0.34 * scaleFactor);
     const cardH = cardW * 1.06;
     const gap = Math.max(10, cardW * 0.14);
     const totalW = parts.length * cardW + (parts.length - 1) * gap;
     const startX = cx - totalW / 2;
     const startY = cy - cardH / 2 - (opts.showDate || opts.customMessage ? cardH * 0.18 : 0);
+    const radius = Math.max(8, cardW * 0.1);
 
     parts.forEach((val, idx) => {
       const x = startX + idx * (cardW + gap);
-      // Card body
-      drawRoundedRect(ctx, x, startY, cardW, cardH, Math.max(8, cardW * 0.1));
+      const progress = flipEnabled ? progresses[idx] : 1;
+      const isSecCard = idx === parts.length - 1 && opts.showSeconds;
+      const digitColor = isSecCard ? opts.accentColor : opts.fontColor;
+      const digitFont = `800 ${Math.round(cardH * 0.56)}px "JetBrains Mono", monospace`;
+
+      // Card body background & border
+      drawRoundedRect(ctx, x, startY, cardW, cardH, radius);
       ctx.fillStyle = '#0F172A';
       ctx.fill();
       ctx.lineWidth = 1.5;
-      ctx.strokeStyle = idx === parts.length - 1 && opts.showSeconds ? `${opts.accentColor}88` : '#334155';
+      ctx.strokeStyle = isSecCard ? `${opts.accentColor}88` : '#334155';
       ctx.stroke();
 
-      // Top flap highlight
+      // Top static half (shows new value once top flap starts folding down)
       ctx.save();
-      drawRoundedRect(ctx, x + 1, startY + 1, cardW - 2, cardH / 2 - 1, Math.max(7, cardW * 0.09));
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+      ctx.beginPath();
+      ctx.rect(x + 1, startY + 1, cardW - 2, cardH / 2 - 1);
+      ctx.clip();
+      drawRoundedRect(ctx, x + 1, startY + 1, cardW - 2, cardH - 2, Math.max(7, radius - 1));
+      ctx.fillStyle = '#182236';
       ctx.fill();
-      ctx.restore();
-
-      // Digit
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = idx === parts.length - 1 && opts.showSeconds ? opts.accentColor : opts.fontColor;
-      ctx.font = `800 ${Math.round(cardH * 0.56)}px "JetBrains Mono", monospace`;
+      ctx.fillStyle = digitColor;
+      ctx.font = digitFont;
       ctx.fillText(val, x + cardW / 2, startY + cardH / 2 + 2);
+      ctx.restore();
+
+      // Bottom static half (shows old value until bottom flap finishes unfolding)
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x + 1, startY + cardH / 2, cardW - 2, cardH / 2 - 1);
+      ctx.clip();
+      drawRoundedRect(ctx, x + 1, startY + 1, cardW - 2, cardH - 2, Math.max(7, radius - 1));
+      ctx.fillStyle = '#0F172A';
+      ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = digitColor;
+      ctx.font = digitFont;
+      ctx.fillText(progress < 1 ? prevParts[idx] : val, x + cardW / 2, startY + cardH / 2 + 2);
+      ctx.restore();
+
+      // 3D Split-Flap Overlay
+      if (flipEnabled && progress < 1) {
+        ctx.save();
+        ctx.translate(x + cardW / 2, startY + cardH / 2);
+
+        if (progress < 0.5) {
+          const t = progress * 2;
+          const sy = Math.max(0.02, Math.cos((t * Math.PI) / 2));
+          ctx.scale(1, sy);
+          ctx.beginPath();
+          ctx.rect(-cardW / 2 + 1, -cardH / 2 + 1, cardW - 2, cardH / 2 - 1);
+          ctx.clip();
+          drawRoundedRect(ctx, -cardW / 2 + 1, -cardH / 2 + 1, cardW - 2, cardH - 2, Math.max(7, radius - 1));
+          ctx.fillStyle = '#1E293B';
+          ctx.fill();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = digitColor;
+          ctx.font = digitFont;
+          ctx.fillText(prevParts[idx], 0, 2);
+        } else {
+          const t = (progress - 0.5) * 2;
+          const sy = Math.max(0.02, Math.sin((t * Math.PI) / 2));
+          ctx.scale(1, sy);
+          ctx.beginPath();
+          ctx.rect(-cardW / 2 + 1, 0, cardW - 2, cardH / 2 - 1);
+          ctx.clip();
+          drawRoundedRect(ctx, -cardW / 2 + 1, -cardH / 2 + 1, cardW - 2, cardH - 2, Math.max(7, radius - 1));
+          ctx.fillStyle = '#131C31';
+          ctx.fill();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = digitColor;
+          ctx.font = digitFont;
+          ctx.fillText(val, 0, 2);
+        }
+
+        ctx.restore();
+      }
 
       // Center split line
       ctx.beginPath();
