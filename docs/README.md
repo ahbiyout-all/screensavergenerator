@@ -8,7 +8,7 @@ Windows 환경에서 화면 보호기(Screensaver) 설정을 한눈에 확인하
 
 ---
 
-## 🌟 주요 기능 (Key Features · v1.4.23)
+## 🌟 주요 기능 (Key Features · v1.4.24)
 
 1. **컴팩트 `600px` 3-탭 레이아웃 & 실시간 레지스트리 동기화**
    - `설정 & 프리셋` · `진단 & 전원` · `배치 스크립트` 3-탭 구조로 화면을 깔끔하게 구성했습니다.
@@ -79,18 +79,18 @@ Windows 환경에서 화면 보호기(Screensaver) 설정을 한눈에 확인하
 - **소속회사**: `(주)청운정보시스템`
 
 ### 📌 버전 동기화 및 릴리스 자동화
-1. **클린 저장소 관리 (`.gitignore` 정비)**: `.aistudio/`, `bun.lock`, 빌드 산출물 및 대용량 바이너리는 `.gitignore`에 의해 GitHub 저장소 업로드에서 자동 제외되며, `scripts/sync-version.js`를 통한 전체 설정·인스톨러·문서 `v1.4.23` 일괄 동기화와 GitHub Actions 기반 릴리스 파이프라인이 자동 수행됩니다.
+1. **클린 저장소 관리 (`.gitignore` 정비)**: `.aistudio/`, `bun.lock`, 빌드 산출물 및 대용량 바이너리는 `.gitignore`에 의해 GitHub 저장소 업로드에서 자동 제외되며, `scripts/sync-version.js`를 통한 전체 설정·인스톨러·문서 `v1.4.24` 일괄 동기화와 GitHub Actions 기반 릴리스 파이프라인(`ScreensaverCore.dll` 자동 컴파일 포함)이 자동 수행됩니다.
 
 ### 🔄 실시간 자동 업데이트 시스템 (Auto Update Notification)
 - 앱 구동 시 GitHub Releases API를 비동기로 조회하여 새 버전 감지 시 **업데이트 알림 팝업창**을 자동 표시합니다.
-- 상단 헤더의 버전 배지(`v1.4.23`) 클릭으로 언제든지 수동 업데이트 확인이 가능합니다.
+- 상단 헤더의 버전 배지(`v1.4.24`) 클릭으로 언제든지 수동 업데이트 확인이 가능합니다.
 
 ### 🛡️ Inno Setup 개별 파일 설치 프로그램 및 사전 방화벽 등록
-- **폴더 풀림(Unpacked Multi-File) 개별 파일 설치**: 실행 파일과 핵심 네이티브 리소스만 깔끔하게 설치 (`화면보호기설정_Installer_v1.4.23.exe`).
+- **폴더 풀림(Unpacked Multi-File) 개별 파일 설치**: `화면보호기설정.exe`, `ScreensaverCore.dll`, `icon.ico` 등 필수 실행 파일과 네이티브 DLL·핵심 리소스만 깔끔하게 개별 설치 (`화면보호기설정_Installer_v1.4.24.exe`).
 - **기존 앱 인스톨 감지**: 구버전 감지 시 삭제/덮어쓰기 선택 안내 및 무인 설치(`/SILENT`, `/VERYSILENT`, `/SUPPRESSMSGBOXES`) 완벽 지원.
 - **사전 방화벽 규칙 조용히 자동 등록**:
   1. 기본 이름: `화면보호기설정` (Inbound & Outbound)
-  2. 버전 표기 이름: `화면보호기설정 v1.4.23` (Inbound & Outbound)
+  2. 버전 표기 이름: `화면보호기설정 v1.4.24` (Inbound & Outbound)
 - **Node.js 20 EOL 대응 Windows 전용 CI/CD**: GitHub Actions `.github/workflows/release.yml`에서 `node-version: 22` 환경을 적용하며(미지원 APK/iOS 제거), 릴리즈 자산에 공식 Windows 인스톨러 파일만 단독 첨부 배포.
 
 ---
@@ -146,7 +146,7 @@ npm run build:exe
 ```cmd
 build.bat
 ```
-> `build.bat` 실행 시 **포트 번호(기본값 3036)**를 입력받아 `tauri.conf.json`을 동기화한 뒤 `release/화면보호기설정_v1.4.23.exe` 및 `release/ScreensaverSetup_v1.4.23.exe`를 생성하며, Inno Setup 6 설치 시 `화면보호기설정_Installer_v1.4.23.exe`가 함께 생성됩니다.
+> `build.bat` 실행 시 **포트 번호(기본값 3036)**를 입력받아 `tauri.conf.json`을 동기화한 뒤 `ScreensaverCore.dll` 컴파일, Tauri 빌드, `release/화면보호기설정_v1.4.24.exe`·`ScreensaverSetup_v1.4.24.exe`·`ScreensaverCore.dll` 복사를 수행하며, Inno Setup 6 설치 시 `release/화면보호기설정_Installer_v1.4.24.exe`까지 자동 생성됩니다.
 
 ---
 
@@ -156,9 +156,9 @@ build.bat
 | :--- | :--- |
 | **파일 설명 (File description)** | 화면보호기설정 / 출력 파일명 자동 연동 (`MyScreensaver`) |
 | **유형 (Type)** | 응용 프로그램 (.exe) / 화면 보호기 (.scr) |
-| **파일 버전 (File version)** | 1.4.23.0 |
+| **파일 버전 (File version)** | 1.4.24.0 |
 | **제품 이름 (Product name)** | 화면보호기설정 / Screensaver Generator Studio |
-| **제품 버전 (Product version)** | 1.4.23.0 |
+| **제품 버전 (Product version)** | 1.4.24.0 |
 | **저작권 (Copyright / LegalCopyright)** | AhBiYout |
 | **게시자 / 회사 (Publisher / Company)** | AhBiYout |
 | **상표 (LegalTrademarks)** | https://github.com/AhBiYout-all · https://ahbiyoutvibe.blogspot.com/ |

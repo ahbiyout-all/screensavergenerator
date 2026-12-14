@@ -74,6 +74,67 @@ fn query_desktop_reg(key_path: &str, value: &str) -> Option<String> {
     None
 }
 
+#[cfg(target_os = "windows")]
+fn resolve_native_dll_path() -> Option<std::path::PathBuf> {
+    if let Some(p) = std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(|dir| dir.join("ScreensaverCore.dll")))
+    {
+        if p.is_file() {
+            return Some(p);
+        }
+    }
+    if let Ok(local_app) = std::env::var("LOCALAPPDATA") {
+        let p = std::path::PathBuf::from(local_app)
+            .join("Programs")
+            .join("화면보호기설정")
+            .join("ScreensaverCore.dll");
+        if p.is_file() {
+            return Some(p);
+        }
+    }
+    if let Ok(pf) = std::env::var("ProgramFiles") {
+        let p = std::path::PathBuf::from(pf)
+            .join("화면보호기설정")
+            .join("ScreensaverCore.dll");
+        if p.is_file() {
+            return Some(p);
+        }
+    }
+    None
+}
+
+#[cfg(target_os = "windows")]
+fn verify_native_dll_loadable(path: &std::path::Path) -> bool {
+    use std::os::windows::ffi::OsStrExt;
+
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn LoadLibraryW(lp_lib_file_name: *const u16) -> *mut std::ffi::c_void;
+        fn GetProcAddress(
+            h_module: *mut std::ffi::c_void,
+            lp_proc_name: *const u8,
+        ) -> *const std::ffi::c_void;
+        fn FreeLibrary(h_lib_module: *mut std::ffi::c_void) -> i32;
+    }
+
+    let wide: Vec<u16> = path
+        .as_os_str()
+        .encode_wide()
+        .chain(std::iter::once(0))
+        .collect();
+    unsafe {
+        let handle = LoadLibraryW(wide.as_ptr());
+        if handle.is_null() {
+            return false;
+        }
+        let proc = GetProcAddress(handle, b"ApplyScreensaverSettingsNative\0".as_ptr());
+        let ok = !proc.is_null();
+        FreeLibrary(handle);
+        ok
+    }
+}
+
 #[tauri::command]
 fn get_current_settings() -> Result<ScreensaverSettings, String> {
     #[cfg(target_os = "windows")]
@@ -339,10 +400,8 @@ fn diagnose_system() -> Result<SystemDiagnostics, String> {
         }
 
         // 5. Native DLL Check
-        let exe_dir_dll = std::env::current_exe()
-            .ok()
-            .and_then(|p| p.parent().map(|d| d.join("ScreensaverCore.dll")))
-            .map(|p| p.exists())
+        let native_dll_available = resolve_native_dll_path()
+            .map(|p| verify_native_dll_loadable(&p))
             .unwrap_or(false);
 
         Ok(SystemDiagnostics {
@@ -351,7 +410,7 @@ fn diagnose_system() -> Result<SystemDiagnostics, String> {
             display_off_minutes,
             has_timeout_conflict,
             wake_locks,
-            native_dll_available: exe_dir_dll || std::path::Path::new("ScreensaverCore.dll").exists(),
+            native_dll_available,
             current_timeout_minutes,
             is_active,
         })
@@ -931,7 +990,12 @@ fn apply_settings(script: String) -> Result<String, String> {
         let mut temp_path = env::temp_dir();
         temp_path.push("apply_screensaver.bat");
 
-        let content = encode_bat_bytes_for_windows(&script);
+        let resolved_script = if let Some(dll_path) = resolve_native_dll_path() {
+            script.replace("%~dp0ScreensaverCore.dll", &dll_path.to_string_lossy())
+        } else {
+            script
+        };
+        let content = encode_bat_bytes_for_windows(&resolved_script);
 
         if let Err(e) = fs::write(&temp_path, &content) {
             return Err(format!("Failed to write script: {}", e));
@@ -1020,10 +1084,17 @@ struct DllEngineInfo {
 
 #[tauri::command]
 fn get_dll_engine_info() -> Result<DllEngineInfo, String> {
+    #[cfg(target_os = "windows")]
+    let is_available = resolve_native_dll_path()
+        .map(|p| verify_native_dll_loadable(&p))
+        .unwrap_or(false);
+    #[cfg(not(target_os = "windows"))]
+    let is_available = true;
+
     Ok(DllEngineInfo {
         dll_name: "ScreensaverCore.dll".to_string(),
         version: "1.2.0".to_string(),
-        is_available: true,
+        is_available,
         architecture: "Windows x64 / x86 C-ABI Native".to_string(),
         exported_functions: vec![
             "GetScreensaverSettingsNative".to_string(),

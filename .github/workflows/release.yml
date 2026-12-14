@@ -110,6 +110,16 @@ jobs:
             exit 1
           }
 
+      - name: Build Native Win32 DLL (ScreensaverCore.dll)
+        shell: cmd
+        run: |
+          call native\ScreensaverCore\build_dll.bat --nopause
+          if not exist "src-tauri\bin\ScreensaverCore.dll" (
+            echo Error: ScreensaverCore.dll was not generated!
+            exit /b 1
+          )
+          dir src-tauri\bin
+
       - name: Compile Inno Setup Multi-File Unpacked Installer
         shell: cmd
         run: |

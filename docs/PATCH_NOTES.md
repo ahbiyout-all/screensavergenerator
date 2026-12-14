@@ -7,6 +7,20 @@
 
 ---
 
+## 📌 v1.4.24 (2026-12-14)
+
+### 📦 `ScreensaverCore.dll` 자동 빌드·Inno Setup 멀티파일 패키징 & 런타임 연동 일괄 수정
+- **네이티브 DLL 자동 컴파일 파이프라인 구축 (`native/ScreensaverCore/build_dll.bat`, `scripts/generate-bat.js`, `build.bat`, `.github/workflows/release.yml`)**:
+  - `build_dll.bat`에 `vswhere.exe` 기반 Visual Studio / BuildTools(`vcvars64.bat`) 자동 탐지, `--nopause` 무인 모드, 임시 `.obj`/`.lib`/`.exp` 분리 정리 및 컴파일 실패 시 종료 코드 `1` 반환을 추가했습니다.
+  - GitHub Actions(`.github/workflows/release.yml`) 및 로컬 `build.bat`이 Tauri 빌드와 함께 `build_dll.bat --nopause`를 선행 실행해 `src-tauri/bin/ScreensaverCore.dll`을 자동 생성하도록 수정했으며, 로컬 `build.bat`에서도 Inno Setup 6(`ISCC.exe`) 감지 시 인스톨러를 자동 패키징하고 `scripts/copy-release.js`가 `release/` 폴더에 `ScreensaverCore.dll`·`icon.ico`를 함께 복사하도록 개선했습니다.
+- **Inno Setup 폴더 풀림(Unpacked Multi-File) `ScreensaverCore.dll` 필수 포함 (`installer/screensavergenerator-setup.iss`)**:
+  - `[Files]` 섹션의 `skipifsourcedoesntexist` 플래그 및 중복 경로를 제거해, 설치 시 `{app}` 폴더에 `화면보호기설정.exe`, `ScreensaverCore.dll`, `icon.ico`가 누락 없이 함께 설치되도록 강제했습니다.
+- **런타임 `{app}\ScreensaverCore.dll` 경로 해석·로드 검증 및 배치 폴백 보강 (`src-tauri/src/lib.rs`, `src/hooks/useScreensaver.ts`)**:
+  - `resolve_native_dll_path`와 Win32 `LoadLibraryW`/`GetProcAddress` 기반 `verify_native_dll_loadable`을 추가해 `diagnose_system`과 `get_dll_engine_info`가 실제 DLL 존재 및 익스포트(`ApplyScreensaverSettingsNative`) 로드 가능 여부를 정확히 반환하도록 개선했습니다.
+  - `apply_settings`가 `%TEMP%`에서 임시 `.bat`을 실행할 때도 `%~dp0ScreensaverCore.dll`을 실제 설치 경로(`{app}\ScreensaverCore.dll`)로 치환해 네이티브 DLL 고속 엔진이 즉시 호출되도록 수정했으며, 내보낸 `.bat` 스크립트에서도 `%LOCALAPPDATA%\Programs\화면보호기설정` 및 `%ProgramFiles%\화면보호기설정` 경로를 추가 탐색하도록 보강했습니다.
+
+---
+
 ## 📌 v1.4.23 (2026-12-14)
 
 ### 🔍 자아성찰(Self-Reflection & Deep Audit) 심층 점검, 오류 수정 및 문서·버전 동기화

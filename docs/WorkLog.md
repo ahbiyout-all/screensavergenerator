@@ -5,6 +5,20 @@
 > **소속회사**: (주)청운정보시스템 ([https://www.cisnet.co.kr](https://www.cisnet.co.kr)) | **공식 블로그**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)  
 > **GitHub 저장소**: [https://github.com/AhBiYout-all](https://github.com/AhBiYout-all) ([screensavergenerator](https://github.com/AhBiYout-all/screensavergenerator))
 
+## 📅 2026-12-14: v1.4.24 `ScreensaverCore.dll` 자동 빌드·Inno Setup 멀티파일 패키징 & 런타임 연동
+
+### 1. 작업 개요
+- **원인 진단**:
+  - `installer/screensavergenerator-setup.iss`에 `ScreensaverCore.dll`이 정의되어 있었으나 `skipifsourcedoesntexist` 플래그와 CI/`build.bat` 내 DLL 빌드 단계 누락으로 설치 시 `ScreensaverCore.dll`이 생략되고, `%TEMP%\apply_screensaver.bat` 실행 시 `%~dp0ScreensaverCore.dll`이 `{app}`을 찾지 못하는 문제를 확인했습니다.
+- **수정 사항 (`native/ScreensaverCore/build_dll.bat`, `.github/workflows/release.yml`, `scripts/*`, `installer/screensavergenerator-setup.iss`)**:
+  - `build_dll.bat`에 `vswhere.exe` + `vcvars64.bat` 자동 탐지, `--nopause` 무인 빌드 플래그, 임시 빌드 부산물(`%TEMP%`) 분리, 실패 시 `exit /b 1` 처리를 추가했습니다.
+  - `.github/workflows/release.yml`과 `scripts/generate-bat.js`(`build.bat`)에 `build_dll.bat --nopause` 및 로컬 `ISCC.exe` 자동 컴파일 단계를 추가하고, `scripts/copy-release.js`가 `ScreensaverCore.dll`·`icon.ico`를 함께 복사하도록 수정했습니다.
+  - `installer/screensavergenerator-setup.iss`에서 `skipifsourcedoesntexist` 및 중복 경로를 제거해 `{app}` 폴더 풀림(Unpacked Multi-File) 설치 시 `ScreensaverCore.dll` 포함을 보장했습니다.
+- **런타임 DLL 연동 및 버전 동기화 (`src-tauri/src/lib.rs`, `src/hooks/useScreensaver.ts`, `v1.4.24`)**:
+  - `resolve_native_dll_path`·`verify_native_dll_loadable`(`LoadLibraryW`/`GetProcAddress`), `apply_settings`의 `{app}\ScreensaverCore.dll` 경로 치환 및 `.bat` 설치 경로 폴백 탐색을 적용하고 전체 버전·문서를 `v1.4.24`로 동기화했습니다.
+
+---
+
 ## 📅 2026-12-14: v1.4.23 자아성찰(Self-Reflection & Deep Audit) 심층 감사 및 오류 수정
 
 ### 1. 작업 개요

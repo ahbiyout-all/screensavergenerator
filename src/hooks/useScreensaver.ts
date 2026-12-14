@@ -417,9 +417,13 @@ export function useScreensaver(language: Language = 'ko') {
       }
 
       script += `REM [Native DLL High-Speed Engine] ScreensaverCore.dll\r\n`;
-      script += `if exist "%~dp0ScreensaverCore.dll" (\r\n`;
+      script += `set "SC_DLL="\r\n`;
+      script += `if exist "%~dp0ScreensaverCore.dll" set "SC_DLL=%~dp0ScreensaverCore.dll"\r\n`;
+      script += `if not defined SC_DLL if exist "%LOCALAPPDATA%\\Programs\\화면보호기설정\\ScreensaverCore.dll" set "SC_DLL=%LOCALAPPDATA%\\Programs\\화면보호기설정\\ScreensaverCore.dll"\r\n`;
+      script += `if not defined SC_DLL if exist "%ProgramFiles%\\화면보호기설정\\ScreensaverCore.dll" set "SC_DLL=%ProgramFiles%\\화면보호기설정\\ScreensaverCore.dll"\r\n`;
+      script += `if defined SC_DLL (\r\n`;
       script += `    echo [Native DLL] Applying settings instantly via ScreensaverCore.dll...\r\n`;
-      script += `    rundll32.exe "%~dp0ScreensaverCore.dll",ApplyScreensaverSettingsRundll32 "active=${activeVal};scr=${finalScreensaver};timeout=${finalTimeout};secure=${isSecure ? '1' : '0'}"\r\n`;
+      script += `    rundll32.exe "%SC_DLL%",ApplyScreensaverSettingsRundll32 "active=${activeVal};scr=${finalScreensaver};timeout=${finalTimeout};secure=${isSecure ? '1' : '0'}"\r\n`;
       script += `    goto sync_done\r\n`;
       script += `)\r\n\r\n`;
 
@@ -479,9 +483,13 @@ export function useScreensaver(language: Language = 'ko') {
       }
 
       script += `REM [Native DLL] ScreensaverCore.dll fast atomic apply\r\n`;
-      script += `if exist "%~dp0ScreensaverCore.dll" (\r\n`;
-      script += `    echo [Native DLL] ScreensaverCore.dll 고속 엔진으로 즉시 적용...\r\n`;
-      script += `    rundll32.exe "%~dp0ScreensaverCore.dll",ApplyScreensaverSettingsRundll32 "active=${activeVal};scr=${finalScreensaver};timeout=${finalTimeout};secure=${isSecure ? '1' : '0'}"\r\n`;
+      script += `set "SC_DLL="\r\n`;
+      script += `if exist "%~dp0ScreensaverCore.dll" set "SC_DLL=%~dp0ScreensaverCore.dll"\r\n`;
+      script += `if not defined SC_DLL if exist "%LOCALAPPDATA%\\Programs\\화면보호기설정\\ScreensaverCore.dll" set "SC_DLL=%LOCALAPPDATA%\\Programs\\화면보호기설정\\ScreensaverCore.dll"\r\n`;
+      script += `if not defined SC_DLL if exist "%ProgramFiles%\\화면보호기설정\\ScreensaverCore.dll" set "SC_DLL=%ProgramFiles%\\화면보호기설정\\ScreensaverCore.dll"\r\n`;
+      script += `if defined SC_DLL (\r\n`;
+      script += `    echo [Native DLL] Applying settings via ScreensaverCore.dll...\r\n`;
+      script += `    rundll32.exe "%SC_DLL%",ApplyScreensaverSettingsRundll32 "active=${activeVal};scr=${finalScreensaver};timeout=${finalTimeout};secure=${isSecure ? '1' : '0'}"\r\n`;
       script += `    goto sync_done\r\n`;
       script += `)\r\n\r\n`;
 
@@ -764,8 +772,12 @@ export function useScreensaver(language: Language = 'ko') {
             : 'reg delete "HKCU\\Control Panel\\Desktop" /v SCRNSAVE.EXE /f >nul 2>&1',
           `reg add "HKCU\\Control Panel\\Desktop" /v ScreenSaveTimeOut /t REG_SZ /d ${nextTimeout * 60} /f >nul`,
           `reg add "HKCU\\Control Panel\\Desktop" /v ScreenSaverIsSecure /t REG_SZ /d ${isSecure ? '1' : '0'} /f >nul`,
-          'if exist "%~dp0ScreensaverCore.dll" (',
-          `  rundll32.exe "%~dp0ScreensaverCore.dll",ApplyScreensaverSettingsRundll32 "active=1;scr=${targetScr};timeout=${nextTimeout};secure=${isSecure ? '1' : '0'}"`,
+          'set "SC_DLL="',
+          'if exist "%~dp0ScreensaverCore.dll" set "SC_DLL=%~dp0ScreensaverCore.dll"',
+          'if not defined SC_DLL if exist "%LOCALAPPDATA%\\Programs\\화면보호기설정\\ScreensaverCore.dll" set "SC_DLL=%LOCALAPPDATA%\\Programs\\화면보호기설정\\ScreensaverCore.dll"',
+          'if not defined SC_DLL if exist "%ProgramFiles%\\화면보호기설정\\ScreensaverCore.dll" set "SC_DLL=%ProgramFiles%\\화면보호기설정\\ScreensaverCore.dll"',
+          'if defined SC_DLL (',
+          `  rundll32.exe "%SC_DLL%",ApplyScreensaverSettingsRundll32 "active=1;scr=${targetScr};timeout=${nextTimeout};secure=${isSecure ? '1' : '0'}"`,
           '  exit /b 0',
           ')',
           'rundll32.exe user32.dll,UpdatePerUserSystemParameters',

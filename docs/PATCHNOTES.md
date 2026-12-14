@@ -7,6 +7,14 @@
 
 ---
 
+## 📌 v1.4.24 (2026-12-14)
+
+### 📦 `ScreensaverCore.dll` 자동 빌드·Inno Setup 멀티파일 패키징 & 런타임 연동 일괄 수정
+- **DLL 자동 컴파일 & Inno Setup 필수 패키징 (`native/ScreensaverCore/build_dll.bat`, `build.bat`, `.github/workflows/release.yml`, `installer/screensavergenerator-setup.iss`)**: `build_dll.bat`에 `vswhere.exe` 자동 탐지 및 `--nopause`를 도입하고 CI·`build.bat`에서 `src-tauri/bin/ScreensaverCore.dll`을 자동 컴파일하도록 연동했으며, `.iss`의 `skipifsourcedoesntexist`를 제거해 설치 폴더(`{app}`)에 `화면보호기설정.exe`·`ScreensaverCore.dll`·`icon.ico`가 함께 설치되도록 수정했습니다.
+- **런타임 DLL 로드 검증 & `{app}` 경로 연동 (`src-tauri/src/lib.rs`, `src/hooks/useScreensaver.ts`)**: Win32 `LoadLibraryW`/`GetProcAddress` 검증을 추가하고 `apply_settings` 및 생성 `.bat`에서 설치 폴더의 `ScreensaverCore.dll`을 직접 탐색·호출하도록 개선했습니다.
+
+---
+
 ## 📌 v1.4.23 (2026-12-14)
 
 ### 🔍 자아성찰(Self-Reflection & Deep Audit) 심층 점검, 오류 수정 및 버전·문서 동기화
