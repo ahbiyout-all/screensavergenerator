@@ -907,6 +907,25 @@ export function useScreensaver(language: Language = 'ko') {
       const targetLower = idOrPath.toLowerCase();
       const targetBase = getBaseName(idOrPath);
 
+      const BUILTIN_SCREENSAVERS = [
+        'scrnsave.scr',
+        'sstext3d.scr',
+        'bubbles.scr',
+        'mystify.scr',
+        'ribbons.scr',
+        'photoscreensaver.scr',
+        'aurora.scr',
+      ];
+
+      if (BUILTIN_SCREENSAVERS.includes(targetBase)) {
+        showToast(
+          language === 'ko'
+            ? '⚠️ 기본 윈도우 화면 보호기는 제거할 수 없습니다.'
+            : '⚠️ Default Windows screensavers cannot be removed.'
+        );
+        return;
+      }
+
       setExtraScreensavers((prev) => {
         const next = prev.filter(
           (item) =>

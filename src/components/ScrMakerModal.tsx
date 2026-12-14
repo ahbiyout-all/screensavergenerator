@@ -85,6 +85,7 @@ interface ScrMakerModalProps {
   lang: Language;
   onRegisterScreensaver?: (scrFileName: string, displayName: string) => void;
   onSystemApplied?: () => void;
+  existingScreensavers?: Array<{ id: string; label: string; group: string }>;
 }
 
 export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
@@ -93,6 +94,7 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
   lang,
   onRegisterScreensaver,
   onSystemApplied,
+  existingScreensavers,
 }) => {
   const t = TRANSLATIONS[lang];
   const [config, setConfig] = useState<ScrMakerConfig>(DEFAULT_SCR_CONFIG);
@@ -109,6 +111,47 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
   const loadedImageRef = useRef<HTMLImageElement | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isTauri = isTauriEnvironment();
+
+  const handleCloseModal = async () => {
+    if (isTauri) {
+      try {
+        const { getCurrentWindow, LogicalSize } = await import('@tauri-apps/api/window');
+        const win = getCurrentWindow();
+        await win.unmaximize();
+        await win.setSize(new LogicalSize(600, 800));
+      } catch (e) {
+        console.error('Failed to restore window size:', e);
+      }
+    }
+    onClose();
+  };
+
+  const checkIsDuplicateFilename = (name: string): boolean => {
+    const trimmed = name.trim().toLowerCase();
+    if (!trimmed) return false;
+    const targetBase = trimmed.endsWith('.scr') ? trimmed : `${trimmed}.scr`;
+
+    for (const [tpl, outName] of Object.entries(config.templateOutputNames)) {
+      if (tpl !== config.template) {
+        const sOut = String(outName || '').trim().toLowerCase();
+        const otherBase = sOut.endsWith('.scr') ? sOut : `${sOut}.scr`;
+        if (otherBase === targetBase) return true;
+      }
+    }
+
+    if (existingScreensavers) {
+      for (const item of existingScreensavers) {
+        const itemBase = item.id.split(/[\\/]/).pop()?.toLowerCase() || '';
+        if (itemBase === targetBase || itemBase === trimmed || itemBase === `${trimmed}.exe`) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  };
+
+  const isDuplicate = checkIsDuplicateFilename(config.outputName);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -400,6 +443,14 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
   if (!isOpen) return null;
 
   const handleOneClickExeBuild = async () => {
+    if (isDuplicate) {
+      showToast(
+        lang === 'ko'
+          ? '⚠️ 이미 사용 중인 출력 파일명입니다. 중복 사용할 수 없습니다.'
+          : '⚠️ Duplicate output filename already in use.'
+      );
+      return;
+    }
     if (!isTauri) {
       showToast(t.desktopAppOnlyBuildToast);
       return;
@@ -446,6 +497,14 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
   };
 
   const handleAddToManager = async () => {
+    if (isDuplicate) {
+      showToast(
+        lang === 'ko'
+          ? '⚠️ 이미 사용 중인 출력 파일명입니다. 중복 사용할 수 없습니다.'
+          : '⚠️ Duplicate output filename already in use.'
+      );
+      return;
+    }
     const safeName = (config.outputName.replace(/[^a-zA-Z0-9_]/g, '') || 'MyScreensaver') + '.scr';
     if (!isTauri) {
       if (onRegisterScreensaver) {
@@ -541,6 +600,14 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
   };
 
   const handleDirectCompile = async () => {
+    if (isDuplicate) {
+      showToast(
+        lang === 'ko'
+          ? '⚠️ 이미 사용 중인 출력 파일명입니다. 중복 사용할 수 없습니다.'
+          : '⚠️ Duplicate output filename already in use.'
+      );
+      return;
+    }
     if (!isTauri) {
       setShowFullscreenCanvas(true);
       showToast(
@@ -599,7 +666,7 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
 
             <div className="flex items-center gap-2">
               <button
-                onClick={onClose}
+                onClick={handleCloseModal}
                 className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
                 title={t.close}
               >
@@ -629,7 +696,15 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
                       return (
                         <button
                           key={tpl.id}
-                          onClick={() => setConfig({ ...config, template: tpl.id as ScrTemplateType })}
+                          onClick={() => {
+                            const nextTpl = tpl.id as ScrTemplateType;
+                            setConfig((prev) => ({
+                              ...prev,
+                              template: nextTpl,
+                              outputName: prev.templateOutputNames[nextTpl] || prev.outputName,
+                              peTitle: resolveLinkedPeTitle(prev.templateOutputNames[nextTpl] || prev.outputName),
+                            }));
+                          }}
                           className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between ${
                             isSelected
                               ? 'bg-slate-800/90 border-cyan-500 shadow-md ring-1 ring-cyan-500/50'
@@ -637,12 +712,15 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
                           }`}
                         >
                           <div className="flex items-center justify-between mb-2">
-                            <Icon className={`w-4 h-4 ${isSelected ? 'text-cyan-400' : 'text-slate-500'}`} />
+                            <span className="text-[10px] font-mono text-slate-500">{config.templateOutputNames?.[tpl.id as ScrTemplateType] || ''}</span>
                             {isSelected && <Check className="w-3.5 h-3.5 text-cyan-400" />}
                           </div>
-                          <span className={`text-xs font-semibold leading-tight ${isSelected ? 'text-white' : 'text-slate-300'}`}>
-                            {tpl.label}
-                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <Icon className={`w-4 h-4 ${isSelected ? 'text-cyan-400' : 'text-slate-500'}`} />
+                            <span className={`text-xs font-semibold leading-tight ${isSelected ? 'text-white' : 'text-slate-300'}`}>
+                              {tpl.label}
+                            </span>
+                          </div>
                         </button>
                       );
                     })}
@@ -696,14 +774,25 @@ export const ScrMakerModal: React.FC<ScrMakerModalProps> = ({
                             setConfig((prev) => ({
                               ...prev,
                               outputName: nextOutputName,
+                              templateOutputNames: {
+                                ...prev.templateOutputNames,
+                                [prev.template]: nextOutputName,
+                              },
                               peTitle: resolveLinkedPeTitle(nextOutputName),
                             }));
                           }}
-                          className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono text-xs focus:outline-none focus:border-cyan-500"
+                          className={`w-full bg-slate-950 border rounded-lg px-3 py-2 text-white font-mono text-xs focus:outline-none ${
+                            isDuplicate ? 'border-amber-500 focus:border-amber-500' : 'border-slate-700 focus:border-cyan-500'
+                          }`}
                           placeholder="MyScreensaver"
                         />
                         <span className="ml-2 text-slate-500 font-mono">.scr</span>
                       </div>
+                      {isDuplicate && (
+                        <p className="mt-1 text-[11px] text-amber-400 font-medium">
+                          ⚠️ {lang === 'ko' ? '동일한 출력 파일명이 이미 존재합니다 (중복 사용 불가).' : 'Duplicate output filename.'}
+                        </p>
+                      )}
                     </div>
 
                     {/* Matrix controls */}

@@ -35,6 +35,7 @@ export interface ScrMakerConfig {
   template: ScrTemplateType;
   title: string;
   outputName: string;
+  templateOutputNames: Record<ScrTemplateType, string>;
 
   // Matrix options
   matrixCharColor: string;
@@ -129,7 +130,15 @@ export function resolveLinkedPeTitle(outputName: string): string {
 export const DEFAULT_SCR_CONFIG: ScrMakerConfig = {
   template: 'matrix',
   title: 'My Custom Screensaver',
-  outputName: 'MyScreensaver',
+  outputName: 'MatrixRainScreensaver',
+  templateOutputNames: {
+    matrix: 'MatrixRainScreensaver',
+    starfield: 'StarfieldWarp',
+    clock: 'ClockScreensaver',
+    neon_waves: 'NeonMesh',
+    bouncing: 'BouncingDVD',
+    image_showcase: 'MyLogoScreensaver',
+  },
 
   matrixCharColor: '#00FF66',
   matrixSpeed: 5,

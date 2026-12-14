@@ -1074,6 +1074,7 @@ export default function App() {
           refreshSystemSettings();
           refreshDiagnostics(true);
         }}
+        existingScreensavers={mergedScreensavers}
       />
 
       <WebScreensaverPreview
